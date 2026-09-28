@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -9,7 +10,7 @@ Route::get('/', function () {
 
 // Dashboard utama setelah login
 Route::get('/dashboard', function () {
-    $role = auth()->user()->role;
+    $role = Auth::user()->role;
 
     return match ($role) {
         'siswa' => redirect()->route('siswa.dashboard'),
@@ -24,11 +25,17 @@ Route::get('/dashboard', function () {
 Route::middleware('auth')->group(function () {
 
     // Dashboard Siswa
-    Route::middleware('role:siswa')->group(function () {
-        Route::get('/siswa/dashboard', function () {
-            return view('dashboard.siswa');
-        })->name('siswa.dashboard');
-    });
+Route::middleware('role:siswa')->group(function () {
+
+    Route::get('/siswa/dashboard', function () {
+        return view('dashboard.siswa');
+    })->name('siswa.dashboard');
+
+    Route::get('/siswa/laporan', function () {
+        return view('siswa.laporan.index');
+    })->name('siswa.laporan');
+
+});
 
     // Dashboard Pembimbing PT
     Route::middleware('role:pembimbing')->group(function () {

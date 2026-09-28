@@ -16,19 +16,18 @@
 
     <div class="login-wrapper">
 
-        {{-- ============================
-             BAGIAN KIRI
-        ============================= --}}
+        {{-- BAGIAN KIRI --}}
         <div class="login-brand">
 
             <div class="login-brand-content">
 
                 <div class="login-logo">
 
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         xmlns="http://www.w3.org/2000/svg">
-
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
                         <path
                             d="M3 8.5L12 4L21 8.5L12 13L3 8.5Z"
                             stroke="white"
@@ -57,16 +56,13 @@
                             r="1.2"
                             fill="white"
                         />
-
                     </svg>
 
                 </div>
 
-
                 <div class="login-brand-title">
                     PKL
                 </div>
-
 
                 <div class="login-brand-subtitle">
                     Sistem Informasi
@@ -74,16 +70,15 @@
                     Praktik Kerja Lapangan
                 </div>
 
-
                 <div class="login-brand-badge">
                     <span>●</span>
+
                     <span>
                         Kelola laporan PKL dengan lebih mudah
                     </span>
                 </div>
 
             </div>
-
 
             <div class="login-brand-footer">
                 © 2026 Sistem Informasi PKL
@@ -92,9 +87,7 @@
         </div>
 
 
-        {{-- ============================
-             BAGIAN KANAN
-        ============================= --}}
+        {{-- BAGIAN KANAN --}}
         <div class="login-form-side">
 
             <div class="login-form-wrapper">
@@ -131,11 +124,11 @@
                 {{-- STATUS --}}
                 @if (session('status'))
 
-                    <div class="login-error"
-                         style="background:#ecfdf5;border-color:#bbf7d0;color:#15803d;">
-
+                    <div
+                        class="login-error"
+                        style="background:#ecfdf5;border-color:#bbf7d0;color:#15803d;"
+                    >
                         {{ session('status') }}
-
                     </div>
 
                 @endif
@@ -146,43 +139,43 @@
 
                     @csrf
 
-
-                    {{-- EMAIL --}}
+                    {{-- USERNAME --}}
                     <div class="login-field">
 
-                        <label for="email">
-                            Email
+                        <label for="username">
+                            Username
                         </label>
 
                         <div class="login-input-wrapper">
 
                             <div class="login-input-icon">
 
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8">
-
-                                    <path
-                                        d="M4 6.5C4 5.67 4.67 5 5.5 5H18.5C19.33 5 20 5.67 20 6.5V17.5C20 18.33 19.33 19 18.5 19H5.5C4.67 19 4 18.33 4 17.5V6.5Z"
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="8"
+                                        r="3.5"
                                     />
 
                                     <path
-                                        d="M5 7L12 12L19 7"
+                                        d="M5 20C5.8 16.7 8.2 15 12 15C15.8 15 18.2 16.7 19 20"
                                     />
-
                                 </svg>
 
                             </div>
 
-
                             <input
-                                id="email"
-                                name="email"
-                                type="email"
-                                value="{{ old('email') }}"
+                                id="username"
+                                name="username"
+                                type="text"
+                                value="{{ old('username') }}"
                                 class="login-input"
-                                placeholder="Masukkan email"
+                                placeholder="Masukkan username"
                                 required
                                 autofocus
                                 autocomplete="username"
@@ -204,11 +197,12 @@
 
                             <div class="login-input-icon">
 
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8">
-
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                >
                                     <rect
                                         x="5"
                                         y="10"
@@ -220,11 +214,9 @@
                                     <path
                                         d="M8 10V7.5C8 5.57 9.57 4 11.5 4H12.5C14.43 4 16 5.57 16 7.5V10"
                                     />
-
                                 </svg>
 
                             </div>
-
 
                             <input
                                 id="password"
@@ -241,7 +233,7 @@
                     </div>
 
 
-                    {{-- REMEMBER / FORGOT --}}
+                    {{-- REMEMBER --}}
                     <div class="login-options">
 
                         <label class="login-remember">
@@ -256,18 +248,6 @@
                             </span>
 
                         </label>
-
-
-                        @if (Route::has('password.request'))
-
-                            <a
-                                href="{{ route('password.request') }}"
-                                class="login-forgot"
-                            >
-                                Lupa password?
-                            </a>
-
-                        @endif
 
                     </div>
 
@@ -296,4 +276,5 @@
 </div>
 
 </body>
+
 </html>
