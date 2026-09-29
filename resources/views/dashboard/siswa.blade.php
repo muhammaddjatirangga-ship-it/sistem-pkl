@@ -219,7 +219,7 @@
                 <div class="min-w-0">
                     <h1 class="font-bold text-sm leading-tight tracking-tight truncate">
                         {{-- Ganti dengan nama PT kamu --}}
-                        PT Nama Perusahaan
+                        PT Mitra Inovasi Unggul
                     </h1>
 
                     <p class="text-xs text-blue-300">
@@ -268,7 +268,7 @@
 
 
                 {{-- Laporan Harian --}}
-                <a href="#"
+                <a href="{{ route('siswa.laporan') }}"
                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
 
                     <svg xmlns="http://www.w3.org/2000/svg"
@@ -738,7 +738,7 @@
 
                             </div>
 
-                            <a href="#"
+                            <a href="{{ route('siswa.laporan') }}"
                                class="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 hover:gap-2 transition-all">
                                 Lihat Semua
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -779,7 +779,7 @@
                                     Laporan yang kamu buat akan muncul di sini.
                                 </p>
 
-                                <a href="#"
+                                <a href="{{ route('siswa.laporan') }}"
                                    class="inline-flex items-center gap-2 mt-5 px-4 py-2 rounded-xl bg-blue-50 text-blue-600 text-sm font-semibold hover:bg-blue-100 transition">
                                     + Buat laporan pertama
                                 </a>
@@ -809,7 +809,7 @@
 
                         <div class="p-6 space-y-3">
 
-                            <a href="#"
+                            <a href="{{ route('siswa.laporan') }}"
                                class="group flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-500/25 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
 
                                 <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
