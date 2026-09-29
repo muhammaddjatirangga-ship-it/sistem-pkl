@@ -8,6 +8,171 @@
     <title>Dashboard Siswa | Sistem Informasi PKL</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        /* Animasi masuk untuk kartu statistik */
+        @keyframes statCardIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card {
+            opacity: 0;
+            animation: statCardIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.05s; }
+        .stat-card:nth-child(2) { animation-delay: 0.15s; }
+        .stat-card:nth-child(3) { animation-delay: 0.25s; }
+        .stat-card:nth-child(4) { animation-delay: 0.35s; }
+
+        /* Pulse halus di belakang ikon kartu statistik */
+        @keyframes iconPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.35);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(59, 130, 246, 0);
+            }
+        }
+
+        .stat-icon-pulse {
+            animation: iconPulse 2.4s ease-out infinite;
+        }
+
+        .stat-icon-pulse.pulse-blue    { animation-name: iconPulse; }
+        .stat-icon-pulse.pulse-emerald { --pulse-color: 16, 185, 129; }
+        .stat-icon-pulse.pulse-amber   { --pulse-color: 245, 158, 11; }
+        .stat-icon-pulse.pulse-purple  { --pulse-color: 168, 85, 247; }
+
+        .stat-icon-pulse {
+            animation: iconPulseVar 2.4s ease-out infinite;
+            --pulse-color: 59, 130, 246;
+        }
+
+        @keyframes iconPulseVar {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(var(--pulse-color), 0.35);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(var(--pulse-color), 0);
+            }
+        }
+
+        /* Efek saat kartu statistik disentuh/hover */
+        .stat-card {
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+                        box-shadow 0.28s ease,
+                        border-color 0.28s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 16px 30px rgba(15, 23, 42, 0.12);
+            border-color: rgba(var(--pulse-color, 59, 130, 246), 0.45);
+        }
+
+        .stat-card:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        /* Ikon ikut bergoyang & membesar saat kartu disentuh */
+        .stat-icon-pulse {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .stat-card:hover .stat-icon-pulse {
+            transform: rotate(-8deg) scale(1.15);
+        }
+
+        /* Efek kilau (shine) menyapu kartu saat disentuh */
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -60%;
+            width: 40%;
+            height: 100%;
+            background: linear-gradient(
+                115deg,
+                transparent,
+                rgba(255, 255, 255, 0.55),
+                transparent
+            );
+            transform: skewX(-20deg);
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .stat-card:hover::after {
+            opacity: 1;
+            animation: statShine 0.85s ease forwards;
+        }
+
+        @keyframes statShine {
+            from { left: -60%; }
+            to   { left: 130%; }
+        }
+
+        /* Angka jadi sedikit membesar saat kartu disentuh */
+        .stat-card-number {
+            display: inline-block;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .stat-card:hover .stat-card-number {
+            transform: scale(1.08);
+        }
+
+        /* Ripple effect */
+        .stat-card-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(var(--pulse-color, 59, 130, 246), 0.3);
+            transform: scale(0);
+            animation: statRipple 0.6s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes statRipple {
+            to {
+                transform: scale(2.8);
+                opacity: 0;
+            }
+        }
+
+        /* Hormati preferensi pengguna yang tidak ingin animasi */
+        @media (prefers-reduced-motion: reduce) {
+            .stat-card {
+                animation: none;
+                opacity: 1;
+            }
+            .stat-icon-pulse {
+                animation: none;
+            }
+            .stat-card:active {
+                transform: none;
+            }
+            .stat-card:hover {
+                transform: none;
+                box-shadow: none;
+            }
+            .stat-card::after {
+                display: none;
+            }
+            .stat-card-ripple {
+                display: none;
+            }
+        }
+    </style>
 </head>
 
 <body class="bg-slate-100 text-slate-800">
@@ -17,36 +182,48 @@
         {{-- =====================================================
             SIDEBAR
         ====================================================== --}}
-        <aside class="hidden lg:flex w-72 bg-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
+        <aside class="hidden lg:flex w-72 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
 
-            {{-- Logo --}}
+            {{-- Logo PT --}}
             <div class="h-20 flex items-center px-6 border-b border-white/10">
 
-                <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center mr-3">
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                         class="w-6 h-6"
-                         fill="none"
-                         viewBox="0 0 24 24"
-                         stroke="currentColor"
-                         stroke-width="1.8">
-                        <path stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M3 10l9-5 9 5-9 5-9-5z"/>
-                        <path stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M6 12v4.5c0 .83 2.69 3 6 3s6-2.17 6-3V12"/>
-                        <path stroke-linecap="round"
-                              d="M21 11v5"/>
-                    </svg>
+                <div class="w-11 h-11 rounded-xl bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center mr-3 p-1.5 flex-shrink-0">
+                    {{-- Ganti file: public/images/logo-pt.png --}}
+                    <img
+                        src="{{ asset('images/logo pt miu.png') }}"
+                        alt="Logo PT"
+                        class="w-full h-full object-contain"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+
+                    {{-- Cadangan jika logo belum ada --}}
+                    <div class="hidden w-full h-full items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             class="w-6 h-6"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             stroke="#0b376c"
+                             stroke-width="1.8">
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M3 10l9-5 9 5-9 5-9-5z"/>
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M6 12v4.5c0 .83 2.69 3 6 3s6-2.17 6-3V12"/>
+                            <path stroke-linecap="round"
+                                  d="M21 11v5"/>
+                        </svg>
+                    </div>
                 </div>
 
-                <div>
-                    <h1 class="font-bold text-lg leading-tight">
-                        PKL
+                <div class="min-w-0">
+                    <h1 class="font-bold text-sm leading-tight tracking-tight truncate">
+                        {{-- Ganti dengan nama PT kamu --}}
+                        PT Nama Perusahaan
                     </h1>
 
                     <p class="text-xs text-blue-300">
-                        Sistem Informasi
+                        Sistem Informasi PKL
                     </p>
                 </div>
 
@@ -62,7 +239,9 @@
 
                 {{-- Dashboard --}}
                 <a href="{{ route('siswa.dashboard') }}"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
+                   class="relative flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-900/30">
+
+                    <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-r-full"></span>
 
                     <svg xmlns="http://www.w3.org/2000/svg"
                          class="w-5 h-5"
@@ -90,7 +269,7 @@
 
                 {{-- Laporan Harian --}}
                 <a href="#"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white transition">
+                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
 
                     <svg xmlns="http://www.w3.org/2000/svg"
                          class="w-5 h-5"
@@ -114,7 +293,7 @@
 
                 {{-- Bug / Testing --}}
                 <a href="#"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white transition">
+                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
 
                     <svg xmlns="http://www.w3.org/2000/svg"
                          class="w-5 h-5"
@@ -140,7 +319,7 @@
 
                 {{-- Saran --}}
                 <a href="#"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white transition">
+                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
 
                     <svg xmlns="http://www.w3.org/2000/svg"
                          class="w-5 h-5"
@@ -165,7 +344,7 @@
 
                 {{-- Riwayat --}}
                 <a href="#"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white transition">
+                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
 
                     <svg xmlns="http://www.w3.org/2000/svg"
                          class="w-5 h-5"
@@ -196,9 +375,9 @@
             {{-- Profile / Logout --}}
             <div class="p-4 border-t border-white/10">
 
-                <div class="flex items-center gap-3 px-3 py-3 mb-2">
+                <div class="flex items-center gap-3 px-3 py-3 mb-2 rounded-xl bg-white/5">
 
-                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center font-bold shadow-md shadow-blue-900/30">
                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                     </div>
 
@@ -279,7 +458,7 @@
                     <div class="flex items-center gap-3">
 
                         <button type="button"
-                                class="relative w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50">
+                                class="relative w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 hover:border-slate-300 transition">
 
                             <svg xmlns="http://www.w3.org/2000/svg"
                                  class="w-5 h-5"
@@ -312,7 +491,7 @@
                         </div>
 
 
-                        <div class="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">
+                        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center font-bold shadow-md shadow-blue-500/25">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </div>
 
@@ -327,15 +506,22 @@
             <section class="p-5 sm:p-8">
 
                 {{-- Welcome --}}
-                <div class="mb-8">
+                <div class="relative overflow-hidden mb-8 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-6 sm:px-8 py-8 sm:py-10 text-white shadow-lg shadow-blue-900/15">
 
-                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
-                        Selamat datang, {{ auth()->user()->name }} 👋
-                    </h1>
+                    <span class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10"></span>
+                    <span class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5"></span>
 
-                    <p class="text-sm sm:text-base text-slate-500 mt-2">
-                        Pantau aktivitas dan laporan PKL kamu melalui dashboard ini.
-                    </p>
+                    <div class="relative z-10">
+
+                        <h1 class="text-2xl sm:text-3xl font-bold">
+                            Selamat datang, {{ auth()->user()->name }} 👋
+                        </h1>
+
+                        <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-lg">
+                            Pantau aktivitas dan laporan PKL kamu melalui dashboard ini.
+                        </p>
+
+                    </div>
 
                 </div>
 
@@ -346,7 +532,9 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
 
                     {{-- Total --}}
-                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200" style="--pulse-color: 59, 130, 246;">
+
+                        <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-blue-400"></span>
 
                         <div class="flex items-start justify-between">
 
@@ -356,7 +544,7 @@
                                     Total Laporan
                                 </p>
 
-                                <p class="text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
                                     0
                                 </p>
 
@@ -366,7 +554,7 @@
 
                             </div>
 
-                            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <div class="stat-icon-pulse pulse-blue w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center group-hover:scale-105 transition-transform" style="--pulse-color: 59, 130, 246;">
 
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                      class="w-5 h-5"
@@ -389,7 +577,9 @@
 
 
                     {{-- Disetujui --}}
-                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200" style="--pulse-color: 16, 185, 129;">
+
+                        <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 to-emerald-400"></span>
 
                         <div class="flex items-start justify-between">
 
@@ -399,7 +589,7 @@
                                     Disetujui
                                 </p>
 
-                                <p class="text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
                                     0
                                 </p>
 
@@ -409,7 +599,7 @@
 
                             </div>
 
-                            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <div class="stat-icon-pulse pulse-emerald w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/25 flex items-center justify-center group-hover:scale-105 transition-transform" style="--pulse-color: 16, 185, 129;">
 
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                      class="w-5 h-5"
@@ -430,7 +620,9 @@
 
 
                     {{-- Revisi --}}
-                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200" style="--pulse-color: 245, 158, 11;">
+
+                        <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 to-amber-400"></span>
 
                         <div class="flex items-start justify-between">
 
@@ -440,7 +632,7 @@
                                     Perlu Revisi
                                 </p>
 
-                                <p class="text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
                                     0
                                 </p>
 
@@ -450,7 +642,7 @@
 
                             </div>
 
-                            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <div class="stat-icon-pulse pulse-amber w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25 flex items-center justify-center group-hover:scale-105 transition-transform" style="--pulse-color: 245, 158, 11;">
 
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                      class="w-5 h-5"
@@ -477,7 +669,9 @@
 
 
                     {{-- Menunggu --}}
-                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200" style="--pulse-color: 168, 85, 247;">
+
+                        <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-purple-500 to-purple-400"></span>
 
                         <div class="flex items-start justify-between">
 
@@ -487,7 +681,7 @@
                                     Menunggu Review
                                 </p>
 
-                                <p class="text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
                                     0
                                 </p>
 
@@ -497,7 +691,7 @@
 
                             </div>
 
-                            <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                            <div class="stat-icon-pulse pulse-purple w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center group-hover:scale-105 transition-transform" style="--pulse-color: 168, 85, 247;">
 
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                      class="w-5 h-5"
@@ -545,8 +739,11 @@
                             </div>
 
                             <a href="#"
-                               class="text-sm font-semibold text-blue-600 hover:text-blue-700">
+                               class="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 hover:gap-2 transition-all">
                                 Lihat Semua
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                </svg>
                             </a>
 
                         </div>
@@ -557,7 +754,7 @@
                             {{-- Empty state --}}
                             <div class="py-12 text-center">
 
-                                <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400">
+                                <div class="w-[72px] h-[72px] mx-auto rounded-2xl bg-gradient-to-br from-blue-50 to-slate-100 flex items-center justify-center text-blue-400">
 
                                     <svg xmlns="http://www.w3.org/2000/svg"
                                          class="w-8 h-8"
@@ -581,6 +778,11 @@
                                 <p class="text-sm text-slate-500 mt-1">
                                     Laporan yang kamu buat akan muncul di sini.
                                 </p>
+
+                                <a href="#"
+                                   class="inline-flex items-center gap-2 mt-5 px-4 py-2 rounded-xl bg-blue-50 text-blue-600 text-sm font-semibold hover:bg-blue-100 transition">
+                                    + Buat laporan pertama
+                                </a>
 
                             </div>
 
@@ -608,9 +810,9 @@
                         <div class="p-6 space-y-3">
 
                             <a href="#"
-                               class="flex items-center gap-3 p-4 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition">
+                               class="group flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-500/25 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
 
-                                <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl">
+                                <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
                                     +
                                 </div>
 
@@ -628,9 +830,9 @@
 
 
                             <a href="#"
-                               class="flex items-center gap-3 p-4 rounded-xl bg-slate-50 hover:bg-slate-100 transition border border-slate-200">
+                               class="group flex items-center gap-3 p-4 rounded-xl bg-slate-50 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border border-slate-200">
 
-                                <div class="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
+                                <div class="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                                     🐞
                                 </div>
 
@@ -648,9 +850,9 @@
 
 
                             <a href="#"
-                               class="flex items-center gap-3 p-4 rounded-xl bg-slate-50 hover:bg-slate-100 transition border border-slate-200">
+                               class="group flex items-center gap-3 p-4 rounded-xl bg-slate-50 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border border-slate-200">
 
-                                <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                                <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                                     💡
                                 </div>
 
@@ -687,6 +889,34 @@
         </main>
 
     </div>
+    <script>
+        // Efek ripple saat kartu statistik diklik/ditekan
+        document.querySelectorAll('.stat-card').forEach(function (card) {
+
+            card.addEventListener('click', function (e) {
+
+                var rect = card.getBoundingClientRect();
+                var size = Math.max(rect.width, rect.height) * 1.2;
+
+                var x = (e.clientX ?? rect.left + rect.width / 2) - rect.left - size / 2;
+                var y = (e.clientY ?? rect.top + rect.height / 2) - rect.top - size / 2;
+
+                var ripple = document.createElement('span');
+                ripple.className = 'stat-card-ripple';
+                ripple.style.width = size + 'px';
+                ripple.style.height = size + 'px';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+
+                card.appendChild(ripple);
+
+                ripple.addEventListener('animationend', function () {
+                    ripple.remove();
+                });
+            });
+
+        });
+    </script>
 
 </body>
 
