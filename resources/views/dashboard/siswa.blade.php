@@ -433,29 +433,37 @@
                 </a>
 
 
-                {{-- SARAN --}}
+{{-- SARAN PERBAIKAN --}}
 
-                <a
-                    href="#"
-                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
+<a
+    href="{{ route('siswa.saran.index') }}"
+    class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
 
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.8">
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-5 h-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="1.8">
 
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M9.5 18h5M10 21h4" />
+        <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9.5 18h5M10 21h4" />
 
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
+        <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
+
+    </svg>
+
+    <span>
+        Saran Perbaikan
+    </span>
+
+</a>
 
                     </svg>
 

@@ -5,54 +5,31 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\Siswa\SaranPerbaikanController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-
-
-// =====================================================
-// HALAMAN AWAL
-// =====================================================
 
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
-
-// =====================================================
-// DASHBOARD BERDASARKAN ROLE
-// =====================================================
-
 Route::get('/dashboard', function () {
-
     $role = Auth::user()->role;
 
     return match ($role) {
-
         'siswa' => redirect()->route('siswa.dashboard'),
-
         'pembimbing' => redirect()->route('pembimbing.dashboard'),
-
         'guru' => redirect()->route('guru.dashboard'),
-
         'admin' => redirect()->route('admin.dashboard'),
-
         default => abort(403, 'Role tidak dikenali.'),
-
     };
-
 })->middleware('auth')->name('dashboard');
-
-
-// =====================================================
-// ROUTE YANG MEMBUTUHKAN LOGIN
-// =====================================================
 
 Route::middleware('auth')->group(function () {
 
-
-    // =================================================
+    // =====================================================
     // SISWA
-    // =================================================
+    // =====================================================
 
     Route::middleware('role:siswa')->group(function () {
 
@@ -83,93 +60,93 @@ Route::middleware('auth')->group(function () {
         Route::delete('/siswa/laporan/{laporan}', [LaporanController::class, 'destroy'])
             ->name('siswa.laporan.destroy');
 
+
+        // ---------------------------------------------
+        // SARAN PERBAIKAN
+        // ---------------------------------------------
+
+        Route::get('/siswa/saran', [SaranPerbaikanController::class, 'index'])
+            ->name('siswa.saran.index');
+
+        Route::get('/siswa/saran/tambah', [SaranPerbaikanController::class, 'create'])
+            ->name('siswa.saran.create');
+
+        Route::post('/siswa/saran', [SaranPerbaikanController::class, 'store'])
+            ->name('siswa.saran.store');
+
+        Route::get('/siswa/saran/{saran}/edit', [SaranPerbaikanController::class, 'edit'])
+            ->name('siswa.saran.edit');
+
+        Route::put('/siswa/saran/{saran}', [SaranPerbaikanController::class, 'update'])
+            ->name('siswa.saran.update');
+
+        Route::delete('/siswa/saran/{saran}', [SaranPerbaikanController::class, 'destroy'])
+            ->name('siswa.saran.destroy');
     });
 
 
-    // =================================================
+    // =====================================================
     // PEMBIMBING
-    // =================================================
+    // =====================================================
 
     Route::middleware('role:pembimbing')->group(function () {
 
         Route::get('/pembimbing/dashboard', function () {
             return view('dashboard.pembimbing');
         })->name('pembimbing.dashboard');
-
     });
 
 
-    // =================================================
+    // =====================================================
     // GURU
-    // =================================================
+    // =====================================================
 
     Route::middleware('role:guru')->group(function () {
 
         Route::get('/guru/dashboard', function () {
             return view('dashboard.guru');
         })->name('guru.dashboard');
-
     });
 
 
-    // =================================================
+    // =====================================================
     // ADMIN
-    // =================================================
+    // =====================================================
 
     Route::middleware('role:admin')
         ->prefix('admin')
         ->name('admin.')
         ->group(function () {
 
-
-            // -----------------------------------------
-            // DASHBOARD ADMIN
-            // -----------------------------------------
-
+            // Dashboard Admin
             Route::get('/dashboard', [AdminDashboardController::class, 'index'])
                 ->name('dashboard');
 
 
-            // -----------------------------------------
-            // KELOLA USER
-            // -----------------------------------------
-
-            // Daftar user
+            // User
             Route::get('/user', [AdminUserController::class, 'index'])
                 ->name('user.index');
 
-
-            // Form tambah user
-            // HARUS sebelum /user/{user}
             Route::get('/user/create', [AdminUserController::class, 'create'])
                 ->name('user.create');
 
-
-            // Proses tambah user
             Route::post('/user', [AdminUserController::class, 'store'])
                 ->name('user.store');
 
-
-            // Form edit user
             Route::get('/user/{user}/edit', [AdminUserController::class, 'edit'])
                 ->name('user.edit');
 
-
-            // Proses update user
             Route::put('/user/{user}', [AdminUserController::class, 'update'])
                 ->name('user.update');
 
-
-            // Hapus user
             Route::delete('/user/{user}', [AdminUserController::class, 'destroy'])
                 ->name('user.destroy');
-
         });
 
 
-    // =================================================
+    // =====================================================
     // PROFILE
-    // =================================================
+    // =====================================================
 
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
@@ -179,12 +156,7 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
-
 });
 
-
-// =====================================================
-// AUTHENTICATION BREEZE
-// =====================================================
 
 require __DIR__ . '/auth.php';
