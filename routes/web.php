@@ -1,17 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiswaController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-
-
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-*/
 
 
 // =====================================================
@@ -24,7 +19,7 @@ Route::get('/', function () {
 
 
 // =====================================================
-// DASHBOARD UTAMA SETELAH LOGIN
+// DASHBOARD BERDASARKAN ROLE
 // =====================================================
 
 Route::get('/dashboard', function () {
@@ -56,42 +51,35 @@ Route::middleware('auth')->group(function () {
 
 
     // =================================================
-    // DASHBOARD SISWA
+    // SISWA
     // =================================================
 
     Route::middleware('role:siswa')->group(function () {
 
-        // Dashboard Siswa
+        // Dashboard siswa
         Route::get('/siswa/dashboard', [SiswaController::class, 'dashboard'])
             ->name('siswa.dashboard');
 
 
-        // =============================================
-        // LAPORAN HARIAN SISWA
-        // =============================================
+        // ---------------------------------------------
+        // LAPORAN HARIAN
+        // ---------------------------------------------
 
-        // Daftar semua laporan
         Route::get('/siswa/laporan', [LaporanController::class, 'index'])
             ->name('siswa.laporan');
 
-        // Form buat laporan
-        // Dipakai oleh tombol "Buat Laporan Harian"
         Route::get('/siswa/laporan/create', [LaporanController::class, 'create'])
             ->name('siswa.laporan.create');
 
-        // Simpan laporan
         Route::post('/siswa/laporan', [LaporanController::class, 'store'])
             ->name('siswa.laporan.store');
 
-        // Form edit laporan
         Route::get('/siswa/laporan/{laporan}/edit', [LaporanController::class, 'edit'])
             ->name('siswa.laporan.edit');
 
-        // Update laporan
         Route::put('/siswa/laporan/{laporan}', [LaporanController::class, 'update'])
             ->name('siswa.laporan.update');
 
-        // Hapus laporan
         Route::delete('/siswa/laporan/{laporan}', [LaporanController::class, 'destroy'])
             ->name('siswa.laporan.destroy');
 
@@ -99,7 +87,7 @@ Route::middleware('auth')->group(function () {
 
 
     // =================================================
-    // DASHBOARD PEMBIMBING PT
+    // PEMBIMBING
     // =================================================
 
     Route::middleware('role:pembimbing')->group(function () {
@@ -112,7 +100,7 @@ Route::middleware('auth')->group(function () {
 
 
     // =================================================
-    // DASHBOARD GURU
+    // GURU
     // =================================================
 
     Route::middleware('role:guru')->group(function () {
@@ -125,20 +113,62 @@ Route::middleware('auth')->group(function () {
 
 
     // =================================================
-    // DASHBOARD ADMIN
+    // ADMIN
     // =================================================
 
-    Route::middleware('role:admin')->group(function () {
+    Route::middleware('role:admin')
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
 
-        Route::get('/admin/dashboard', function () {
-            return view('dashboard.admin');
-        })->name('admin.dashboard');
 
-    });
+            // -----------------------------------------
+            // DASHBOARD ADMIN
+            // -----------------------------------------
+
+            Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+                ->name('dashboard');
+
+
+            // -----------------------------------------
+            // KELOLA USER
+            // -----------------------------------------
+
+            // Daftar user
+            Route::get('/user', [AdminUserController::class, 'index'])
+                ->name('user.index');
+
+
+            // Form tambah user
+            // HARUS sebelum /user/{user}
+            Route::get('/user/create', [AdminUserController::class, 'create'])
+                ->name('user.create');
+
+
+            // Proses tambah user
+            Route::post('/user', [AdminUserController::class, 'store'])
+                ->name('user.store');
+
+
+            // Form edit user
+            Route::get('/user/{user}/edit', [AdminUserController::class, 'edit'])
+                ->name('user.edit');
+
+
+            // Proses update user
+            Route::put('/user/{user}', [AdminUserController::class, 'update'])
+                ->name('user.update');
+
+
+            // Hapus user
+            Route::delete('/user/{user}', [AdminUserController::class, 'destroy'])
+                ->name('user.destroy');
+
+        });
 
 
     // =================================================
-    // PROFILE BREEZE
+    // PROFILE
     // =================================================
 
     Route::get('/profile', [ProfileController::class, 'edit'])
