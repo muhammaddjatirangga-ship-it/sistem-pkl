@@ -38,7 +38,7 @@
 
         [
             'name' => 'Saran Perbaikan',
-            'route' => '#',
+            'route' => route('siswa.saran.index'),
             'active' => false,
             'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9.5 18h5M10 21h4"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z"/>'
         ],

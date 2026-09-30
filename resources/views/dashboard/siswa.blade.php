@@ -465,13 +465,7 @@
 
 </a>
 
-                    </svg>
-
-                    <span>
-                        Saran Perbaikan
-                    </span>
-
-                </a>
+                   
 
 
                 {{-- RIWAYAT --}}

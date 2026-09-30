@@ -10,11 +10,22 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Akun Admin
+        User::create([
+            'name' => 'Administrator',
+            'username' => 'admin',
+            'password' => Hash::make('admin123'),
+            'role' => 'admin',
+            'kelompok' => null,
+        ]);
+
+        // Akun Siswa
         User::create([
             'name' => 'Muhammad Djati Rangga',
             'username' => 'rangga',
             'password' => Hash::make('password123'),
             'role' => 'siswa',
+            'kelompok' => 'Kelompok 1',
         ]);
 
         User::create([
@@ -22,6 +33,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'akmal',
             'password' => Hash::make('password123'),
             'role' => 'siswa',
+            'kelompok' => 'Kelompok 1',
         ]);
 
         User::create([
@@ -29,6 +41,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'fakih',
             'password' => Hash::make('password123'),
             'role' => 'siswa',
+            'kelompok' => 'Kelompok 2',
         ]);
 
         User::create([
@@ -36,6 +49,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'hafidz',
             'password' => Hash::make('password123'),
             'role' => 'siswa',
+            'kelompok' => 'Kelompok 2',
         ]);
     }
 }
