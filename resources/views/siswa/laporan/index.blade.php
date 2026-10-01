@@ -271,39 +271,6 @@
 
                 <div class="flex items-center gap-3">
 
-                    {{-- NOTIFICATION --}}
-                    <button
-                        type="button"
-                        class="relative w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 hover:border-slate-300 transition"
-                    >
-
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="w-5 h-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                        >
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-12 0v3.2a2 2 0 01-.6 1.4L4 17h5"
-                            />
-
-                            <path
-                                stroke-linecap="round"
-                                d="M10 20h4"
-                            />
-
-                        </svg>
-
-                        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
-
-                    </button>
-
-
                     {{-- USER --}}
                     <div class="hidden sm:block text-right">
 

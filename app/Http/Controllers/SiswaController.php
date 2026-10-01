@@ -9,9 +9,12 @@ class SiswaController extends Controller
 {
     public function dashboard()
     {
-        $userId = Auth::id();
+        $kelompok = Auth::user()->kelompok;
 
-        $laporan = Laporan::where('user_id', $userId);
+        // Ambil semua laporan dari kelompok siswa yang login
+        $laporan = Laporan::whereHas('user', function ($q) use ($kelompok) {
+            $q->where('kelompok', $kelompok);
+        });
 
         // Statistik
         $totalLaporan = (clone $laporan)->count();
@@ -28,7 +31,7 @@ class SiswaController extends Controller
             ->where('status', 'Menunggu')
             ->count();
 
-        // 5 laporan terbaru
+        // 5 laporan terbaru dari kelompok
         $laporanTerbaru = (clone $laporan)
             ->latest('tanggal')
             ->latest('id')

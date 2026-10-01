@@ -531,8 +531,8 @@
                         </p>
 
                         <p class="text-xs text-slate-400">
-                            Siswa
-                        </p>
+                            Siswa • {{ auth()->user()->kelompok }}
+                          </p>
 
                     </div>
 
@@ -662,7 +662,7 @@
                             </p>
 
                             <p class="text-xs text-slate-500">
-                                Siswa
+                                 Siswa • {{ auth()->user()->kelompok }}
                             </p>
 
                         </div>
@@ -721,6 +721,10 @@
                             Pantau aktivitas dan laporan PKL kamu melalui dashboard ini.
 
                         </p>
+
+                        <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-sm text-white">
+                           {{ auth()->user()->kelompok }}
+                          </div>
 
                     </div>
 

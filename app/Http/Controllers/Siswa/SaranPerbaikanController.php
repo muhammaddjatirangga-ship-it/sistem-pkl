@@ -12,12 +12,14 @@ use Illuminate\View\View;
 class SaranPerbaikanController extends Controller
 {
     /**
-     * Menampilkan daftar seluruh saran perbaikan (logbook gabungan),
-     * sesuai format sheet: No, PT, Fitur, Temuan/Issue, Saran Perbaikan.
+     * Menampilkan saran perbaikan berdasarkan kelompok siswa.
      */
     public function index(Request $request): View
     {
         $saran = SaranPerbaikan::with('user')
+            ->whereHas('user', function ($q) {
+                $q->where('kelompok', Auth::user()->kelompok);
+            })
             ->when($request->filled('cari'), function ($query) use ($request) {
                 $keyword = $request->input('cari');
 
@@ -63,6 +65,7 @@ class SaranPerbaikanController extends Controller
             'saran.required' => 'Saran perbaikan wajib diisi.',
         ]);
 
+        // Simpan siapa yang membuat saran
         $data['user_id'] = Auth::id();
 
         SaranPerbaikan::create($data);
@@ -74,11 +77,16 @@ class SaranPerbaikanController extends Controller
 
     /**
      * Menampilkan form edit saran perbaikan.
-     * Hanya pemilik data yang boleh mengedit.
      */
     public function edit(SaranPerbaikan $saran): View
     {
-        abort_if($saran->user_id !== Auth::id(), 403, 'Kamu tidak memiliki akses untuk mengedit data ini.');
+        // Hanya boleh edit data dari kelompok yang sama
+        abort_if(
+            !$saran->user ||
+            $saran->user->kelompok !== Auth::user()->kelompok,
+            403,
+            'Kamu tidak memiliki akses untuk mengedit data ini.'
+        );
 
         return view('siswa.saran.edit', [
             'saran' => $saran,
@@ -87,11 +95,18 @@ class SaranPerbaikanController extends Controller
 
     /**
      * Memperbarui saran perbaikan.
-     * Hanya pemilik data yang boleh mengubah.
      */
-    public function update(Request $request, SaranPerbaikan $saran): RedirectResponse
-    {
-        abort_if($saran->user_id !== Auth::id(), 403, 'Kamu tidak memiliki akses untuk mengubah data ini.');
+    public function update(
+        Request $request,
+        SaranPerbaikan $saran
+    ): RedirectResponse {
+        // Hanya boleh mengubah data dari kelompok yang sama
+        abort_if(
+            !$saran->user ||
+            $saran->user->kelompok !== Auth::user()->kelompok,
+            403,
+            'Kamu tidak memiliki akses untuk mengubah data ini.'
+        );
 
         $data = $request->validate([
             'pt' => ['required', 'string', 'max:100'],
@@ -114,11 +129,16 @@ class SaranPerbaikanController extends Controller
 
     /**
      * Menghapus saran perbaikan.
-     * Hanya pemilik data yang boleh menghapus.
      */
     public function destroy(SaranPerbaikan $saran): RedirectResponse
     {
-        abort_if($saran->user_id !== Auth::id(), 403, 'Kamu tidak memiliki akses untuk menghapus data ini.');
+        // Hanya boleh menghapus data dari kelompok yang sama
+        abort_if(
+            !$saran->user ||
+            $saran->user->kelompok !== Auth::user()->kelompok,
+            403,
+            'Kamu tidak memiliki akses untuk menghapus data ini.'
+        );
 
         $saran->delete();
 
