@@ -378,32 +378,6 @@
                         </div>
 
 
-                        {{-- STATUS --}}
-                        <div class="mb-8">
-
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">
-                                Status
-                            </label>
-
-                            <div class="px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-sm text-slate-600">
-
-                                {{ $laporan->status }}
-
-                                <input
-                                    type="hidden"
-                                    name="status"
-                                    value="{{ $laporan->status }}"
-                                >
-
-                            </div>
-
-                            <p class="text-xs text-slate-400 mt-2">
-                                Status laporan tidak dapat diubah oleh siswa.
-                            </p>
-
-                        </div>
-
-
                         {{-- BUTTON --}}
                         <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
 

@@ -272,55 +272,6 @@
                     </div>
 
 
-                    {{-- STATUS INFO --}}
-                    <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
-
-                        <div class="flex items-start gap-3">
-
-                            <div class="flex-shrink-0 w-9 h-9 rounded-lg bg-white text-blue-600 border border-blue-100 flex items-center justify-center">
-
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                     class="w-5 h-5"
-                                     fill="none"
-                                     viewBox="0 0 24 24"
-                                     stroke="currentColor"
-                                     stroke-width="1.8">
-
-                                    <circle cx="12"
-                                            cy="12"
-                                            r="9"/>
-
-                                    <path stroke-linecap="round"
-                                          d="M12 11v5"/>
-
-                                    <path stroke-linecap="round"
-                                          d="M12 8h.01"/>
-
-                                </svg>
-
-                            </div>
-
-
-                            <div>
-
-                                <p class="text-sm font-semibold text-blue-800">
-                                    Status laporan
-                                </p>
-
-                                <p class="text-xs text-blue-600 mt-1 leading-relaxed">
-                                    Setelah laporan disimpan, status awal akan menjadi
-                                    <span class="font-semibold">
-                                        Menunggu
-                                    </span>
-                                    dan laporan dapat direview oleh pembimbing.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
                 </div>
 
 

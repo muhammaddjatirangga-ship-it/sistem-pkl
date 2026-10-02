@@ -125,17 +125,6 @@
                     </svg>
                     <span class="font-medium">Saran Perbaikan</span>
                 </a>
-
-                <a href="#"
-                   class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4v8h8"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>
-                    </svg>
-                    <span>Riwayat Laporan</span>
-                </a>
-
             </nav>
 
 

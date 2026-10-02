@@ -465,46 +465,6 @@
 
 </a>
 
-                   
-
-
-                {{-- RIWAYAT --}}
-
-                <a
-                    href="#"
-                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
-
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.8">
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M3 12a9 9 0 109-9" />
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M3 4v8h8" />
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M12 7v5l3 2" />
-
-                    </svg>
-
-                    <span>
-                        Riwayat Laporan
-                    </span>
-
-                </a>
-
             </nav>
 
 
@@ -730,262 +690,279 @@
 
                 </div>
 
-
                 {{-- =================================================
-                    STATISTICS
-                ================================================== --}}
+    STATISTICS
+================================================== --}}
 
-                <div
-                    class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+<div
+    class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
 
 
-                    {{-- TOTAL LAPORAN --}}
+    {{-- =================================================
+        CARD 1 - LAPORAN HARIAN
+    ================================================== --}}
 
-                    <div
-                        class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
-                        style="--pulse-color: 59, 130, 246;">
+    <div
+        class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+        style="--pulse-color: 59, 130, 246;">
 
-                        <span
-                            class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-blue-400">
-                        </span>
+        <span
+            class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-blue-400">
+        </span>
 
-                        <div class="flex items-start justify-between">
+        <div class="flex items-start justify-between">
 
-                            <div>
+            <div>
 
-                                <p class="text-sm font-medium text-slate-500">
-                                    Total Laporan
-                                </p>
+                <p class="text-sm font-medium text-slate-500">
+                    Laporan Harian
+                </p>
 
-                                <p
-                                    class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                <p
+                    class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
 
-                                    {{ $totalLaporan }}
+                    {{ $totalLaporan }}
 
-                                </p>
+                </p>
 
-                                <p class="text-xs text-slate-400 mt-2">
-                                    Semua laporan PKL
-                                </p>
+                <p class="text-xs text-slate-400 mt-2">
+                    Total laporan PKL
+                </p>
 
-                            </div>
+            </div>
 
-                            <div
-                                class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center"
-                                style="--pulse-color: 59, 130, 246;">
+            <div
+                class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center"
+                style="--pulse-color: 59, 130, 246;">
 
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    class="w-5 h-5"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                    stroke-width="1.8">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8">
 
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
 
-                                    <path
-                                        stroke-linecap="round"
-                                        d="M9 8h6M9 12h6M9 16h4" />
+                    <path
+                        stroke-linecap="round"
+                        d="M9 8h6M9 12h6M9 16h4" />
 
-                                </svg>
+                </svg>
 
-                            </div>
+            </div>
 
-                        </div>
+        </div>
 
-                    </div>
+    </div>
 
 
-                    {{-- DISETUJUI --}}
+    {{-- =================================================
+        CARD 2 - BUG / TESTING
+    ================================================== --}}
 
-                    <div
-                        class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
-                        style="--pulse-color: 16, 185, 129;">
+    <div
+        class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+        style="--pulse-color: 239, 68, 68;">
 
-                        <span
-                            class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 to-emerald-400">
-                        </span>
+        <span
+            class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-500 to-red-400">
+        </span>
 
-                        <div class="flex items-start justify-between">
+        <div class="flex items-start justify-between">
 
-                            <div>
+            <div>
 
-                                <p class="text-sm font-medium text-slate-500">
-                                    Disetujui
-                                </p>
+                <p class="text-sm font-medium text-slate-500">
+                    Bug / Testing
+                </p>
 
-                                <p
-                                    class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                <p
+                    class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
 
-                                    {{ $disetujui }}
+                    {{ $totalBug }}
 
-                                </p>
+                </p>
 
-                                <p class="text-xs text-slate-400 mt-2">
-                                    Laporan telah disetujui
-                                </p>
+                <p class="text-xs text-slate-400 mt-2">
+                    Total hasil testing
+                </p>
 
-                            </div>
+            </div>
 
-                            <div
-                                class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/25 flex items-center justify-center"
-                                style="--pulse-color: 16, 185, 129;">
+            <div
+                class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-red-500 to-red-600 text-white shadow-md shadow-red-500/25 flex items-center justify-center"
+                style="--pulse-color: 239, 68, 68;">
 
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    class="w-5 h-5"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                    stroke-width="1.8">
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8">
 
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M5 13l4 4L19 7" />
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
 
-                                </svg>
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 3v3m0 12v3M3 12h3m12 0h3" />
 
-                            </div>
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="4" />
 
-                        </div>
+                </svg>
 
-                    </div>
+            </div>
 
+        </div>
 
-                    {{-- PERLU REVISI --}}
+    </div>
 
-                    <div
-                        class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
-                        style="--pulse-color: 245, 158, 11;">
 
-                        <span
-                            class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 to-amber-400">
-                        </span>
+    {{-- =================================================
+        CARD 3 - SARAN PERBAIKAN
+    ================================================== --}}
 
-                        <div class="flex items-start justify-between">
+    <div
+        class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+        style="--pulse-color: 245, 158, 11;">
 
-                            <div>
+        <span
+            class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 to-amber-400">
+        </span>
 
-                                <p class="text-sm font-medium text-slate-500">
-                                    Perlu Revisi
-                                </p>
+        <div class="flex items-start justify-between">
 
-                                <p
-                                    class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+            <div>
 
-                                    {{ $perluRevisi }}
+                <p class="text-sm font-medium text-slate-500">
+                    Saran Perbaikan
+                </p>
 
-                                </p>
+                <p
+                    class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
 
-                                <p class="text-xs text-slate-400 mt-2">
-                                    Menunggu perbaikan
-                                </p>
+                    {{ $totalSaran }}
 
-                            </div>
+                </p>
 
-                            <div
-                                class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25 flex items-center justify-center"
-                                style="--pulse-color: 245, 158, 11;">
+                <p class="text-xs text-slate-400 mt-2">
+                    Total saran yang diberikan
+                </p>
 
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    class="w-5 h-5"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                    stroke-width="1.8">
+            </div>
 
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M12 9v4" />
+            <div
+                class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25 flex items-center justify-center"
+                style="--pulse-color: 245, 158, 11;">
 
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M12 17h.01" />
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8">
 
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M10.3 4.5L2.9 17a2 2 0 001.7 3h14.8a2 2 0 001.7-3L13.7 4.5a2 2 0 00-3.4 0z" />
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M9.5 18h5M10 21h4" />
 
-                                </svg>
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
 
-                            </div>
+                </svg>
 
-                        </div>
+            </div>
 
-                    </div>
+        </div>
 
+    </div>
 
-                    {{-- MENUNGGU REVIEW --}}
 
-                    <div
-                        class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
-                        style="--pulse-color: 168, 85, 247;">
+    {{-- =================================================
+        CARD 4 - TOTAL AKTIVITAS
+    ================================================== --}}
 
-                        <span
-                            class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-purple-500 to-purple-400">
-                        </span>
+    <div
+        class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+        style="--pulse-color: 168, 85, 247;">
 
-                        <div class="flex items-start justify-between">
+        <span
+            class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-purple-500 to-purple-400">
+        </span>
 
-                            <div>
+        <div class="flex items-start justify-between">
 
-                                <p class="text-sm font-medium text-slate-500">
-                                    Menunggu Review
-                                </p>
+            <div>
 
-                                <p
-                                    class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                <p class="text-sm font-medium text-slate-500">
+                    Total Aktivitas
+                </p>
 
-                                    {{ $menungguReview }}
+                <p
+                    class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
 
-                                </p>
+                    {{ $totalAktivitas }}
 
-                                <p class="text-xs text-slate-400 mt-2">
-                                    Belum direview
-                                </p>
+                </p>
 
-                            </div>
+                <p class="text-xs text-slate-400 mt-2">
+                    Semua aktivitas PKL
+                </p>
 
-                            <div
-                                class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center"
-                                style="--pulse-color: 168, 85, 247;">
+            </div>
 
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    class="w-5 h-5"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                    stroke-width="1.8">
+            <div
+                class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center"
+                style="--pulse-color: 168, 85, 247;">
 
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        d="M12 6v6l4 2" />
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8">
 
-                                    <circle
-                                        cx="12"
-                                        cy="12"
-                                        r="9" />
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M4 19V5" />
 
-                                </svg>
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M4 19h16" />
 
-                            </div>
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M7 15l4-4 3 3 5-6" />
 
-                        </div>
+                </svg>
 
-                    </div>
+            </div>
 
-                </div>
+        </div>
+
+    </div>
+
+</div>
 
 
                 {{-- =================================================
@@ -1121,36 +1098,6 @@
                                                         {{ $laporan->judul }}
 
                                                     </h4>
-
-
-                                                    @if ($laporan->status === 'Disetujui')
-
-                                                        <span
-                                                            class="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
-
-                                                            Disetujui
-
-                                                        </span>
-
-                                                    @elseif ($laporan->status === 'Perlu Revisi')
-
-                                                        <span
-                                                            class="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">
-
-                                                            Perlu Revisi
-
-                                                        </span>
-
-                                                    @else
-
-                                                        <span
-                                                            class="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-700">
-
-                                                            Menunggu
-
-                                                        </span>
-
-                                                    @endif
 
                                                 </div>
 

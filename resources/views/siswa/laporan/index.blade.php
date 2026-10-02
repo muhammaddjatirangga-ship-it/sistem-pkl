@@ -42,13 +42,6 @@
             'active' => false,
             'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9.5 18h5M10 21h4"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z"/>'
         ],
-
-        [
-            'name' => 'Riwayat Laporan',
-            'route' => '#',
-            'active' => false,
-            'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 4v8h8"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>'
-        ],
     ];
 
 @endphp
@@ -345,7 +338,7 @@
 
                         <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-lg">
 
-                            Catat kegiatan PKL dan pantau status laporan kamu dalam satu halaman.
+                              Catat kegiatan PKL harian kamu dalam satu halaman.
 
                         </p>
 
@@ -425,50 +418,6 @@
 
                     </div>
 
-
-                    {{-- STATUS --}}
-                    <div class="w-full xl:w-56">
-
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">
-                            Status
-                        </label>
-
-                        <select
-                            name="status"
-                            onchange="this.form.submit()"
-                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-50 outline-none transition"
-                        >
-
-                            <option value="">
-                                Semua Status
-                            </option>
-
-                            <option
-                                value="Menunggu"
-                                {{ request('status') === 'Menunggu' ? 'selected' : '' }}
-                            >
-                                Menunggu
-                            </option>
-
-                            <option
-                                value="Disetujui"
-                                {{ request('status') === 'Disetujui' ? 'selected' : '' }}
-                            >
-                                Disetujui
-                            </option>
-
-                            <option
-                                value="Perlu Revisi"
-                                {{ request('status') === 'Perlu Revisi' ? 'selected' : '' }}
-                            >
-                                Perlu Revisi
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
                     {{-- BULAN --}}
                     <div class="w-full xl:w-56">
 
@@ -517,7 +466,7 @@
 
 
                     {{-- RESET --}}
-                    @if(request()->hasAny(['search', 'status', 'bulan']))
+                    @if(request()->hasAny(['search', 'bulan']))
 
                         <a
                             href="{{ route('siswa.laporan') }}"
@@ -550,7 +499,7 @@
                         </h3>
 
                         <p class="text-sm text-slate-500 mt-1">
-                            Riwayat kegiatan PKL yang sudah kamu catat.
+                            Catat kegiatan pkl kamu.
                         </p>
 
                     </div>
@@ -595,10 +544,6 @@
 
                                     <th class="w-[30%] px-6 py-4 text-left font-semibold text-slate-600">
                                         Penjelasan
-                                    </th>
-
-                                    <th class="w-[13%] px-6 py-4 text-left font-semibold text-slate-600 whitespace-nowrap">
-                                        Status
                                     </th>
 
                                     <th class="w-[13%] px-6 py-4 text-center font-semibold text-slate-600 whitespace-nowrap">
@@ -655,39 +600,6 @@
                                             </p>
 
                                         </td>
-
-
-                                        {{-- STATUS --}}
-                                        <td class="px-6 py-5 align-middle whitespace-nowrap">
-
-                                            @if ($laporan->status === 'Disetujui')
-
-                                                <span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-600 text-xs font-semibold">
-
-                                                    Disetujui
-
-                                                </span>
-
-                                            @elseif ($laporan->status === 'Perlu Revisi')
-
-                                                <span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-amber-50 text-amber-600 text-xs font-semibold">
-
-                                                    Perlu Revisi
-
-                                                </span>
-
-                                            @else
-
-                                                <span class="inline-flex items-center px-3 py-1.5 rounded-lg bg-purple-50 text-purple-600 text-xs font-semibold">
-
-                                                    Menunggu
-
-                                                </span>
-
-                                            @endif
-
-                                        </td>
-
 
                                         {{-- AKSI --}}
                                         <td class="px-6 py-5 align-middle">
@@ -824,19 +736,6 @@
                                     >
 
                                 @endif
-
-
-                                {{-- Pertahankan Status --}}
-                                @if(request('status'))
-
-                                    <input
-                                        type="hidden"
-                                        name="status"
-                                        value="{{ request('status') }}"
-                                    >
-
-                                @endif
-
 
                                 {{-- Pertahankan Bulan --}}
                                 @if(request('bulan'))
@@ -1129,7 +1028,7 @@
 
                             <p class="text-sm text-slate-500 mt-2 leading-relaxed">
 
-                                @if(request()->hasAny(['search', 'status', 'bulan']))
+                                @if(request()->hasAny(['search', 'bulan']))
 
                                     Tidak ada laporan yang sesuai dengan filter yang dipilih.
 
@@ -1143,7 +1042,7 @@
                             </p>
 
 
-                            @if(request()->hasAny(['search', 'status', 'bulan']))
+                            @if(request()->hasAny(['search', 'bulan']))
 
                                 <a
                                     href="{{ route('siswa.laporan') }}"

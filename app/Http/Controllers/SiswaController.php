@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Laporan;
+use App\Models\SaranPerbaikan;
 use Illuminate\Support\Facades\Auth;
 
 class SiswaController extends Controller
@@ -16,20 +17,23 @@ class SiswaController extends Controller
             $q->where('kelompok', $kelompok);
         });
 
-        // Statistik
+        // Total laporan
         $totalLaporan = (clone $laporan)->count();
 
-        $disetujui = (clone $laporan)
-            ->where('status', 'Disetujui')
-            ->count();
+        // Ambil semua saran perbaikan dari kelompok siswa yang login
+        $saran = SaranPerbaikan::whereHas('user', function ($q) use ($kelompok) {
+            $q->where('kelompok', $kelompok);
+        });
 
-        $perluRevisi = (clone $laporan)
-            ->where('status', 'Revisi')
-            ->count();
+        // Total saran perbaikan
+        $totalSaran = (clone $saran)->count();
 
-        $menungguReview = (clone $laporan)
-            ->where('status', 'Menunggu')
-            ->count();
+        // Bug / Testing belum selesai
+        $totalBug = 0;
+
+        // Total aktivitas sementara:
+        // Laporan + Saran + Bug
+        $totalAktivitas = $totalLaporan + $totalSaran + $totalBug;
 
         // 5 laporan terbaru dari kelompok
         $laporanTerbaru = (clone $laporan)
@@ -40,9 +44,9 @@ class SiswaController extends Controller
 
         return view('dashboard.siswa', compact(
             'totalLaporan',
-            'disetujui',
-            'perluRevisi',
-            'menungguReview',
+            'totalSaran',
+            'totalBug',
+            'totalAktivitas',
             'laporanTerbaru'
         ));
     }
