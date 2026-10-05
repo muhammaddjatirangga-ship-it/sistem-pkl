@@ -33,6 +33,7 @@
                 opacity: 1;
             }
         }
+
     </style>
 </head>
 
@@ -105,7 +106,7 @@
                     <span>Laporan Harian</span>
                 </a>
 
-                <a href="#"
+                <a href="{{ route('siswa.testing.index') }}"
                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4"/>
@@ -125,6 +126,7 @@
                     </svg>
                     <span class="font-medium">Saran Perbaikan</span>
                 </a>
+
             </nav>
 
 
@@ -238,23 +240,61 @@
                 @endif
 
 
-                {{-- Pencarian --}}
-                <form method="GET" action="{{ route('siswa.saran.index') }}" class="mb-6">
-                    <div class="relative max-w-md">
-                        <div class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                <circle cx="11" cy="11" r="7"/>
-                                <path stroke-linecap="round" d="M21 21l-4.3-4.3"/>
-                            </svg>
+                {{-- =================================================
+                    FILTER: PENCARIAN & STATUS
+                ================================================== --}}
+                <form method="GET"
+                      action="{{ route('siswa.saran.index') }}"
+                      class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 mb-6 flex flex-wrap items-end gap-4">
+
+                    <div class="flex-1 min-w-[220px]">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">
+                            Cari saran
+                        </label>
+                        <div class="relative">
+                            <div class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <circle cx="11" cy="11" r="7"/>
+                                    <path stroke-linecap="round" d="M21 21l-4.3-4.3"/>
+                                </svg>
+                            </div>
+                            <input
+                                type="text"
+                                name="cari"
+                                value="{{ $cari }}"
+                                placeholder="Cari berdasarkan PT, fitur, atau temuan..."
+                                class="w-full h-12 rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 transition"
+                            >
                         </div>
-                        <input
-                            type="text"
-                            name="cari"
-                            value="{{ $cari }}"
-                            placeholder="Cari PT, fitur, atau temuan..."
-                            class="w-full h-12 rounded-full border border-slate-200 bg-white pl-11 pr-4 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition shadow-sm"
-                        >
                     </div>
+
+                    <div class="w-full sm:w-56">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">
+                            Status
+                        </label>
+                        <select
+                            name="status"
+                            class="w-full h-12 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 transition"
+                        >
+                            <option value="">Semua Status</option>
+                            <option value="menunggu_review" @selected($statusFilter === 'menunggu_review')>Menunggu Review</option>
+                            <option value="disetujui" @selected($statusFilter === 'disetujui')>Disetujui</option>
+                            <option value="perlu_revisi" @selected($statusFilter === 'perlu_revisi')>Perlu Revisi</option>
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                            class="h-12 px-6 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition">
+                        Cari
+                    </button>
+
+                    @if ($cari || $statusFilter)
+                        <a href="{{ route('siswa.saran.index') }}"
+                           class="h-12 flex items-center px-2 text-sm font-medium text-slate-500 hover:text-slate-700">
+                            Reset
+                        </a>
+                    @endif
+
                 </form>
 
 
@@ -314,11 +354,11 @@
                                             {{ $item->fitur }}
                                         </td>
 
-                                        <td class="px-5 py-4 align-top text-slate-600 leading-relaxed text-justify">
+                                        <td class="px-5 py-4 align-top text-slate-600 leading-relaxed">
                                             {{ $item->temuan }}
                                         </td>
 
-                                        <td class="px-5 py-4 align-top text-slate-600 leading-relaxed text-justify">
+                                        <td class="px-5 py-4 align-top text-slate-600 leading-relaxed">
                                             {{ $item->saran }}
                                         </td>
 
