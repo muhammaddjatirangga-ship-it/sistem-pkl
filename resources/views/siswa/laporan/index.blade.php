@@ -31,7 +31,7 @@
 
         [
             'name' => 'Bug / Testing',
-            'route' => '#',
+            'route' => route('siswa.testing.index'),
             'active' => false,
             'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3"/><circle cx="12" cy="12" r="4"/>'
         ],

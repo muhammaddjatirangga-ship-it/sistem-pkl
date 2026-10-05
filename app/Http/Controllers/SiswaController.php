@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Laporan;
 use App\Models\SaranPerbaikan;
+use App\Models\Testing;
 use Illuminate\Support\Facades\Auth;
 
 class SiswaController extends Controller
@@ -28,11 +29,16 @@ class SiswaController extends Controller
         // Total saran perbaikan
         $totalSaran = (clone $saran)->count();
 
-        // Bug / Testing belum selesai
-        $totalBug = 0;
+        // Ambil semua Bug / Testing dari kelompok siswa yang login
+        $testing = Testing::whereHas('user', function ($q) use ($kelompok) {
+            $q->where('kelompok', $kelompok);
+        });
 
-        // Total aktivitas sementara:
-        // Laporan + Saran + Bug
+        // Total Bug / Testing
+        $totalBug = (clone $testing)->count();
+
+        // Total aktivitas:
+        // Laporan + Saran + Bug / Testing
         $totalAktivitas = $totalLaporan + $totalSaran + $totalBug;
 
         // 5 laporan terbaru dari kelompok

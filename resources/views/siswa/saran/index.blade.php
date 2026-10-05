@@ -105,7 +105,7 @@
                     <span>Laporan Harian</span>
                 </a>
 
-                <a href="#"
+                <a href="{{ route('siswa.testing.index') }}"
                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4"/>

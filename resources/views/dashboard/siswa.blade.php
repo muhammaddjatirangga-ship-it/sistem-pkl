@@ -398,7 +398,7 @@
                 {{-- BUG / TESTING --}}
 
                 <a
-                    href="#"
+                    href="{{ route('siswa.testing.index') }}"
                     class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1 transition-all duration-200">
 
                     <svg
@@ -1185,7 +1185,7 @@
                             {{-- BUG --}}
 
                             <a
-                                href="#"
+                                 href="{{ route('siswa.testing.create') }}"
                                 class="group flex items-center gap-3 p-4 rounded-xl bg-slate-50 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border border-slate-200">
 
                                 <div
@@ -1213,7 +1213,7 @@
                             {{-- SARAN --}}
 
                             <a
-                                href="#"
+                                href="{{ route('siswa.saran.create') }}"
                                 class="group flex items-center gap-3 p-4 rounded-xl bg-slate-50 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border border-slate-200">
 
                                 <div
