@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TestingController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\Siswa\SaranPerbaikanController;
 use Illuminate\Support\Facades\Auth;
@@ -59,6 +60,38 @@ Route::middleware('auth')->group(function () {
 
         Route::delete('/siswa/laporan/{laporan}', [LaporanController::class, 'destroy'])
             ->name('siswa.laporan.destroy');
+
+
+            // ---------------------------------------------
+// TESTING
+// ---------------------------------------------
+
+Route::get('/siswa/testing', [TestingController::class, 'index'])
+->name('siswa.testing.index');
+
+Route::post('/siswa/testing/company', [TestingController::class, 'storeCompany'])
+->name('siswa.testing.company.store');
+
+Route::put('/siswa/testing/company/{company}', [TestingController::class, 'updateCompany'])
+->name('siswa.testing.company.update');
+
+Route::get('/siswa/testing/create', [TestingController::class, 'create'])
+->name('siswa.testing.create');
+
+Route::post('/siswa/testing', [TestingController::class, 'store'])
+->name('siswa.testing.store');
+
+Route::get('/siswa/testing/{testing}', [TestingController::class, 'show'])
+->name('siswa.testing.show');
+
+Route::get('/siswa/testing/{testing}/edit', [TestingController::class, 'edit'])
+->name('siswa.testing.edit');
+
+Route::put('/siswa/testing/{testing}', [TestingController::class, 'update'])
+->name('siswa.testing.update');
+
+Route::delete('/siswa/testing/{testing}', [TestingController::class, 'destroy'])
+->name('siswa.testing.destroy');
 
 
         // ---------------------------------------------
