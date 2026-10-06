@@ -30,6 +30,9 @@ class SaranPerbaikanController extends Controller
                         ->orWhere('saran', 'like', "%{$keyword}%");
                 });
             })
+            ->when($request->filled('status'), function ($query) use ($request) {
+                $query->where('status', $request->input('status'));
+            })
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -37,6 +40,7 @@ class SaranPerbaikanController extends Controller
         return view('siswa.saran.index', [
             'saran' => $saran,
             'cari' => $request->input('cari'),
+            'statusFilter' => $request->input('status'),
         ]);
     }
 
