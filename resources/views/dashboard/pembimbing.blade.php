@@ -405,9 +405,31 @@
                 </span>
 
 
-                <i
-                    class="fa-solid fa-house w-5 text-center">
-                </i>
+                <!-- ICON DASHBOARD SAMA SEPERTI SISWA -->
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 12l9-9 9 9" />
+
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M5 10v10h14V10" />
+
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M9 20v-6h6v6" />
+
+                </svg>
 
 
                 <span
@@ -426,9 +448,25 @@
             href="{{ route('pembimbing.laporan.index') }}"
             class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
-                <i
-                    class="fa-regular fa-file-lines w-5 text-center">
-                </i>
+
+                <!-- ICON LAPORAN SAMA SEPERTI SISWA -->
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path
+                        stroke-linecap="round"
+                        d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
+
+                    <path
+                        stroke-linecap="round"
+                        d="M9 8h6M9 12h6M9 16h4" />
+
+                </svg>
 
 
                 <span>
@@ -444,9 +482,32 @@
                 href="#"
                 class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
-                <i
-                    class="fa-solid fa-bug w-5 text-center">
-                </i>
+
+                <!-- ICON BUG SAMA SEPERTI SISWA -->
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
+
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+
+                    <circle
+                        cx="12"
+                        cy="12"
+                        r="4" />
+
+                </svg>
 
 
                 <span>
@@ -462,9 +523,27 @@
                 href="#"
                 class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
-                <i
-                    class="fa-regular fa-lightbulb w-5 text-center">
-                </i>
+
+                <!-- ICON SARAN SAMA SEPERTI SISWA -->
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M9.5 18h5M10 21h4" />
+
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
+
+                </svg>
 
 
                 <span>
@@ -779,13 +858,29 @@
                         </div>
 
 
+                        <!-- ICON CARD LAPORAN SAMA SEPERTI SISWA -->
+
                         <div
                             class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center"
                             style="--pulse-color: 59, 130, 246;">
 
-                            <i
-                                class="fa-regular fa-file-lines">
-                            </i>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="w-5 h-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.8">
+
+                                <path
+                                    stroke-linecap="round"
+                                    d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
+
+                                <path
+                                    stroke-linecap="round"
+                                    d="M9 8h6M9 12h6M9 16h4" />
+
+                            </svg>
 
                         </div>
 
@@ -840,13 +935,36 @@
                         </div>
 
 
+                        <!-- ICON CARD BUG SAMA SEPERTI SISWA -->
+
                         <div
                             class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-red-500 to-red-600 text-white shadow-md shadow-red-500/25 flex items-center justify-center"
                             style="--pulse-color: 239, 68, 68;">
 
-                            <i
-                                class="fa-solid fa-bug">
-                            </i>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="w-5 h-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.8">
+
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
+
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="4" />
+
+                            </svg>
 
                         </div>
 
@@ -901,13 +1019,31 @@
                         </div>
 
 
+                        <!-- ICON CARD SARAN SAMA SEPERTI SISWA -->
+
                         <div
                             class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25 flex items-center justify-center"
                             style="--pulse-color: 245, 158, 11;">
 
-                            <i
-                                class="fa-regular fa-lightbulb">
-                            </i>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="w-5 h-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.8">
+
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M9.5 18h5M10 21h4" />
+
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
+
+                            </svg>
 
                         </div>
 
@@ -962,13 +1098,36 @@
                         </div>
 
 
+                        <!-- ICON CARD AKTIVITAS SAMA SEPERTI SISWA -->
+
                         <div
                             class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center"
                             style="--pulse-color: 168, 85, 247;">
 
-                            <i
-                                class="fa-solid fa-chart-simple">
-                            </i>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="w-5 h-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.8">
+
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M4 19V5" />
+
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M4 19h16" />
+
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M7 15l4-4 3 3 5-6" />
+
+                            </svg>
 
                         </div>
 
