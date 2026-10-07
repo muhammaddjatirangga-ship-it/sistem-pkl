@@ -8,6 +8,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TestingController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\Siswa\SaranPerbaikanController;
+use App\Http\Controllers\Pembimbing\SaranPerbaikanController as PembimbingSaranPerbaikanController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -63,36 +64,36 @@ Route::middleware('auth')->group(function () {
             ->name('siswa.laporan.destroy');
 
 
-            // ---------------------------------------------
-// TESTING
-// ---------------------------------------------
+        // ---------------------------------------------
+        // TESTING
+        // ---------------------------------------------
 
-Route::get('/siswa/testing', [TestingController::class, 'index'])
-->name('siswa.testing.index');
+        Route::get('/siswa/testing', [TestingController::class, 'index'])
+            ->name('siswa.testing.index');
 
-Route::post('/siswa/testing/company', [TestingController::class, 'storeCompany'])
-->name('siswa.testing.company.store');
+        Route::post('/siswa/testing/company', [TestingController::class, 'storeCompany'])
+            ->name('siswa.testing.company.store');
 
-Route::put('/siswa/testing/company/{company}', [TestingController::class, 'updateCompany'])
-->name('siswa.testing.company.update');
+        Route::put('/siswa/testing/company/{company}', [TestingController::class, 'updateCompany'])
+            ->name('siswa.testing.company.update');
 
-Route::get('/siswa/testing/create', [TestingController::class, 'create'])
-->name('siswa.testing.create');
+        Route::get('/siswa/testing/create', [TestingController::class, 'create'])
+            ->name('siswa.testing.create');
 
-Route::post('/siswa/testing', [TestingController::class, 'store'])
-->name('siswa.testing.store');
+        Route::post('/siswa/testing', [TestingController::class, 'store'])
+            ->name('siswa.testing.store');
 
-Route::get('/siswa/testing/{testing}', [TestingController::class, 'show'])
-->name('siswa.testing.show');
+        Route::get('/siswa/testing/{testing}', [TestingController::class, 'show'])
+            ->name('siswa.testing.show');
 
-Route::get('/siswa/testing/{testing}/edit', [TestingController::class, 'edit'])
-->name('siswa.testing.edit');
+        Route::get('/siswa/testing/{testing}/edit', [TestingController::class, 'edit'])
+            ->name('siswa.testing.edit');
 
-Route::put('/siswa/testing/{testing}', [TestingController::class, 'update'])
-->name('siswa.testing.update');
+        Route::put('/siswa/testing/{testing}', [TestingController::class, 'update'])
+            ->name('siswa.testing.update');
 
-Route::delete('/siswa/testing/{testing}', [TestingController::class, 'destroy'])
-->name('siswa.testing.destroy');
+        Route::delete('/siswa/testing/{testing}', [TestingController::class, 'destroy'])
+            ->name('siswa.testing.destroy');
 
 
         // ---------------------------------------------
@@ -129,16 +130,31 @@ Route::delete('/siswa/testing/{testing}', [TestingController::class, 'destroy'])
             return view('dashboard.pembimbing');
         })->name('pembimbing.dashboard');
 
+
+        // ---------------------------------------------
+        // LAPORAN HARIAN
+        // ---------------------------------------------
+
         Route::get('/pembimbing/laporan', [PembimbingLaporanController::class, 'index'])
-        ->name('pembimbing.laporan.index');
+            ->name('pembimbing.laporan.index');
 
         Route::get('/pembimbing/laporan/{laporan}', [PembimbingLaporanController::class, 'show'])
-        ->name('pembimbing.laporan.show');
+            ->name('pembimbing.laporan.show');
 
         Route::put('/pembimbing/laporan/{laporan}/catatan', [PembimbingLaporanController::class, 'updateCatatan'])
-        ->name('pembimbing.laporan.catatan.update');
-    });
+            ->name('pembimbing.laporan.catatan.update');
 
+
+        // ---------------------------------------------
+        // SARAN PERBAIKAN (review dari pembimbing)
+        // ---------------------------------------------
+
+        Route::get('/pembimbing/saran', [PembimbingSaranPerbaikanController::class, 'index'])
+            ->name('pembimbing.saran.index');
+
+        Route::put('/pembimbing/saran/{saran}/status', [PembimbingSaranPerbaikanController::class, 'updateStatus'])
+            ->name('pembimbing.saran.updateStatus');
+    });
 
 
     // =====================================================

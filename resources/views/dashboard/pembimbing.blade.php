@@ -520,7 +520,7 @@
             <!-- SARAN PERBAIKAN -->
 
             <a
-                href="#"
+                href="{{ route('pembimbing.saran.index') }}"
                 class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
 
@@ -977,7 +977,7 @@
                 <!-- CARD 3 -->
 
                 <a
-                    href="#"
+                    href="{{ route('pembimbing.saran.index') }}"
                     class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
                     style="--pulse-color: 245, 158, 11;">
 
