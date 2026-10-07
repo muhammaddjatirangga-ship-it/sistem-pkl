@@ -12,6 +12,7 @@ class Laporan extends Model
         'tanggal',
         'judul',
         'kegiatan',
+        'catatan',
     ];
 
     protected $casts = [

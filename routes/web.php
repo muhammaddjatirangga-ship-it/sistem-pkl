@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Pembimbing\LaporanController as PembimbingLaporanController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\LaporanController;
@@ -127,7 +128,17 @@ Route::delete('/siswa/testing/{testing}', [TestingController::class, 'destroy'])
         Route::get('/pembimbing/dashboard', function () {
             return view('dashboard.pembimbing');
         })->name('pembimbing.dashboard');
+
+        Route::get('/pembimbing/laporan', [PembimbingLaporanController::class, 'index'])
+        ->name('pembimbing.laporan.index');
+
+        Route::get('/pembimbing/laporan/{laporan}', [PembimbingLaporanController::class, 'show'])
+        ->name('pembimbing.laporan.show');
+
+        Route::put('/pembimbing/laporan/{laporan}/catatan', [PembimbingLaporanController::class, 'updateCatatan'])
+        ->name('pembimbing.laporan.catatan.update');
     });
+
 
 
     // =====================================================

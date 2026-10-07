@@ -423,8 +423,8 @@
             <!-- LAPORAN HARIAN -->
 
             <a
-                href="#"
-                class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
+            href="{{ route('pembimbing.laporan.index') }}"
+            class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
                 <i
                     class="fa-regular fa-file-lines w-5 text-center">
