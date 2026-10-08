@@ -62,8 +62,6 @@
         <aside
             class="hidden lg:flex w-72 bg-gradient-to-b from-[#0b1f3a] via-[#0d2a50] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
 
-            <!-- BRAND -->
-
             <div class="h-20 flex items-center px-6 border-b border-white/10">
 
                 <div
@@ -129,14 +127,36 @@
                     Menu Utama
                 </p>
 
-
                 <!-- DASHBOARD -->
 
                 <a
                     href="{{ route('pembimbing.dashboard') }}"
                     class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
-                    <i class="fa-solid fa-house w-5 text-center"></i>
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M3 12l9-9 9 9" />
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M5 10v10h14V10" />
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M9 20v-6h6v6" />
+
+                    </svg>
 
                     <span>
                         Dashboard
@@ -155,7 +175,23 @@
                         class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-r-full">
                     </span>
 
-                    <i class="fa-regular fa-file-lines w-5 text-center"></i>
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path
+                            stroke-linecap="round"
+                            d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
+
+                        <path
+                            stroke-linecap="round"
+                            d="M9 8h6M9 12h6M9 16h4" />
+
+                    </svg>
 
                     <span class="font-medium">
                         Laporan Harian
@@ -170,7 +206,30 @@
                     href="#"
                     class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
-                    <i class="fa-solid fa-bug w-5 text-center"></i>
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="4" />
+
+                    </svg>
 
                     <span>
                         Bug / Testing
@@ -185,7 +244,25 @@
                     href="#"
                     class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
-                    <i class="fa-regular fa-lightbulb w-5 text-center"></i>
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M9.5 18h5M10 21h4" />
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
+
+                    </svg>
 
                     <span>
                         Saran Perbaikan
@@ -344,9 +421,9 @@
                 </div>
 
 
-                {{-- =====================================================
-     TOAST NOTIFICATION
-====================================================== --}}
+                <!-- =====================================================
+                     TOAST SUCCESS
+                ====================================================== -->
 
                 @if (session('success'))
 
@@ -357,7 +434,6 @@
                     <div
                         class="flex items-start gap-3 px-5 py-4 rounded-2xl bg-white border border-emerald-200 shadow-xl shadow-slate-900/10">
 
-                        {{-- ICON --}}
                         <div
                             class="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
 
@@ -378,8 +454,6 @@
 
                         </div>
 
-
-                        {{-- TEXT --}}
                         <div class="flex-1 min-w-0">
 
                             <p class="text-sm font-bold text-slate-800">
@@ -392,8 +466,6 @@
 
                         </div>
 
-
-                        {{-- CLOSE --}}
                         <button
                             type="button"
                             onclick="closeSuccessToast()"
@@ -418,8 +490,6 @@
 
                     </div>
 
-
-                    {{-- PROGRESS BAR --}}
                     <div
                         class="mt-[-4px] mx-4 h-1 bg-emerald-100 rounded-b-full overflow-hidden">
 
@@ -453,7 +523,6 @@
 
                     }
 
-
                     document.addEventListener('DOMContentLoaded', function() {
 
                         const progress = document.getElementById('success-progress');
@@ -466,7 +535,6 @@
 
                         }
 
-
                         setTimeout(() => {
                             closeSuccessToast();
                         }, 4000);
@@ -477,7 +545,9 @@
                 @endif
 
 
-                <!-- DETAIL KELOMPOK -->
+                <!-- =====================================================
+                     DETAIL KELOMPOK
+                ====================================================== -->
 
                 <div
                     class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 mb-6 page-enter">
@@ -511,13 +581,17 @@
 
                 </div>
 
-                <!-- DETAIL LAPORAN -->
+
+                <!-- =====================================================
+     DETAIL LAPORAN
+====================================================== -->
 
                 <div
                     class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-6 page-enter">
 
-                    <div
-                        class="px-6 py-5 border-b border-slate-200">
+                    <!-- HEADER -->
+
+                    <div class="px-6 py-5 border-b border-slate-200">
 
                         <div class="flex items-center gap-3">
 
@@ -545,6 +619,8 @@
                     </div>
 
 
+                    <!-- ISI -->
+
                     <div class="p-6 space-y-6">
 
                         <!-- TANGGAL -->
@@ -555,20 +631,9 @@
                                 Tanggal
                             </p>
 
-                            <div class="flex items-center gap-3">
-
-                                <div
-                                    class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-
-                                    <i class="fa-regular fa-calendar"></i>
-
-                                </div>
-
-                                <p class="text-sm font-semibold text-slate-700">
-                                    {{ $laporan->tanggal->format('d/m/Y') }}
-                                </p>
-
-                            </div>
+                            <p class="text-sm font-semibold text-slate-700">
+                                {{ $laporan->tanggal->format('d/m/Y') }}
+                            </p>
 
                         </div>
 
@@ -616,65 +681,392 @@
 
                 </div>
 
-
-                <!-- CATATAN PEMBIMBING -->
+                <!-- =====================================================
+     CATATAN PEMBIMBING
+====================================================== -->
 
                 <div
                     class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-6 page-enter">
 
-                    <div
-                        class="px-6 py-5 border-b border-slate-200">
+                    <!-- HEADER -->
 
-                        <div class="flex items-center gap-3">
+                    <div class="px-6 py-5 border-b border-slate-200">
 
-                            <div
-                                class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <div class="flex items-center justify-between gap-4">
 
-                                <i class="fa-regular fa-comment-dots"></i>
+                            <div class="flex items-center gap-3">
+
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+
+                                    <i class="fa-regular fa-comment-dots"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <h3 class="text-lg font-bold text-slate-900">
+                                        Catatan Pembimbing
+                                    </h3>
+
+                                    <p class="text-sm text-slate-500 mt-1">
+                                        Catatan dan komentar pembimbing untuk laporan siswa.
+                                    </p>
+
+                                </div>
 
                             </div>
 
-                            <div>
 
-                                <h3 class="text-lg font-bold text-slate-900">
-                                    Catatan Pembimbing
-                                </h3>
+                            <!-- TAMBAH CATATAN -->
 
-                                <p class="text-sm text-slate-500 mt-1">
-                                    Berikan komentar atau catatan untuk laporan siswa.
-                                </p>
+                            @if (!$catatanPembimbing)
+                            <button
+                                type="button"
+                                onclick="openAddCatatanModal()"
+                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm flex-shrink-0">
 
-                            </div>
+                                <i class="fa-solid fa-plus"></i>
+
+                                <span class="hidden sm:inline">
+                                    Tambah Catatan
+                                </span>
+
+                            </button>
+                            @endif
 
                         </div>
 
                     </div>
 
 
-                    <form
-                        method="POST"
-                        action="{{ route('pembimbing.laporan.catatan.update', $laporan) }}"
-                        class="p-6">
+                    <!-- =================================================
+         RIWAYAT CATATAN
+    ================================================== -->
 
-                        @csrf
-                        @method('PUT')
+                    <div class="p-6">
+
+                        @if ($semuaCatatan->count() > 0)
 
                         <div>
 
+                            <div class="flex items-center justify-between gap-3 mb-4">
+
+                                <p class="text-sm font-semibold text-slate-700">
+                                    Riwayat Catatan Pembimbing
+                                </p>
+
+                                <span
+                                    class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold">
+
+                                    {{ $semuaCatatan->count() }} Catatan
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="space-y-4">
+
+                                @foreach ($semuaCatatan as $catatan)
+
+                                <div
+                                    class="catatan-card rounded-xl border border-slate-200 bg-slate-50 p-4">
+
+                                    <!-- HEADER CATATAN -->
+
+                                    <div class="flex items-center justify-between gap-3 mb-3">
+
+                                        <div class="flex items-center gap-3 min-w-0">
+
+                                            <!-- AVATAR -->
+
+                                            <div
+                                                class="w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
+
+                                                {{ strtoupper(substr($catatan->pembimbing->name ?? 'P', 0, 1)) }}
+
+                                            </div>
+
+
+                                            <!-- NAMA + WAKTU -->
+
+                                            <div class="min-w-0">
+
+                                                <p class="text-sm font-semibold text-slate-800 truncate">
+
+                                                    {{ $catatan->pembimbing->name ?? 'Pembimbing' }}
+
+                                                    @if ($catatan->pembimbing_id == Auth::id())
+
+                                                    <span
+                                                        class="ml-1 inline-flex items-center px-2 py-0.5 rounded-full bg-blue-100 text-blue-600 text-[10px] font-semibold">
+
+                                                        Anda
+
+                                                    </span>
+
+                                                    @endif
+
+                                                </p>
+
+                                                <p class="text-xs text-slate-400">
+
+                                                    {{ $catatan->updated_at->format('d/m/Y H:i') }}
+
+                                                </p>
+
+                                            </div>
+
+                                        </div>
+
+
+                                        <!-- AKSI CATATAN SENDIRI -->
+
+                                        @if ($catatan->pembimbing_id == Auth::id())
+
+                                        <div class="flex items-center gap-2 flex-shrink-0">
+
+                                            <!-- EDIT -->
+
+                                            <button
+                                                type="button"
+                                                onclick="editCatatan(this)"
+                                                class="w-9 h-9 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition"
+                                                title="Edit catatan">
+
+                                                <i class="fa-solid fa-pen-to-square text-sm"></i>
+
+                                            </button>
+
+
+                                            <!-- HAPUS -->
+
+                                            <form
+                                                method="POST"
+                                                action="{{ route('pembimbing.laporan.catatan.delete', $laporan) }}"
+                                                class="delete-catatan-form">
+
+                                                @csrf
+
+                                                @method('DELETE')
+
+                                                <button
+                                                    type="button"
+                                                    onclick="openDeleteCatatanModal(this)"
+                                                    class="w-9 h-9 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition"
+                                                    title="Hapus catatan">
+
+                                                    <i class="fa-solid fa-trash text-sm"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                        @endif
+
+                                    </div>
+
+
+                                    <!-- =================================================
+                                 TAMPILAN CATATAN
+                            ================================================== -->
+
+                                    <div
+                                        class="catatan-view rounded-lg bg-white border border-slate-200 px-4 py-3">
+
+                                        <p
+                                            class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+
+                                            {{ $catatan->catatan ?: 'Tidak ada catatan.' }}
+
+                                        </p>
+
+                                    </div>
+
+
+                                    <!-- =================================================
+                                 FORM EDIT INLINE
+                            ================================================== -->
+
+                                    @if ($catatan->pembimbing_id == Auth::id())
+
+                                    <div class="catatan-edit hidden">
+
+                                        <form
+                                            method="POST"
+                                            action="{{ route('pembimbing.laporan.catatan.update', $laporan) }}">
+
+                                            @csrf
+
+                                            @method('PUT')
+
+
+                                            <textarea
+                                                name="catatan"
+                                                rows="4"
+                                                class="w-full px-4 py-3 rounded-xl border border-blue-200 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm text-slate-700 resize-y transition"
+                                                placeholder="Tulis catatan pembimbing...">{{ $catatan->catatan }}</textarea>
+
+
+                                            <div
+                                                class="mt-3 flex items-center justify-end gap-2">
+
+                                                <!-- BATAL -->
+
+                                                <button
+                                                    type="button"
+                                                    onclick="cancelEditCatatan(this)"
+                                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-semibold transition">
+
+                                                    <i class="fa-solid fa-xmark"></i>
+
+                                                    Batal
+
+                                                </button>
+
+
+                                                <!-- SIMPAN -->
+
+                                                <button
+                                                    type="submit"
+                                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm">
+
+                                                    <i class="fa-solid fa-floppy-disk"></i>
+
+                                                    Simpan Perubahan
+
+                                                </button>
+
+                                            </div>
+
+                                        </form>
+
+                                    </div>
+
+                                    @endif
+
+                                </div>
+
+                                @endforeach
+
+                            </div>
+
+                        </div>
+
+                        @else
+
+                        <!-- BELUM ADA CATATAN -->
+
+                        <div
+                            class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center">
+
+                            <div
+                                class="mx-auto w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center mb-3">
+
+                                <i class="fa-regular fa-comment-dots text-lg"></i>
+
+                            </div>
+
+                            <p class="text-sm font-semibold text-slate-700">
+                                Belum ada catatan pembimbing
+                            </p>
+
+                            <p class="text-xs text-slate-400 mt-1">
+                                Tambahkan catatan untuk memberikan komentar kepada siswa.
+                            </p>
+
+                        </div>
+
+                        @endif
+
+                    </div>
+
+                </div>
+
+
+                <!-- =====================================================
+     MODAL TAMBAH CATATAN
+====================================================== -->
+
+                <div
+                    id="add-catatan-modal"
+                    class="fixed inset-0 z-[9997] hidden items-center justify-center px-4">
+
+                    <!-- BACKDROP -->
+
+                    <div
+                        class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+                        onclick="closeAddCatatanModal()">
+                    </div>
+
+
+                    <!-- MODAL -->
+
+                    <div
+                        class="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+
+                        <!-- HEADER -->
+
+                        <div
+                            class="px-6 py-5 border-b border-slate-200">
+
+                            <div class="flex items-center gap-3">
+
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+
+                                    <i class="fa-regular fa-comment-dots"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <h3 class="text-lg font-bold text-slate-900">
+                                        Tambah Catatan
+                                    </h3>
+
+                                    <p class="text-sm text-slate-500 mt-1">
+                                        Berikan catatan untuk laporan siswa.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- FORM -->
+
+                        <form
+                            method="POST"
+                            action="{{ route('pembimbing.laporan.catatan.update', $laporan) }}"
+                            class="p-6">
+
+                            @csrf
+
+                            @method('PUT')
+
+
                             <label
-                                for="catatan"
-                                class="block text-sm font-medium text-slate-700 mb-2">
+                                for="catatan-baru"
+                                class="block text-sm font-semibold text-slate-700 mb-2">
 
                                 Catatan
 
                             </label>
 
+
                             <textarea
-                                id="catatan"
+                                id="catatan-baru"
                                 name="catatan"
-                                rows="6"
+                                rows="5"
                                 placeholder="Tulis catatan atau komentar untuk siswa..."
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm text-slate-700 resize-y">{{ old('catatan', $laporan->catatan) }}</textarea>
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm text-slate-700 resize-y transition"></textarea>
+
 
                             @error('catatan')
 
@@ -684,55 +1076,325 @@
 
                             @enderror
 
-                        </div>
+
+                            <!-- BUTTON -->
+
+                            <div class="mt-5 flex flex-col-reverse sm:flex-row justify-end gap-3">
+
+                                <button
+                                    type="button"
+                                    onclick="closeAddCatatanModal()"
+                                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-semibold transition">
+
+                                    <i class="fa-solid fa-xmark"></i>
+
+                                    Batal
+
+                                </button>
 
 
-                        <div
-                            class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
+                                <button
+                                    type="submit"
+                                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm">
 
-                            <a
-                                href="{{ route('pembimbing.laporan.index') }}"
-                                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-semibold transition">
+                                    <i class="fa-solid fa-floppy-disk"></i>
 
-                                <i class="fa-solid fa-arrow-left"></i>
+                                    Simpan Catatan
 
-                                Kembali
+                                </button>
 
-                            </a>
+                            </div>
 
+                        </form>
 
-                            <button
-                                type="submit"
-                                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm">
-
-                                <i class="fa-solid fa-floppy-disk"></i>
-
-                                Simpan Catatan
-
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
-
-                <!-- FOOTER -->
-
-                <div class="mt-8 text-center">
-
-                    <p class="text-xs text-slate-400">
-                        Sistem Informasi Laporan PKL • 2026
-                    </p>
+                    </div>
 
                 </div>
+    </div>
 
-            </section>
+    <!-- =====================================================
+     BUTTON KEMBALI
+====================================================== -->
 
-        </main>
+    <div class="flex justify-end mb-8">
+
+        <a
+            href="{{ route('pembimbing.laporan.index') }}"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-800 text-sm font-semibold transition shadow-sm">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Kembali
+
+        </a>
 
     </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="mt-8 text-center">
+
+
+        <!-- =====================================================
+         MODAL KONFIRMASI HAPUS CATATAN
+    ====================================================== -->
+
+        <div
+            id="delete-catatan-modal"
+            class="fixed inset-0 z-[9998] hidden items-center justify-center px-4">
+
+            <!-- BACKDROP -->
+
+            <div
+                class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+                onclick="closeDeleteCatatanModal()">
+            </div>
+
+
+            <!-- MODAL -->
+
+            <div
+                class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+
+                <div class="p-6">
+
+                    <div
+                        class="mx-auto w-14 h-14 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-4">
+
+                        <i class="fa-solid fa-trash text-xl"></i>
+
+                    </div>
+
+
+                    <h3
+                        class="text-lg font-bold text-slate-900 text-center">
+
+                        Hapus Catatan?
+
+                    </h3>
+
+
+                    <p
+                        class="text-sm text-slate-500 text-center mt-2 leading-relaxed">
+
+                        Apakah Anda yakin ingin menghapus catatan Anda?
+
+                        <br>
+
+                        Catatan yang dihapus tidak dapat dikembalikan.
+
+                    </p>
+
+
+                    <div class="mt-6 flex flex-col-reverse sm:flex-row gap-3">
+
+                        <button
+                            type="button"
+                            onclick="closeDeleteCatatanModal()"
+                            class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-semibold transition">
+
+                            <i class="fa-solid fa-xmark"></i>
+
+                            Batal
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            onclick="submitDeleteCatatan()"
+                            class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition shadow-sm">
+
+                            <i class="fa-solid fa-trash"></i>
+
+                            Hapus
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <script>
+            // ==========================================
+            // EDIT CATATAN INLINE
+            // ==========================================
+
+            function editCatatan(button) {
+
+                const card = button.closest('.catatan-card');
+
+                if (!card) return;
+
+                const view = card.querySelector('.catatan-view');
+                const edit = card.querySelector('.catatan-edit');
+
+                if (!view || !edit) return;
+
+                // Sembunyikan tampilan catatan
+                view.classList.add('hidden');
+
+                // Tampilkan form edit
+                edit.classList.remove('hidden');
+
+                // Fokus ke textarea
+                const textarea = edit.querySelector('textarea');
+
+                if (textarea) {
+
+                    textarea.focus();
+
+                    // Posisikan cursor di akhir tulisan
+                    textarea.setSelectionRange(
+                        textarea.value.length,
+                        textarea.value.length
+                    );
+                }
+
+            }
+
+
+            // ==========================================
+            // BATAL EDIT CATATAN
+            // ==========================================
+
+            function cancelEditCatatan(button) {
+
+                const card = button.closest('.catatan-card');
+
+                if (!card) return;
+
+                const view = card.querySelector('.catatan-view');
+                const edit = card.querySelector('.catatan-edit');
+
+                if (!view || !edit) return;
+
+                // Sembunyikan form edit
+                edit.classList.add('hidden');
+
+                // Tampilkan kembali catatan
+                view.classList.remove('hidden');
+
+            }
+
+
+            // ==========================================
+            // MODAL TAMBAH CATATAN
+            // ==========================================
+
+            function openAddCatatanModal() {
+
+                const modal = document.getElementById('add-catatan-modal');
+
+                if (!modal) return;
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                const textarea = document.getElementById('catatan-baru');
+
+                if (textarea) {
+
+                    setTimeout(() => {
+                        textarea.focus();
+                    }, 100);
+
+                }
+
+            }
+
+
+            function closeAddCatatanModal() {
+
+                const modal = document.getElementById('add-catatan-modal');
+
+                if (!modal) return;
+
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+
+            }
+
+
+            // ==========================================
+            // FORM HAPUS CATATAN
+            // ==========================================
+
+            let deleteCatatanForm = null;
+
+
+            function openDeleteCatatanModal(button) {
+
+                const modal = document.getElementById('delete-catatan-modal');
+
+                if (!modal) return;
+
+                // Ambil form hapus dari tombol yang diklik
+                deleteCatatanForm = button.closest('.delete-catatan-form');
+
+                if (!deleteCatatanForm) {
+
+                    console.error('Form hapus catatan tidak ditemukan.');
+
+                    return;
+
+                }
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+            }
+
+
+            function closeDeleteCatatanModal() {
+
+                const modal = document.getElementById('delete-catatan-modal');
+
+                if (!modal) return;
+
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+
+                deleteCatatanForm = null;
+
+            }
+
+
+            function submitDeleteCatatan() {
+
+                if (!deleteCatatanForm) {
+
+                    console.error('Form hapus catatan tidak ditemukan.');
+
+                    return;
+
+                }
+
+                deleteCatatanForm.submit();
+
+            }
+
+
+            // ==========================================
+            // ESC UNTUK MENUTUP MODAL
+            // ==========================================
+
+            document.addEventListener('keydown', function(event) {
+
+                if (event.key !== 'Escape') return;
+
+                closeAddCatatanModal();
+                closeDeleteCatatanModal();
+
+            });
+        </script>
+
 
 </body>
 

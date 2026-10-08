@@ -696,53 +696,40 @@
                                         <p class="text-slate-600 leading-relaxed break-words">
                                             {{ $laporan->kegiatan }}
                                         </p>
-
-                                        @if($laporan->catatan)
-                                        <div class="mt-3 pt-3 border-t border-slate-200">
-
-                                            <div class="flex items-start gap-2">
-
-                                                <svg
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    class="w-4 h-4 mt-0.5 flex-shrink-0 text-blue-600"
-                                                    fill="none"
-                                                    viewBox="0 0 24 24"
-                                                    stroke="currentColor"
-                                                    stroke-width="1.8">
-                                                    <path
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                        d="M8 10h8M8 14h5" />
-
-                                                    <path
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                        d="M19 4H5a2 2 0 00-2 2v12a2 2 0 002 2h3l4 3 4-3h3a2 2 0 002-2V6a2 2 0 00-2-2z" />
-                                                </svg>
-
-                                                <div class="min-w-0">
-
-                                                    <p class="text-xs font-semibold text-blue-600 mb-1">
-                                                        Catatan Pembimbing
-                                                    </p>
-
-                                                    <p class="text-sm text-slate-600 leading-relaxed break-words">
-                                                        {{ $laporan->catatan }}
-                                                    </p>
-
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-                                        @endif
-
                                     </td>
 
                                     {{-- AKSI --}}
                                     <td class="px-6 py-5 align-middle">
 
                                         <div class="flex items-center justify-center gap-2">
+
+                                            {{-- SHOW / DETAIL --}}
+                                            <a
+                                                href="{{ route('siswa.laporan.show', $laporan) }}"
+                                                class="w-9 h-9 rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition flex items-center justify-center"
+                                                title="Lihat Detail">
+
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    class="w-4 h-4"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    stroke="currentColor"
+                                                    stroke-width="1.8">
+
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+
+                                                    <circle
+                                                        cx="12"
+                                                        cy="12"
+                                                        r="2.5" />
+
+                                                </svg>
+
+                                            </a>
 
 
                                             {{-- EDIT --}}
@@ -838,19 +825,19 @@
 
 
                     {{-- =================================================
-                         FOOTER: SHOW + INFO + PAGINATION
-                    ================================================== --}}
+     FOOTER: SHOW + INFO + PAGINATION
+================================================== --}}
 
                     <div class="px-6 py-5 border-t border-slate-200">
 
-                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
 
 
                             {{-- SHOW --}}
                             <form
                                 method="GET"
                                 action="{{ route('siswa.laporan') }}"
-                                class="flex items-center gap-2">
+                                class="flex items-center gap-2 flex-shrink-0">
 
                                 {{-- Pertahankan Search --}}
                                 @if(request('search'))
@@ -873,7 +860,7 @@
                                 @endif
 
 
-                                <label class="text-sm text-slate-500">
+                                <label class="text-sm text-slate-500 whitespace-nowrap">
                                     Show
                                 </label>
 
@@ -881,7 +868,7 @@
                                 <select
                                     name="show"
                                     onchange="this.form.submit()"
-                                    class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 outline-none transition">
+                                    class="w-20 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 outline-none transition">
 
                                     <option
                                         value="5"
@@ -910,7 +897,7 @@
                                 </select>
 
 
-                                <span class="text-sm text-slate-500">
+                                <span class="text-sm text-slate-500 whitespace-nowrap">
                                     data
                                 </span>
 
@@ -918,7 +905,7 @@
 
 
                             {{-- INFO DATA --}}
-                            <p class="text-sm text-slate-500 text-center">
+                            <p class="text-sm text-slate-500 text-center whitespace-nowrap">
 
                                 Menampilkan
 
@@ -946,14 +933,14 @@
                             {{-- PAGINATION --}}
                             @if ($laporans->hasPages())
 
-                            <div class="flex items-center justify-center gap-1">
+                            <div class="flex items-center justify-center gap-1 flex-shrink-0 overflow-x-auto max-w-full">
 
 
                                 {{-- PREVIOUS --}}
                                 @if ($laporans->onFirstPage())
 
                                 <span
-                                    class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed">
+                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed">
 
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -976,7 +963,7 @@
 
                                 <a
                                     href="{{ $laporans->previousPageUrl() }}"
-                                    class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition">
+                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition">
 
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -1004,7 +991,7 @@
                                 @if ($page == $laporans->currentPage())
 
                                 <span
-                                    class="w-9 h-9 flex items-center justify-center rounded-lg bg-blue-600 text-white text-sm font-semibold">
+                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg bg-blue-600 text-white text-sm font-semibold">
 
                                     {{ $page }}
 
@@ -1014,7 +1001,7 @@
 
                                 <a
                                     href="{{ $url }}"
-                                    class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 text-sm hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition">
+                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 text-sm hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition">
 
                                     {{ $page }}
 
@@ -1030,7 +1017,7 @@
 
                                 <a
                                     href="{{ $laporans->nextPageUrl() }}"
-                                    class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition">
+                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition">
 
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
@@ -1052,7 +1039,7 @@
                                 @else
 
                                 <span
-                                    class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed">
+                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed">
 
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"

@@ -41,6 +41,30 @@ class LaporanController extends Controller
         return view('siswa.laporan.index', compact('laporans', 'perPage'));
     }
 
+    public function show(Laporan $laporan)
+    {
+        // Pastikan laporan milik siswa yang sedang login
+        if (
+            !$laporan->user ||
+            $laporan->user_id !== Auth::id()
+        ) {
+            abort(403);
+        }
+
+        // Ambil semua catatan pembimbing untuk laporan ini
+        $laporan->load([
+            'user',
+            'catatanPembimbing.pembimbing'
+        ]);
+
+        $semuaCatatan = $laporan->catatanPembimbing;
+
+        return view('siswa.laporan.show', compact(
+            'laporan',
+            'semuaCatatan'
+        ));
+    }
+
     public function create()
     {
         return view('siswa.laporan.create');

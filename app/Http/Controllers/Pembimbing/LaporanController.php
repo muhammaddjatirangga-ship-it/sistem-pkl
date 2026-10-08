@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Pembimbing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Laporan;
+use App\Models\CatatanPembimbing;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class LaporanController extends Controller
 {
@@ -60,43 +62,122 @@ class LaporanController extends Controller
         ));
     }
 
+
     /**
      * Menampilkan detail laporan
      */
     public function show(Laporan $laporan)
     {
-        $laporan->load('user');
+        $laporan->load([
+            'user',
+            'catatanPembimbing.pembimbing'
+        ]);
 
         // Pastikan laporan milik siswa
         if (!$laporan->user || $laporan->user->role !== 'siswa') {
             abort(403);
         }
 
-        return view('pembimbing.laporan.show', compact('laporan'));
+        // Ambil catatan milik pembimbing yang sedang login
+        $catatanPembimbing = $laporan->catatanPembimbing
+            ->firstWhere('pembimbing_id', Auth::id());
+
+        // Ambil semua catatan, terbaru ditampilkan paling atas
+        $semuaCatatan = $laporan->catatanPembimbing
+            ->sortByDesc('updated_at')
+            ->values();
+
+        return view('pembimbing.laporan.show', compact(
+            'laporan',
+            'catatanPembimbing',
+            'semuaCatatan'
+        ));
     }
+
 
     /**
      * Menyimpan / memperbarui catatan pembimbing
      */
     public function updateCatatan(Request $request, Laporan $laporan)
-    {
-        $laporan->load('user');
+{
+    $laporan->load('user');
 
-        // Pastikan laporan milik siswa
-        if (!$laporan->user || $laporan->user->role !== 'siswa') {
-            abort(403);
+    // Pastikan laporan milik siswa
+    if (!$laporan->user || $laporan->user->role !== 'siswa') {
+        abort(403);
+    }
+
+    // Pastikan yang mengakses adalah pembimbing
+    if (Auth::user()->role !== 'pembimbing') {
+        abort(403);
+    }
+
+    // Validasi catatan
+    $validated = $request->validate([
+        'catatan' => ['required', 'string'],
+    ], [
+        'catatan.required' => 'Catatan tidak boleh kosong.',
+    ]);
+
+    $catatan = trim($validated['catatan']);
+
+    // Pastikan setelah trim tetap tidak kosong
+    if ($catatan === '') {
+        return back()
+            ->withErrors([
+                'catatan' => 'Catatan tidak boleh kosong.'
+            ])
+            ->withInput();
+    }
+
+    // Cek apakah pembimbing sudah memiliki catatan
+    $catatanLama = CatatanPembimbing::where('laporan_id', $laporan->id)
+        ->where('pembimbing_id', Auth::id())
+        ->first();
+
+    // Simpan atau update
+    CatatanPembimbing::updateOrCreate(
+        [
+            'laporan_id' => $laporan->id,
+            'pembimbing_id' => Auth::id(),
+        ],
+        [
+            'catatan' => $catatan,
+        ]
+    );
+
+    // Pesan sesuai kondisi
+    $pesan = $catatanLama
+        ? 'Catatan berhasil diperbarui.'
+        : 'Catatan berhasil ditambahkan.';
+
+    return redirect()
+        ->route('pembimbing.laporan.show', $laporan)
+        ->with('success', $pesan);
+}
+
+    /**
+     * Menghapus catatan milik pembimbing yang sedang login
+     */
+    public function deleteCatatan(Laporan $laporan)
+    {
+        // Cari hanya catatan milik pembimbing yang sedang login
+        $catatan = CatatanPembimbing::where('laporan_id', $laporan->id)
+            ->where('pembimbing_id', Auth::id())
+            ->first();
+
+        // Kalau catatan tidak ditemukan
+        if (!$catatan) {
+            return redirect()
+                ->route('pembimbing.laporan.show', $laporan)
+                ->with('error', 'Catatan Anda tidak ditemukan.');
         }
 
-        $validated = $request->validate([
-            'catatan' => ['nullable', 'string'],
-        ]);
-
-        $laporan->update([
-            'catatan' => $validated['catatan'] ?? null,
-        ]);
+        // Hapus catatan
+        $catatan->delete();
 
         return redirect()
             ->route('pembimbing.laporan.show', $laporan)
-            ->with('success', 'Catatan berhasil disimpan.');
+            ->with('success', 'Catatan Anda berhasil dihapus.');
     }
 }

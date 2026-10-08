@@ -57,6 +57,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/siswa/laporan/{laporan}/edit', [LaporanController::class, 'edit'])
             ->name('siswa.laporan.edit');
 
+        Route::get('/siswa/laporan/{laporan}', [LaporanController::class, 'show'])
+            ->name('siswa.laporan.show');
+
         Route::put('/siswa/laporan/{laporan}', [LaporanController::class, 'update'])
             ->name('siswa.laporan.update');
 
@@ -143,6 +146,9 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/pembimbing/laporan/{laporan}/catatan', [PembimbingLaporanController::class, 'updateCatatan'])
             ->name('pembimbing.laporan.catatan.update');
+
+        Route::delete('/pembimbing/laporan/{laporan}/catatan', [PembimbingLaporanController::class, 'deleteCatatan'])
+            ->name('pembimbing.laporan.catatan.delete');
 
 
         // ---------------------------------------------

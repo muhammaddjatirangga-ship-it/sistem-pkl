@@ -144,7 +144,32 @@
                     href="{{ route('pembimbing.dashboard') }}"
                     class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
-                    <i class="fa-solid fa-house w-5 text-center"></i>
+                    <!-- ICON DASHBOARD SAMA SEPERTI DASHBOARD PEMBIMBING -->
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M3 12l9-9 9 9" />
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M5 10v10h14V10" />
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M9 20v-6h6v6" />
+
+                    </svg>
 
                     <span>
                         Dashboard
@@ -163,7 +188,25 @@
                         class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-r-full">
                     </span>
 
-                    <i class="fa-regular fa-file-lines w-5 text-center"></i>
+                    <!-- ICON LAPORAN SAMA SEPERTI DASHBOARD PEMBIMBING -->
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path
+                            stroke-linecap="round"
+                            d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
+
+                        <path
+                            stroke-linecap="round"
+                            d="M9 8h6M9 12h6M9 16h4" />
+
+                    </svg>
 
                     <span class="font-medium">
                         Laporan Harian
@@ -178,7 +221,32 @@
                     href="#"
                     class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
-                    <i class="fa-solid fa-bug w-5 text-center"></i>
+                    <!-- ICON BUG SAMA SEPERTI DASHBOARD PEMBIMBING -->
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="4" />
+
+                    </svg>
 
                     <span>
                         Bug / Testing
@@ -193,7 +261,27 @@
                     href="#"
                     class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
-                    <i class="fa-regular fa-lightbulb w-5 text-center"></i>
+                    <!-- ICON SARAN SAMA SEPERTI DASHBOARD PEMBIMBING -->
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="w-5 h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M9.5 18h5M10 21h4" />
+
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
+
+                    </svg>
 
                     <span>
                         Saran Perbaikan
@@ -493,7 +581,6 @@
                                 Cari
                             </button>
 
-
                         </div>
 
                     </form>
@@ -687,9 +774,11 @@
                     <!-- PAGINATION -->
 
                     <div
-                        class="px-6 py-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        class="px-6 py-5 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
 
-                        <div class="flex items-center gap-2 text-sm text-slate-500">
+                        <!-- TAMPILKAN DATA -->
+
+                        <div class="flex items-center gap-2 text-sm text-slate-500 whitespace-nowrap">
 
                             <span>
                                 Tampilkan
@@ -697,7 +786,7 @@
 
                             <select
                                 onchange="window.location.href = this.value"
-                                class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none focus:border-blue-500">
+                                class="w-20 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
 
                                 @foreach([5, 10, 15, 25] as $option)
 
@@ -720,12 +809,15 @@
                         </div>
 
 
-                        <div>
+                        <!-- NOMOR HALAMAN -->
+
+                        <div class="flex items-center justify-center lg:justify-end w-full lg:w-auto overflow-x-auto">
+
                             {{ $laporans->links() }}
+
                         </div>
 
                     </div>
-
                     @else
 
                     <!-- EMPTY STATE -->
