@@ -1209,7 +1209,7 @@
                             </div>
 
                             <div class="text-sm text-slate-400 shrink-0">
-                                {{ $laporan->tanggal ?? '-' }}
+                                 {{ $laporan->tanggal ? \Carbon\Carbon::parse($laporan->tanggal)->translatedFormat('d M Y') : '-' }}
                             </div>
 
                         </div>
