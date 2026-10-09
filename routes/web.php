@@ -1,5 +1,7 @@
+```php
 <?php
 
+use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
 use App\Http\Controllers\Pembimbing\TestingController as PembimbingTestingController;
 use App\Http\Controllers\Pembimbing\LaporanController as PembimbingLaporanController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -41,11 +43,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/siswa/dashboard', [SiswaController::class, 'dashboard'])
             ->name('siswa.dashboard');
 
-
-        // ---------------------------------------------
         // LAPORAN HARIAN
-        // ---------------------------------------------
-
         Route::get('/siswa/laporan', [LaporanController::class, 'index'])
             ->name('siswa.laporan');
 
@@ -67,11 +65,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/siswa/laporan/{laporan}', [LaporanController::class, 'destroy'])
             ->name('siswa.laporan.destroy');
 
-
-        // ---------------------------------------------
         // TESTING
-        // ---------------------------------------------
-
         Route::get('/siswa/testing', [TestingController::class, 'index'])
             ->name('siswa.testing.index');
 
@@ -99,11 +93,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/siswa/testing/{testing}', [TestingController::class, 'destroy'])
             ->name('siswa.testing.destroy');
 
-
-        // ---------------------------------------------
         // SARAN PERBAIKAN
-        // ---------------------------------------------
-
         Route::get('/siswa/saran', [SaranPerbaikanController::class, 'index'])
             ->name('siswa.saran.index');
 
@@ -130,15 +120,11 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:pembimbing')->group(function () {
 
-        Route::get('/pembimbing/dashboard', function () {
-            return view('dashboard.pembimbing');
-        })->name('pembimbing.dashboard');
+        // Dashboard Pembimbing
+        Route::get('/pembimbing/dashboard', [PembimbingDashboardController::class, 'index'])
+            ->name('pembimbing.dashboard');
 
-
-        // ---------------------------------------------
         // LAPORAN HARIAN
-        // ---------------------------------------------
-
         Route::get('/pembimbing/laporan', [PembimbingLaporanController::class, 'index'])
             ->name('pembimbing.laporan.index');
 
@@ -151,11 +137,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/pembimbing/laporan/{laporan}/catatan', [PembimbingLaporanController::class, 'deleteCatatan'])
             ->name('pembimbing.laporan.catatan.delete');
 
-
-        // ---------------------------------------------
         // TESTING PEMBIMBING
-        // ---------------------------------------------
-
         Route::get('/pembimbing/testing', [PembimbingTestingController::class, 'index'])
             ->name('pembimbing.testing.index');
 
@@ -172,11 +154,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/pembimbing/testing/{testing}/catatan/{comment}', [PembimbingTestingController::class, 'destroyCatatan'])
             ->name('pembimbing.testing.catatan.destroy');
 
-
-        // ---------------------------------------------
-        // SARAN PERBAIKAN (review dari pembimbing)
-        // ---------------------------------------------
-
+        // SARAN PERBAIKAN PEMBIMBING
         Route::get('/pembimbing/saran', [PembimbingSaranPerbaikanController::class, 'index'])
             ->name('pembimbing.saran.index');
 
@@ -216,8 +194,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/dashboard', [AdminDashboardController::class, 'index'])
                 ->name('dashboard');
 
-
-            // User
+            // USER
             Route::get('/user', [AdminUserController::class, 'index'])
                 ->name('user.index');
 
@@ -252,5 +229,5 @@ Route::middleware('auth')->group(function () {
         ->name('profile.destroy');
 });
 
-
 require __DIR__ . '/auth.php';
+

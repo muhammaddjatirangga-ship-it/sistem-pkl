@@ -1174,7 +1174,7 @@
 
 
                     <a
-                        href="#"
+                        href="{{ route('pembimbing.laporan.index') }}"
                         class="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 transition">
 
                         Lihat Semua
@@ -1189,47 +1189,54 @@
 
 
 
-                <!-- EMPTY STATE -->
+              
+                <!-- DAFTAR LAPORAN TERBARU -->
 
-                <div
-                    class="p-6">
+                <div class="p-6">
 
+                    @forelse ($laporanTerbaru as $laporan)
 
-                    <div
-                        class="py-16 sm:py-20 text-center">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-b border-slate-100 last:border-b-0">
 
+                            <div class="min-w-0">
+                                <h4 class="font-semibold text-slate-800">
+                                    {{ $laporan->judul ?? 'Laporan PKL' }}
+                                </h4>
 
-                        <div
-                            class="w-20 h-20 mx-auto rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center">
+                                <p class="text-sm text-slate-500 mt-1">
+                                    {{ $laporan->user->name ?? 'Siswa' }}
+                                </p>
 
+                                <p class="text-sm text-slate-600 mt-2">
+                                    {{ \Illuminate\Support\Str::limit($laporan->kegiatan ?? 'Tidak ada deskripsi kegiatan.', 120) }}
+                                </p>
+                            </div>
 
-                            <i
-                                class="fa-regular fa-folder-open text-3xl">
-                            </i>
+                            <div class="text-sm text-slate-400 shrink-0">
+                                {{ $laporan->tanggal ?? '-' }}
+                            </div>
 
                         </div>
 
+                    @empty
 
-                        <h4
-                            class="mt-5 text-base font-semibold text-slate-700">
+                        <div class="py-16 sm:py-20 text-center">
+                            <div class="w-20 h-20 mx-auto rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center">
+                                <i class="fa-regular fa-folder-open text-3xl"></i>
+                            </div>
 
-                            Belum Ada Laporan Masuk
+                            <h4 class="mt-5 text-base font-semibold text-slate-700">
+                                Belum Ada Laporan Masuk
+                            </h4>
 
-                        </h4>
+                            <p class="text-sm text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
+                                Laporan harian atau catatan aktivitas dari siswa bimbingan kamu akan tampil di bagian ini.
+                            </p>
+                        </div>
 
-
-                        <p
-                            class="text-sm text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
-
-                            Laporan harian atau catatan aktivitas dari siswa bimbingan kamu akan tampil di bagian ini.
-
-                        </p>
-
-                    </div>
+                    @endforelse
 
                 </div>
-
-            </div>
 
 
 
