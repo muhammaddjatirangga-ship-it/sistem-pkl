@@ -4,23 +4,23 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Testing extends Model
 {
     protected $fillable = [
         'testing_company_id',
         'user_id',
-        'perusahaan',
         'modul',
         'feature',
         'laporan_testing',
         'severity',
         'priority',
         'in_progress',
-        'status',
         'bukti',
         'tester_name',
         'date_found',
+        'catatan',
     ];
 
     protected $casts = [
@@ -35,5 +35,11 @@ class Testing extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(TestingComment::class)
+            ->latest();
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Pembimbing\TestingController as PembimbingTestingController;
 use App\Http\Controllers\Pembimbing\LaporanController as PembimbingLaporanController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -149,6 +150,27 @@ Route::middleware('auth')->group(function () {
 
         Route::delete('/pembimbing/laporan/{laporan}/catatan', [PembimbingLaporanController::class, 'deleteCatatan'])
             ->name('pembimbing.laporan.catatan.delete');
+
+
+        // ---------------------------------------------
+        // TESTING PEMBIMBING
+        // ---------------------------------------------
+
+        Route::get('/pembimbing/testing', [PembimbingTestingController::class, 'index'])
+            ->name('pembimbing.testing.index');
+
+        Route::get('/pembimbing/testing/{testing}', [PembimbingTestingController::class, 'show'])
+            ->name('pembimbing.testing.show');
+
+        // CATATAN TESTING
+        Route::post('/pembimbing/testing/{testing}/catatan', [PembimbingTestingController::class, 'storeCatatan'])
+            ->name('pembimbing.testing.catatan.store');
+
+        Route::put('/pembimbing/testing/{testing}/catatan/{comment}', [PembimbingTestingController::class, 'updateCatatan'])
+            ->name('pembimbing.testing.catatan.update');
+
+        Route::delete('/pembimbing/testing/{testing}/catatan/{comment}', [PembimbingTestingController::class, 'destroyCatatan'])
+            ->name('pembimbing.testing.catatan.destroy');
 
 
         // ---------------------------------------------

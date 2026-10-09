@@ -204,7 +204,6 @@
         </p>
     </div>
 
-
     <div class="card">
 
         <form
@@ -219,7 +218,6 @@
 
                 {{-- PT --}}
                 <div class="form-group">
-
                     <label for="testing_company_id">
                         Perusahaan
                     </label>
@@ -228,9 +226,7 @@
                         name="testing_company_id"
                         id="testing_company_id"
                         required
-                        onchange="updateCompanyName(this)"
                     >
-
                         <option value="">
                             Pilih PT
                         </option>
@@ -239,7 +235,6 @@
 
                             <option
                                 value="{{ $company->id }}"
-                                data-name="{{ $company->nama_pt }}"
                                 {{ old('testing_company_id', $selectedCompanyId) == $company->id ? 'selected' : '' }}
                             >
                                 {{ $company->nama_pt }}
@@ -255,39 +250,11 @@
                             {{ $message }}
                         </div>
                     @enderror
-
-                </div>
-
-
-                {{-- Nama Perusahaan --}}
-                <div class="form-group">
-
-                    <label for="perusahaan">
-                        Nama Perusahaan
-                    </label>
-
-                    <input
-                        type="text"
-                        name="perusahaan"
-                        id="perusahaan"
-                        value="{{ old('perusahaan', $selectedCompany->nama_pt ?? '') }}"
-                        placeholder="Nama perusahaan"
-                        readonly
-                        required
-                    >
-
-                    @error('perusahaan')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-
                 </div>
 
 
                 {{-- Modul --}}
                 <div class="form-group">
-
                     <label for="modul">
                         Modul
                     </label>
@@ -306,13 +273,11 @@
                             {{ $message }}
                         </div>
                     @enderror
-
                 </div>
 
 
                 {{-- Feature --}}
                 <div class="form-group">
-
                     <label for="feature">
                         Feature
                     </label>
@@ -331,13 +296,11 @@
                             {{ $message }}
                         </div>
                     @enderror
-
                 </div>
 
 
                 {{-- Penjelasan --}}
                 <div class="form-group full">
-
                     <label for="laporan_testing">
                         Penjelasan
                     </label>
@@ -354,13 +317,11 @@
                             {{ $message }}
                         </div>
                     @enderror
-
                 </div>
 
 
                 {{-- Severity --}}
                 <div class="form-group">
-
                     <label for="severity">
                         Severity
                     </label>
@@ -370,7 +331,6 @@
                         id="severity"
                         required
                     >
-
                         <option value="">
                             Pilih Severity
                         </option>
@@ -402,7 +362,6 @@
                         >
                             Critical
                         </option>
-
                     </select>
 
                     @error('severity')
@@ -410,13 +369,11 @@
                             {{ $message }}
                         </div>
                     @enderror
-
                 </div>
 
 
                 {{-- Priority --}}
                 <div class="form-group">
-
                     <label for="priority">
                         Priority
                     </label>
@@ -426,7 +383,6 @@
                         id="priority"
                         required
                     >
-
                         <option value="">
                             Pilih Priority
                         </option>
@@ -451,7 +407,6 @@
                         >
                             High
                         </option>
-
                     </select>
 
                     @error('priority')
@@ -459,13 +414,11 @@
                             {{ $message }}
                         </div>
                     @enderror
-
                 </div>
 
 
                 {{-- In Progress --}}
                 <div class="form-group">
-
                     <label for="in_progress">
                         In Progress
                     </label>
@@ -475,7 +428,6 @@
                         id="in_progress"
                         required
                     >
-
                         <option value="">
                             Pilih Progress
                         </option>
@@ -507,7 +459,6 @@
                         >
                             Closed
                         </option>
-
                     </select>
 
                     @error('in_progress')
@@ -515,55 +466,11 @@
                             {{ $message }}
                         </div>
                     @enderror
-
-                </div>
-
-
-                {{-- Status --}}
-                <div class="form-group">
-
-                    <label for="status">
-                        Status Testing
-                    </label>
-
-                    <select
-                        name="status"
-                        id="status"
-                        required
-                    >
-
-                        <option value="">
-                            Pilih Status
-                        </option>
-
-                        <option
-                            value="Berhasil"
-                            {{ old('status') == 'Berhasil' ? 'selected' : '' }}
-                        >
-                            Berhasil
-                        </option>
-
-                        <option
-                            value="Gagal"
-                            {{ old('status') == 'Gagal' ? 'selected' : '' }}
-                        >
-                            Gagal
-                        </option>
-
-                    </select>
-
-                    @error('status')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-
                 </div>
 
 
                 {{-- Bukti --}}
                 <div class="form-group">
-
                     <label for="bukti">
                         Bukti
                     </label>
@@ -584,13 +491,11 @@
                             {{ $message }}
                         </div>
                     @enderror
-
                 </div>
 
 
                 {{-- Tester --}}
                 <div class="form-group">
-
                     <label for="tester_name">
                         Tester Name
                     </label>
@@ -608,13 +513,11 @@
                             {{ $message }}
                         </div>
                     @enderror
-
                 </div>
 
 
                 {{-- Date --}}
                 <div class="form-group">
-
                     <label for="date_found">
                         Date Found
                     </label>
@@ -632,7 +535,6 @@
                             {{ $message }}
                         </div>
                     @enderror
-
                 </div>
 
             </div>
@@ -688,33 +590,6 @@
     </div>
 
 </div>
-
-
-<script>
-
-    function updateCompanyName(select) {
-
-        const option = select.options[select.selectedIndex];
-
-        const companyName = option.dataset.name || '';
-
-        document.getElementById('perusahaan').value = companyName;
-
-    }
-
-
-    document.addEventListener('DOMContentLoaded', function () {
-
-        const companySelect =
-            document.getElementById('testing_company_id');
-
-        if (companySelect.value) {
-            updateCompanyName(companySelect);
-        }
-
-    });
-
-</script>
 
 </body>
 

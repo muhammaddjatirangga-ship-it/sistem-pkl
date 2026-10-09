@@ -218,7 +218,7 @@
                 <!-- BUG / TESTING -->
 
                 <a
-                    href="#"
+                    href="{{ route('pembimbing.testing.index') }}"
                     class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
                     <!-- ICON BUG SAMA SEPERTI DASHBOARD PEMBIMBING -->
@@ -255,11 +255,13 @@
                 </a>
 
 
-                <!-- SARAN PERBAIKAN -->
+                
+<!-- SARAN PERBAIKAN -->
 
-                <a
-                     href="{{ route('pembimbing.saran.index') }}"
-                    class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
+<a
+    href="{{ route('pembimbing.saran.index') }}"
+    class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
+
 
                     <!-- ICON SARAN SAMA SEPERTI DASHBOARD PEMBIMBING -->
 

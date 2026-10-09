@@ -22,10 +22,11 @@ class TestingController extends Controller
             $selectedCompany = TestingCompany::find($request->company);
 
             if ($selectedCompany) {
-                $testings = Testing::where(
-                    'testing_company_id',
-                    $selectedCompany->id
-                )
+                $testings = Testing::withCount('comments')
+                    ->where(
+                        'testing_company_id',
+                        $selectedCompany->id
+                    )
                     ->orderBy('id', 'asc')
                     ->get();
             }
@@ -47,7 +48,6 @@ class TestingController extends Controller
             ->get();
 
         $selectedCompanyId = $request->query('company');
-
         $selectedCompany = null;
 
         if ($selectedCompanyId) {
@@ -68,97 +68,79 @@ class TestingController extends Controller
     {
         $validated = $request->validate([
             'testing_company_id' => 'required|exists:testing_companies,id',
-            'perusahaan' => 'required|string|max:255',
             'modul' => 'required|string|max:255',
             'feature' => 'required|string|max:255',
             'laporan_testing' => 'required|string',
             'severity' => 'required|in:Low,Medium,High,Critical',
             'priority' => 'required|in:Low,Medium,High',
             'in_progress' => 'required|in:Open,In Progress,Fixed,Closed',
-            'status' => 'required|in:Berhasil,Gagal',
             'bukti' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,mov,webm|max:20480',
             'tester_name' => 'required|string|max:255',
             'date_found' => 'required|date',
         ]);
 
         if ($request->hasFile('bukti')) {
-            $validated['bukti'] = $request
-                ->file('bukti')
-                ->store('testing-bukti', 'public');
+            $validated['bukti'] = $request->file('bukti')->store('testing-bukti', 'public');
         }
 
         $validated['user_id'] = Auth::id();
-
         Testing::create($validated);
 
-        return redirect()
-            ->route('siswa.testing.index', [
-                'company' => $validated['testing_company_id']
-            ])
-            ->with('success', 'Laporan testing berhasil ditambahkan.');
+        return redirect()->route('siswa.testing.index', [
+            'company' => $validated['testing_company_id']
+        ])->with('success', 'Laporan testing berhasil ditambahkan.');
     }
 
     public function show(Testing $testing)
     {
-        $testing->load('testingCompany');
+        $testing->load([
+            'testingCompany',
+            'comments.user',
+        ]);
 
         return view('testing.show', compact('testing'));
     }
 
     public function edit(Testing $testing)
     {
-        $companies = TestingCompany::orderBy('nama_pt')
-            ->get();
+        $companies = TestingCompany::orderBy('nama_pt')->get();
 
-        return view(
-            'testing.edit',
-            compact('testing', 'companies')
-        );
+        return view('testing.edit', compact('testing', 'companies'));
     }
 
     public function update(Request $request, Testing $testing)
     {
         $validated = $request->validate([
             'testing_company_id' => 'required|exists:testing_companies,id',
-            'perusahaan' => 'required|string|max:255',
             'modul' => 'required|string|max:255',
             'feature' => 'required|string|max:255',
             'laporan_testing' => 'required|string',
             'severity' => 'required|in:Low,Medium,High,Critical',
             'priority' => 'required|in:Low,Medium,High',
-            'in_progress' => 'required|in:Open,In Progress,Fixed,Closed',
-            'status' => 'required|in:Berhasil,Gagal',
             'bukti' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,mov,webm|max:20480',
             'tester_name' => 'required|string|max:255',
             'date_found' => 'required|date',
         ]);
 
         if ($request->hasFile('bukti')) {
-            $validated['bukti'] = $request
-                ->file('bukti')
-                ->store('testing-bukti', 'public');
+            $validated['bukti'] = $request->file('bukti')->store('testing-bukti', 'public');
         }
 
         $testing->update($validated);
 
-        return redirect()
-            ->route('siswa.testing.index', [
-                'company' => $validated['testing_company_id']
-            ])
-            ->with('success', 'Laporan testing berhasil diperbarui.');
+        return redirect()->route('siswa.testing.index', [
+            'company' => $validated['testing_company_id']
+        ])->with('success', 'Laporan testing berhasil diperbarui.');
     }
 
     public function destroy(Testing $testing)
     {
         $companyId = $testing->testing_company_id;
-
         $testing->delete();
 
-        return redirect()
-            ->route('siswa.testing.index', [
-                'company' => $companyId
-            ])
-            ->with('success', 'Laporan testing berhasil dihapus.');
+        return redirect()->route('siswa.testing.index', [
+            'company' => $companyId
+        ])->with('success', 'Laporan testing berhasil dihapus.');
     }
 
     public function storeCompany(Request $request)
@@ -170,15 +152,11 @@ class TestingController extends Controller
 
         TestingCompany::create($validated);
 
-        return redirect()
-            ->route('siswa.testing.index')
-            ->with('success', 'Perusahaan berhasil ditambahkan.');
+        return redirect()->route('siswa.testing.index')->with('success', 'Perusahaan berhasil ditambahkan.');
     }
 
-    public function updateCompany(
-        Request $request,
-        TestingCompany $company
-    ) {
+    public function updateCompany(Request $request, TestingCompany $company)
+    {
         $validated = $request->validate([
             'nama_pt' => 'required|string|max:255',
             'singkatan' => 'required|string|max:20',
@@ -186,10 +164,8 @@ class TestingController extends Controller
 
         $company->update($validated);
 
-        return redirect()
-            ->route('siswa.testing.index', [
-                'company' => $company->id
-            ])
-            ->with('success', 'Data perusahaan berhasil diperbarui.');
+        return redirect()->route('siswa.testing.index', [
+            'company' => $company->id
+        ])->with('success', 'Data perusahaan berhasil diperbarui.');
     }
 }
