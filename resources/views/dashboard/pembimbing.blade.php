@@ -816,7 +816,6 @@
                 <!-- CARD 1 -->
 
                 <a
-                    href="#"
                     class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
                     style="--pulse-color: 59, 130, 246;">
 
@@ -893,7 +892,6 @@
                 <!-- CARD 2 -->
 
                 <a
-                    href="#"
                     class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
                     style="--pulse-color: 239, 68, 68;">
 
@@ -977,7 +975,6 @@
                 <!-- CARD 3 -->
 
                 <a
-                    href="{{ route('pembimbing.saran.index') }}"
                     class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
                     style="--pulse-color: 245, 158, 11;">
 
@@ -1056,7 +1053,6 @@
                 <!-- CARD 4 -->
 
                 <a
-                    href="#"
                     class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
                     style="--pulse-color: 168, 85, 247;">
 
