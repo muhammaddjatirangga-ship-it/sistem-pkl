@@ -16,7 +16,7 @@ class SaranPerbaikanController extends Controller
      */
     public function index(Request $request): View
     {
-        $saran = SaranPerbaikan::with('user')
+        $saran = SaranPerbaikan::with(['user', 'catatanPembimbing.pembimbing'])
             ->whereHas('user', function ($q) {
                 $q->where('kelompok', Auth::user()->kelompok);
             })
@@ -123,6 +123,12 @@ class SaranPerbaikanController extends Controller
             'temuan.required' => 'Temuan / issue wajib diisi.',
             'saran.required' => 'Saran perbaikan wajib diisi.',
         ]);
+
+        // (Opsional) Setelah siswa memperbaiki saran yang diminta revisi,
+        // kembalikan ke "Menunggu Review" supaya pembimbing me-review ulang.
+        if ($saran->status === 'perlu_revisi') {
+            $data['status'] = 'menunggu_review';
+        }
 
         $saran->update($data);
 

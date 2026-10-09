@@ -367,11 +367,15 @@
                                                 {{ $item->statusLabel() }}
                                             </span>
 
-                                            @if ($item->status === 'perlu_revisi' && $item->catatan_revisi)
-                                                <p class="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-2.5 py-2 max-w-xs">
-                                                    <span class="font-semibold">Catatan pembimbing:</span>
-                                                    {{ $item->catatan_revisi }}
-                                                </p>
+                                            @if ($item->status === 'perlu_revisi' && $item->catatanPembimbing->isNotEmpty())
+                                                <div class="mt-2 space-y-1.5 max-w-xs">
+                                                    @foreach ($item->catatanPembimbing->sortByDesc('updated_at') as $catatan)
+                                                        <p class="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-2.5 py-2">
+                                                            <span class="font-semibold">{{ $catatan->pembimbing->name ?? 'Pembimbing' }}:</span>
+                                                            {{ $catatan->catatan }}
+                                                        </p>
+                                                    @endforeach
+                                                </div>
                                             @endif
                                         </td>
 

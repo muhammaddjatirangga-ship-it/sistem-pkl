@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SaranPerbaikan extends Model
 {
@@ -40,6 +41,14 @@ class SaranPerbaikan extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    /**
+     * Catatan dari para pembimbing (satu catatan per pembimbing).
+     */
+    public function catatanPembimbing(): HasMany
+    {
+        return $this->hasMany(CatatanSaran::class, 'saran_perbaikan_id');
     }
 
     /**

@@ -85,7 +85,7 @@
                 <span>Dashboard</span>
             </a>
 
-            <a href="#"
+            <a href="{{ route('pembimbing.laporan.index') }}"
                class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
                 <i class="fa-regular fa-file-lines w-5 text-center"></i>
                 <span>Laporan Harian</span>
@@ -181,6 +181,13 @@
                 <div class="dashboard-enter mb-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
                     <i class="fa-solid fa-circle-check"></i>
                     {{ session('status') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="dashboard-enter mb-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -309,10 +316,14 @@
                                             {{ $item->statusLabel() }}
                                         </span>
 
-                                        @if ($item->status === 'perlu_revisi' && $item->catatan_revisi)
+                                        @php
+                                            $catatanTerbaru = $item->catatanPembimbing->sortByDesc('updated_at')->first();
+                                        @endphp
+
+                                        @if ($item->status === 'perlu_revisi' && $catatanTerbaru)
                                             <p class="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-2.5 py-2 max-w-xs">
-                                                <span class="font-semibold">Catatan:</span>
-                                                {{ \Illuminate\Support\Str::limit($item->catatan_revisi, 60) }}
+                                                <span class="font-semibold">{{ $catatanTerbaru->pembimbing->name ?? 'Pembimbing' }}:</span>
+                                                {{ \Illuminate\Support\Str::limit($catatanTerbaru->catatan, 60) }}
                                             </p>
                                         @endif
                                     </td>
@@ -370,7 +381,7 @@
 
 
             {{-- =================================================
-                MODAL DETAIL & UBAH STATUS
+                MODAL DETAIL, RIWAYAT CATATAN & UBAH STATUS
             ================================================== --}}
             @foreach ($saran as $item)
 
@@ -385,17 +396,26 @@
                     // dan isian lama cuma tampil di modal yang bersangkutan
                     $isFailedCard = (string) old('saran_id') === (string) $item->id;
                     $selectedStatus = $isFailedCard ? old('status', $item->status) : $item->status;
-                    $selectedCatatan = $isFailedCard ? old('catatan_revisi') : $item->catatan_revisi;
+                    $statusFormError = $isFailedCard && ($errors->has('status') || $errors->has('catatan_baru'));
+
+                    // Semua catatan (yang terakhir diubah di atas) dan catatan milik pembimbing yang login
+                    $semuaCatatan = $item->catatanPembimbing->sortByDesc('updated_at')->values();
+                    $catatanku = $semuaCatatan->firstWhere('pembimbing_id', auth()->id());
+
+                    // Bintang "wajib" muncul kalau status akan BERUBAH menjadi Perlu Revisi
+                    $catatanWajib = $selectedStatus === 'perlu_revisi'
+                        && $item->status !== 'perlu_revisi'
+                        && ! $catatanku;
                 @endphp
 
                 <div id="modal-{{ $item->id }}"
                      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
                      onclick="if (event.target === this) closeModal({{ $item->id }})">
 
-                    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+                    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
 
                         {{-- Header modal --}}
-                        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                        <div class="sticky top-0 z-10 bg-white flex items-center justify-between px-6 py-4 border-b border-slate-100">
                             <h3 class="font-bold text-slate-900">Detail Saran Perbaikan</h3>
                             <button type="button" onclick="closeModal({{ $item->id }})"
                                     class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition">
@@ -453,22 +473,153 @@
                                 </p>
                             @endif
 
-                            @if ($isFailedCard && $errors->any())
+
+                            {{-- =========================================
+                                RIWAYAT CATATAN PEMBIMBING
+                            ========================================== --}}
+                            <div class="border-t border-slate-100 pt-5">
+
+                                <div class="flex items-center justify-between mb-3">
+                                    <p class="text-sm font-semibold text-slate-700">Riwayat Catatan Pembimbing</p>
+                                    <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-medium">
+                                        {{ $semuaCatatan->count() }} Catatan
+                                    </span>
+                                </div>
+
+                                @forelse ($semuaCatatan as $note)
+
+                                    @php
+                                        $isMine = $note->pembimbing_id == auth()->id();
+                                        $editFailed = $isMine && $isFailedCard && $errors->has('catatan_edit');
+                                    @endphp
+
+                                    <div class="border border-slate-200 rounded-xl p-4 mb-3 bg-slate-50/60">
+
+                                        <div class="flex items-start justify-between gap-3">
+
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
+                                                    {{ strtoupper(substr($note->pembimbing->name ?? 'P', 0, 1)) }}
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <p class="text-sm font-semibold text-slate-800">
+                                                        {{ $note->pembimbing->name ?? 'Pembimbing' }}
+                                                        @if ($isMine)
+                                                            <span class="ml-1.5 px-2 py-0.5 rounded-full bg-blue-100 text-blue-600 text-[10px] font-semibold align-middle">Anda</span>
+                                                        @endif
+                                                    </p>
+                                                    <p class="text-xs text-slate-400">
+                                                        {{ $note->updated_at->format('d/m/Y H:i') }}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            {{-- Edit & hapus hanya untuk catatan milik sendiri --}}
+                                            @if ($isMine)
+                                                <div class="flex items-center gap-1.5 flex-shrink-0">
+
+                                                    <button type="button"
+                                                            onclick="toggleEditNote({{ $note->id }})"
+                                                            class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition"
+                                                            title="Edit catatan">
+                                                        <i class="fa-solid fa-pen-to-square text-sm"></i>
+                                                    </button>
+
+                                                    <form method="POST"
+                                                          action="{{ route('pembimbing.saran.catatan.delete', $item) }}"
+                                                          onsubmit="return confirm('Hapus catatan Anda?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                                class="w-8 h-8 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center transition"
+                                                                title="Hapus catatan">
+                                                            <i class="fa-solid fa-trash text-sm"></i>
+                                                        </button>
+                                                    </form>
+
+                                                </div>
+                                            @endif
+
+                                        </div>
+
+                                        {{-- Isi catatan --}}
+                                        <div id="note-view-{{ $note->id }}"
+                                             class="mt-3 bg-white border border-slate-200 rounded-lg px-4 py-3 {{ $editFailed ? 'hidden' : '' }}">
+                                            <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ $note->catatan }}</p>
+                                        </div>
+
+                                        {{-- Form edit (hanya pemilik catatan) --}}
+                                        @if ($isMine)
+                                            <form id="note-edit-{{ $note->id }}"
+                                                  method="POST"
+                                                  action="{{ route('pembimbing.saran.catatan.update', $item) }}"
+                                                  class="mt-3 {{ $editFailed ? '' : 'hidden' }}">
+                                                @csrf
+                                                @method('PUT')
+                                                <input type="hidden" name="saran_id" value="{{ $item->id }}">
+
+                                                <textarea
+                                                    name="catatan_edit"
+                                                    rows="3"
+                                                    class="w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none focus:ring-4 transition resize-none {{ $editFailed ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-100' : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100' }}"
+                                                >{{ $editFailed ? old('catatan_edit') : $note->catatan }}</textarea>
+
+                                                @if ($editFailed)
+                                                    <p class="flex items-center gap-1.5 text-xs text-rose-600 mt-1.5">
+                                                        <i class="fa-solid fa-circle-exclamation"></i>
+                                                        {{ $errors->first('catatan_edit') }}
+                                                    </p>
+                                                @endif
+
+                                                <div class="flex items-center justify-end gap-2 mt-2.5">
+                                                    <button type="button"
+                                                            onclick="toggleEditNote({{ $note->id }})"
+                                                            class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 transition">
+                                                        Batal
+                                                    </button>
+                                                    <button type="submit"
+                                                            class="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">
+                                                        Simpan Perubahan
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        @endif
+
+                                    </div>
+
+                                @empty
+
+                                    <p class="text-sm text-slate-400 text-center py-5 border border-dashed border-slate-200 rounded-xl">
+                                        Belum ada catatan dari pembimbing.
+                                    </p>
+
+                                @endforelse
+
+                            </div>
+
+
+                            {{-- =========================================
+                                FORM UBAH STATUS
+                            ========================================== --}}
+                            @if ($statusFormError)
                                 <div class="flex items-start gap-2.5 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-3">
                                     <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
                                     <ul class="space-y-0.5">
-                                        @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                        @endforeach
+                                        @if ($errors->has('status'))
+                                            <li>{{ $errors->first('status') }}</li>
+                                        @endif
+                                        @if ($errors->has('catatan_baru'))
+                                            <li>{{ $errors->first('catatan_baru') }}</li>
+                                        @endif
                                     </ul>
                                 </div>
                             @endif
 
-                            {{-- FORM UBAH STATUS --}}
                             <form method="POST"
                                   action="{{ route('pembimbing.saran.updateStatus', $item) }}"
-                                  class="border-t border-slate-100 pt-4"
-                                  data-saran-form>
+                                  class="border-t border-slate-100 pt-5"
+                                  data-saran-form
+                                  data-current-status="{{ $item->status }}">
                                 @csrf
                                 @method('PUT')
                                 <input type="hidden" name="saran_id" value="{{ $item->id }}">
@@ -483,15 +634,27 @@
                                     </select>
                                 </div>
 
-                                <div class="mb-5 catatan-wrapper {{ $selectedStatus === 'perlu_revisi' ? '' : 'hidden' }}">
-                                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">Catatan revisi untuk siswa</label>
-                                    <textarea
-                                        name="catatan_revisi"
-                                        rows="3"
-                                        placeholder="Jelaskan apa yang perlu diperbaiki siswa..."
-                                        class="w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none focus:ring-4 transition resize-none {{ $isFailedCard && $errors->has('catatan_revisi') ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-100' : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100' }}"
-                                    >{{ $selectedCatatan }}</textarea>
-                                </div>
+                                @if (! $catatanku)
+                                    {{-- Pembimbing ini belum punya catatan: boleh menulis catatan pertamanya di sini --}}
+                                    <div class="mb-5">
+                                        <label class="block text-xs font-semibold text-slate-500 mb-1.5">
+                                            Catatan untuk siswa
+                                            <span class="catatan-required text-rose-500 {{ $catatanWajib ? '' : 'hidden' }}">*</span>
+                                            <span class="font-normal text-slate-400">(wajib jika status Perlu Revisi)</span>
+                                        </label>
+                                        <textarea
+                                            name="catatan_baru"
+                                            rows="3"
+                                            placeholder="Tulis catatan untuk siswa..."
+                                            class="w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none focus:ring-4 transition resize-none {{ $isFailedCard && $errors->has('catatan_baru') ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-100' : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100' }}"
+                                        >{{ $isFailedCard ? old('catatan_baru') : '' }}</textarea>
+                                    </div>
+                                @else
+                                    <p class="mb-5 flex items-start gap-2 text-xs text-slate-400">
+                                        <i class="fa-regular fa-circle-check mt-0.5"></i>
+                                        Kamu sudah menulis catatan untuk saran ini. Ubah atau hapus lewat ikon pada catatan "Anda" di atas.
+                                    </p>
+                                @endif
 
                                 <div class="flex items-center justify-end gap-2">
                                     <button type="button" onclick="closeModal({{ $item->id }})"
@@ -552,25 +715,37 @@
         }
     });
 
-    // Tampilkan/sembunyikan kolom catatan revisi mengikuti pilihan status
+    // Buka/tutup form edit pada catatan milik sendiri
+    function toggleEditNote(id) {
+        document.getElementById('note-view-' + id).classList.toggle('hidden');
+        document.getElementById('note-edit-' + id).classList.toggle('hidden');
+    }
+
+    // Tanda bintang "wajib" mengikuti pilihan status
+    // (hanya ada kalau pembimbing ini belum punya catatan di saran tersebut)
     document.querySelectorAll('[data-saran-form]').forEach(function (form) {
         var select = form.querySelector('.status-select');
-        var wrapper = form.querySelector('.catatan-wrapper');
+        var star = form.querySelector('.catatan-required');
+        var current = form.getAttribute('data-current-status');
+
+        if (!select || !star) return;
 
         select.addEventListener('change', function () {
-            if (select.value === 'perlu_revisi') {
-                wrapper.classList.remove('hidden');
-            } else {
-                wrapper.classList.add('hidden');
-            }
+            var wajib = select.value === 'perlu_revisi' && current !== 'perlu_revisi';
+            star.classList.toggle('hidden', !wajib);
         });
     });
 
-    @if ($errors->any() && old('saran_id'))
-        // Validasi gagal: otomatis buka lagi modal yang tadi disimpan,
-        // supaya pesan error-nya langsung kelihatan sebagai pop up.
+    @php
+        // Buka lagi modal setelah validasi gagal, atau setelah edit/hapus/tambah catatan
+        $reopenId = ($errors->any() && old('saran_id'))
+            ? (int) old('saran_id')
+            : (int) session('reopen_modal');
+    @endphp
+
+    @if ($reopenId)
         document.addEventListener('DOMContentLoaded', function () {
-            openModal({{ (int) old('saran_id') }});
+            openModal({{ $reopenId }});
         });
     @endif
 </script>

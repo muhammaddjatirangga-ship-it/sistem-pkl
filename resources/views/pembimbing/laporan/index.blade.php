@@ -258,7 +258,7 @@
                 <!-- SARAN PERBAIKAN -->
 
                 <a
-                    href="#"
+                     href="{{ route('pembimbing.saran.index') }}"
                     class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
                     <!-- ICON SARAN SAMA SEPERTI DASHBOARD PEMBIMBING -->

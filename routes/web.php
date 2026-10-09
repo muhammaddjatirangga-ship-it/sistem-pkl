@@ -160,6 +160,12 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/pembimbing/saran/{saran}/status', [PembimbingSaranPerbaikanController::class, 'updateStatus'])
             ->name('pembimbing.saran.updateStatus');
+
+        Route::put('/pembimbing/saran/{saran}/catatan', [PembimbingSaranPerbaikanController::class, 'updateCatatan'])
+            ->name('pembimbing.saran.catatan.update');
+
+        Route::delete('/pembimbing/saran/{saran}/catatan', [PembimbingSaranPerbaikanController::class, 'deleteCatatan'])
+            ->name('pembimbing.saran.catatan.delete');
     });
 
 
