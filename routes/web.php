@@ -90,6 +90,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/siswa/testing/{testing}', [TestingController::class, 'update'])
             ->name('siswa.testing.update');
 
+        Route::delete('/siswa/testing/company/{company}', [TestingController::class, 'destroyCompany'])
+            ->name('siswa.testing.company.destroy');
+
         Route::delete('/siswa/testing/{testing}', [TestingController::class, 'destroy'])
             ->name('siswa.testing.destroy');
 
@@ -230,4 +233,3 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__ . '/auth.php';
-

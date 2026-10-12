@@ -133,6 +133,32 @@ class TestingController extends Controller
         ])->with('success', 'Laporan testing berhasil diperbarui.');
     }
 
+    public function destroyCompany(TestingCompany $company)
+    {
+        // Cek apakah PT masih memiliki laporan testing
+        $hasTestings = Testing::where(
+            'testing_company_id',
+            $company->id
+        )->exists();
+
+        if ($hasTestings) {
+            return redirect()
+                ->route('siswa.testing.index', [
+                    'company' => $company->id
+                ])
+                ->with(
+                    'error',
+                    'PT tidak bisa dihapus karena masih memiliki laporan testing.'
+                );
+        }
+
+        $company->delete();
+
+        return redirect()
+            ->route('siswa.testing.index')
+            ->with('success', 'PT berhasil dihapus.');
+    }
+
     public function destroy(Testing $testing)
     {
         $companyId = $testing->testing_company_id;
