@@ -9,9 +9,31 @@ use Illuminate\Support\Facades\Auth;
 
 class TestingController extends Controller
 {
+    /**
+     * Memastikan laporan hanya dapat diakses
+     * oleh siswa dari kelompok yang sama.
+     */
+    private function pastikanSatuKelompok(Testing $testing): void
+    {
+        abort_unless(
+            $testing->user !== null
+            && $testing->user->kelompok === Auth::user()->kelompok,
+            404
+        );
+    }
+
     public function index(Request $request)
     {
-        $companies = TestingCompany::withCount('testings')
+        $kelompok = Auth::user()->kelompok;
+
+        // Jumlah laporan testing hanya dari kelompok siswa yang login.
+        $companies = TestingCompany::withCount([
+            'testings' => function ($query) use ($kelompok) {
+                $query->whereHas('user', function ($userQuery) use ($kelompok) {
+                    $userQuery->where('kelompok', $kelompok);
+                });
+            },
+        ])
             ->orderBy('nama_pt')
             ->get();
 
@@ -23,10 +45,11 @@ class TestingController extends Controller
 
             if ($selectedCompany) {
                 $testings = Testing::withCount('comments')
-                    ->where(
-                        'testing_company_id',
-                        $selectedCompany->id
-                    )
+                    ->with(['user', 'testingCompany'])
+                    ->where('testing_company_id', $selectedCompany->id)
+                    ->whereHas('user', function ($query) use ($kelompok) {
+                        $query->where('kelompok', $kelompok);
+                    })
                     ->orderBy('id', 'asc')
                     ->get();
             }
@@ -34,18 +57,13 @@ class TestingController extends Controller
 
         return view(
             'testing.index',
-            compact(
-                'companies',
-                'selectedCompany',
-                'testings'
-            )
+            compact('companies', 'selectedCompany', 'testings')
         );
     }
 
     public function create(Request $request)
     {
-        $companies = TestingCompany::orderBy('nama_pt')
-            ->get();
+        $companies = TestingCompany::orderBy('nama_pt')->get();
 
         $selectedCompanyId = $request->query('company');
         $selectedCompany = null;
@@ -80,21 +98,29 @@ class TestingController extends Controller
         ]);
 
         if ($request->hasFile('bukti')) {
-            $validated['bukti'] = $request->file('bukti')->store('testing-bukti', 'public');
+            $validated['bukti'] = $request->file('bukti')
+                ->store('testing-bukti', 'public');
         }
 
+        // Pemilik laporan mengikuti akun yang sedang login.
         $validated['user_id'] = Auth::id();
+
         Testing::create($validated);
 
-        return redirect()->route('siswa.testing.index', [
-            'company' => $validated['testing_company_id']
-        ])->with('success', 'Laporan testing berhasil ditambahkan.');
+        return redirect()
+            ->route('siswa.testing.index', [
+                'company' => $validated['testing_company_id'],
+            ])
+            ->with('success', 'Laporan testing berhasil ditambahkan.');
     }
 
     public function show(Testing $testing)
     {
+        $this->pastikanSatuKelompok($testing);
+
         $testing->load([
             'testingCompany',
+            'user',
             'comments.user',
         ]);
 
@@ -103,6 +129,8 @@ class TestingController extends Controller
 
     public function edit(Testing $testing)
     {
+        $this->pastikanSatuKelompok($testing);
+
         $companies = TestingCompany::orderBy('nama_pt')->get();
 
         return view('testing.edit', compact('testing', 'companies'));
@@ -110,6 +138,8 @@ class TestingController extends Controller
 
     public function update(Request $request, Testing $testing)
     {
+        $this->pastikanSatuKelompok($testing);
+
         $validated = $request->validate([
             'testing_company_id' => 'required|exists:testing_companies,id',
             'modul' => 'required|string|max:255',
@@ -123,19 +153,23 @@ class TestingController extends Controller
         ]);
 
         if ($request->hasFile('bukti')) {
-            $validated['bukti'] = $request->file('bukti')->store('testing-bukti', 'public');
+            $validated['bukti'] = $request->file('bukti')
+                ->store('testing-bukti', 'public');
         }
 
         $testing->update($validated);
 
-        return redirect()->route('siswa.testing.index', [
-            'company' => $validated['testing_company_id']
-        ])->with('success', 'Laporan testing berhasil diperbarui.');
+        return redirect()
+            ->route('siswa.testing.index', [
+                'company' => $validated['testing_company_id'],
+            ])
+            ->with('success', 'Laporan testing berhasil diperbarui.');
     }
 
     public function destroyCompany(TestingCompany $company)
     {
-        // Cek apakah PT masih memiliki laporan testing
+        // Perusahaan merupakan data bersama.
+        // Jangan hapus jika masih ada laporan dari kelompok mana pun.
         $hasTestings = Testing::where(
             'testing_company_id',
             $company->id
@@ -144,7 +178,7 @@ class TestingController extends Controller
         if ($hasTestings) {
             return redirect()
                 ->route('siswa.testing.index', [
-                    'company' => $company->id
+                    'company' => $company->id,
                 ])
                 ->with(
                     'error',
@@ -161,12 +195,17 @@ class TestingController extends Controller
 
     public function destroy(Testing $testing)
     {
+        $this->pastikanSatuKelompok($testing);
+
         $companyId = $testing->testing_company_id;
+
         $testing->delete();
 
-        return redirect()->route('siswa.testing.index', [
-            'company' => $companyId
-        ])->with('success', 'Laporan testing berhasil dihapus.');
+        return redirect()
+            ->route('siswa.testing.index', [
+                'company' => $companyId,
+            ])
+            ->with('success', 'Laporan testing berhasil dihapus.');
     }
 
     public function storeCompany(Request $request)
@@ -178,11 +217,15 @@ class TestingController extends Controller
 
         TestingCompany::create($validated);
 
-        return redirect()->route('siswa.testing.index')->with('success', 'Perusahaan berhasil ditambahkan.');
+        return redirect()
+            ->route('siswa.testing.index')
+            ->with('success', 'Perusahaan berhasil ditambahkan.');
     }
 
-    public function updateCompany(Request $request, TestingCompany $company)
-    {
+    public function updateCompany(
+        Request $request,
+        TestingCompany $company
+    ) {
         $validated = $request->validate([
             'nama_pt' => 'required|string|max:255',
             'singkatan' => 'required|string|max:20',
@@ -190,8 +233,10 @@ class TestingController extends Controller
 
         $company->update($validated);
 
-        return redirect()->route('siswa.testing.index', [
-            'company' => $company->id
-        ])->with('success', 'Data perusahaan berhasil diperbarui.');
+        return redirect()
+            ->route('siswa.testing.index', [
+                'company' => $company->id,
+            ])
+            ->with('success', 'Data perusahaan berhasil diperbarui.');
     }
 }

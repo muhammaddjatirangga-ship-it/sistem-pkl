@@ -1,6 +1,6 @@
-
 <?php
 
+use App\Http\Controllers\Guru\LaporanController as GuruLaporanController;
 use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
 use App\Http\Controllers\Pembimbing\TestingController as PembimbingTestingController;
 use App\Http\Controllers\Pembimbing\LaporanController as PembimbingLaporanController;
@@ -183,6 +183,11 @@ Route::middleware('auth')->group(function () {
         })->name('guru.dashboard');
     });
 
+    Route::get('/guru/laporan', [GuruLaporanController::class, 'index'])
+    ->name('guru.laporan.index');
+
+    Route::get('/guru/laporan/{laporan}', [GuruLaporanController::class, 'show'])
+    ->name('guru.laporan.show');
 
     // =====================================================
     // ADMIN

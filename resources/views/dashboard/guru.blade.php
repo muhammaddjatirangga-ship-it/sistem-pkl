@@ -272,7 +272,7 @@
             </a>
 
             <!-- LAPORAN HARIAN -->
-            <a href="#laporan-terbaru"
+            <a href="{{ route('guru.laporan.index') }}"
                class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
 
                 <svg xmlns="http://www.w3.org/2000/svg"

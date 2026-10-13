@@ -356,17 +356,26 @@
                                                     </span>
                                                 </td>
 
-                                                <td class="px-3 py-3">
-                                                    @if ($testing->bukti)
-                                                        <button type="button"
-                                                            onclick="openEvidenceModal({{ \Illuminate\Support\Js::from(url('/storage/' . $testing->bukti)) }})"
-                                                            class="text-xs font-semibold text-blue-600 hover:text-blue-800">
-                                                            Lihat Bukti
-                                                        </button>
-                                                    @else
-                                                        <span class="text-xs text-slate-400">Tidak ada</span>
-                                                    @endif
-                                                </td>
+
+                                                
+<td class="px-3 py-3">
+    @if ($testing->bukti)
+        @php
+            $buktiUrl = \Illuminate\Support\Facades\Storage::disk('public')->url($testing->bukti);
+        @endphp
+
+        <button
+            type="button"
+            data-evidence-url="{{ $buktiUrl }}"
+            class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">
+            Lihat Bukti
+        </button>
+    @else
+        <span class="text-xs text-slate-400">Tidak ada</span>
+    @endif
+</td>
+
+
 
                                                 <td class="px-3 py-3 text-xs text-slate-700 break-words">
                                                     {{ $testing->tester_name }}
@@ -567,111 +576,166 @@
         </div>
     </div>
 
-    <script>
-        function openAddCompanyModal() {
-            document.getElementById('addCompanyModal').classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
+   
+<script>
+    // MODAL TAMBAH PT
+    function openAddCompanyModal() {
+        document.getElementById('addCompanyModal')?.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+    }
+
+    function closeAddCompanyModal() {
+        document.getElementById('addCompanyModal')?.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    // MODAL EDIT PT
+    function openEditCompanyModal() {
+        const modal = document.getElementById('editCompanyModal');
+        if (!modal) return;
+
+        modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+    }
+
+    function closeEditCompanyModal() {
+        document.getElementById('editCompanyModal')?.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    // MODAL LIHAT BUKTI
+    function openEvidenceModal(url) {
+        const modal = document.getElementById('evidenceModal');
+        const image = document.getElementById('evidenceImage');
+        const video = document.getElementById('evidenceVideo');
+        const source = document.getElementById('evidenceVideoSource');
+        const message = document.getElementById('evidenceUnsupported');
+
+        if (!modal || !image || !video || !source || !message) {
+            alert('Elemen modal bukti tidak ditemukan.');
+            return;
         }
 
-        function closeAddCompanyModal() {
-            document.getElementById('addCompanyModal').classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
-        }
+        // Reset tampilan sebelumnya
+        image.onload = null;
+        image.onerror = null;
+        video.onerror = null;
 
-        function openEditCompanyModal() {
-            const modal = document.getElementById('editCompanyModal');
-            if (!modal) return;
+        image.classList.add('hidden');
+        video.classList.add('hidden');
+        message.classList.add('hidden');
 
-            modal.classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
-        }
+        image.removeAttribute('src');
+        video.pause();
+        source.removeAttribute('src');
+        video.load();
 
-        function closeEditCompanyModal() {
-            document.getElementById('editCompanyModal').classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
-        }
+        // Tampilkan modal terlebih dahulu
+        modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
 
-        function openEvidenceModal(url) {
-            const modal = document.getElementById('evidenceModal');
-            const image = document.getElementById('evidenceImage');
-            const video = document.getElementById('evidenceVideo');
-            const videoSource = document.getElementById('evidenceVideoSource');
-            const unsupported = document.getElementById('evidenceUnsupported');
+        const path = new URL(url, window.location.href).pathname;
+        const extension = path.split('.').pop().toLowerCase();
 
-            image.classList.add('hidden');
-            video.classList.add('hidden');
-            unsupported.classList.add('hidden');
+        const imageExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+        const videoExtensions = ['mp4', 'webm', 'mov'];
 
-            image.src = '';
-            video.pause();
-            video.removeAttribute('src');
-            videoSource.src = '';
+        if (imageExtensions.includes(extension)) {
+            image.onload = function () {
+                image.classList.remove('hidden');
+            };
 
-            const extension = url.split('?')[0].split('.').pop().toLowerCase();
+            image.onerror = function () {
+                message.textContent =
+                    'Gambar gagal dimuat. Periksa apakah file bukti tersedia di folder storage.';
+                message.classList.remove('hidden');
+            };
 
-            const imageExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
-            const videoExtensions = ['mp4', 'mov', 'webm'];
+            image.src = url;
 
-            if (imageExtensions.includes(extension)) {
-                image.onload = function() {
-                    image.classList.remove('hidden');
-                };
-                image.onerror = function() {
-                    image.classList.add('hidden');
-                    unsupported.classList.remove('hidden');
-                };
-                image.src = url;
-            } else if (videoExtensions.includes(extension)) {
-                videoSource.src = url;
-                video.load();
-                video.classList.remove('hidden');
-            } else {
-                unsupported.classList.remove('hidden');
-            }
+        } else if (videoExtensions.includes(extension)) {
+            video.onerror = function () {
+                video.classList.add('hidden');
+                message.textContent =
+                    'Video gagal diputar atau formatnya tidak didukung browser.';
+                message.classList.remove('hidden');
+            };
 
-            modal.classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
-        }
-
-        function closeEvidenceModal() {
-            const modal = document.getElementById('evidenceModal');
-            const video = document.getElementById('evidenceVideo');
-            const image = document.getElementById('evidenceImage');
-
-            modal.classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
-
-            video.pause();
-            video.removeAttribute('src');
-            document.getElementById('evidenceVideoSource').src = '';
+            source.src = url;
             video.load();
+            video.classList.remove('hidden');
 
-            image.src = '';
+        } else {
+            message.textContent = 'Format file bukti tidak didukung.';
+            message.classList.remove('hidden');
+        }
+    }
+
+    function closeEvidenceModal() {
+        const modal = document.getElementById('evidenceModal');
+        const image = document.getElementById('evidenceImage');
+        const video = document.getElementById('evidenceVideo');
+        const source = document.getElementById('evidenceVideoSource');
+
+        modal?.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+
+        if (image) {
+            image.onload = null;
+            image.onerror = null;
+            image.removeAttribute('src');
             image.classList.add('hidden');
         }
 
-        ['addCompanyModal', 'editCompanyModal', 'evidenceModal'].forEach(function(id) {
-            const modal = document.getElementById(id);
+        if (video) {
+            video.pause();
+            video.onerror = null;
+            video.classList.add('hidden');
+        }
 
-            if (modal) {
-                modal.addEventListener('click', function(event) {
-                    if (event.target === this) {
-                        if (id === 'addCompanyModal') closeAddCompanyModal();
-                        if (id === 'editCompanyModal') closeEditCompanyModal();
-                        if (id === 'evidenceModal') closeEvidenceModal();
-                    }
-                });
-            }
-        });
+        source?.removeAttribute('src');
+        video?.load();
+    }
 
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                closeAddCompanyModal();
-                closeEditCompanyModal();
-                closeEvidenceModal();
+    // Hubungkan tombol ke fungsi modal
+    document.querySelectorAll('.js-view-evidence').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const url = this.dataset.evidenceUrl;
+
+            if (!url) {
+                alert('URL bukti tidak ditemukan.');
+                return;
             }
+
+            openEvidenceModal(url);
         });
-    </script>
+    });
+
+    // Tutup modal jika area gelap diklik
+    ['addCompanyModal', 'editCompanyModal', 'evidenceModal'].forEach(function (id) {
+        const modal = document.getElementById(id);
+
+        if (modal) {
+            modal.addEventListener('click', function (event) {
+                if (event.target !== modal) return;
+
+                if (id === 'addCompanyModal') closeAddCompanyModal();
+                if (id === 'editCompanyModal') closeEditCompanyModal();
+                if (id === 'evidenceModal') closeEvidenceModal();
+            });
+        }
+    });
+
+    // Tutup modal dengan tombol Escape
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeAddCompanyModal();
+            closeEditCompanyModal();
+            closeEvidenceModal();
+        }
+    });
+</script>
+
 </body>
 
 </html>

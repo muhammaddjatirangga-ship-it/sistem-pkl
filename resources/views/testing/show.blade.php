@@ -423,42 +423,46 @@
                         </div>
 
 
-                        {{-- BUKTI --}}
-                        @if ($testing->bukti)
+                        
+{{-- BUKTI --}}
+@if ($testing->bukti)
+@php
+    $buktiUrl = \Illuminate\Support\Facades\Storage::disk('public')
+        ->url($testing->bukti);
 
-                            <div class="px-6 pb-6">
+    $extension = strtolower(pathinfo($testing->bukti, PATHINFO_EXTENSION));
+@endphp
 
-                                <p class="text-xs font-semibold uppercase text-slate-400">
-                                    Bukti
-                                </p>
+<div class="px-6 pb-6">
+    <p class="text-xs font-semibold uppercase text-slate-400">
+        Bukti
+    </p>
 
-                                <a
-                                    href="{{ asset('storage/' . $testing->bukti) }}"
-                                    target="_blank"
-                                    class="mt-2 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 text-blue-700 text-sm font-semibold hover:bg-blue-100">
+    @if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif']))
+        <div class="mt-3">
+            <a href="{{ $buktiUrl }}" target="_blank" rel="noopener noreferrer">
+                <img
+                    src="{{ $buktiUrl }}"
+                    alt="Bukti Testing"
+                    class="max-w-full max-h-96 rounded-xl border border-slate-200 object-contain"
+                    onerror="this.outerHTML='<p class=\'text-sm text-red-600\'>Gambar gagal dimuat. Periksa file bukti.</p>'">
+            </a>
+        </div>
+    @elseif (in_array($extension, ['mp4', 'webm', 'mov']))
+        <video controls preload="metadata"
+            class="mt-3 w-full max-w-2xl max-h-96 rounded-xl bg-black">
+            <source src="{{ $buktiUrl }}">
+            Browser tidak mendukung video ini.
+        </video>
+    @else
+        <a href="{{ $buktiUrl }}" target="_blank" rel="noopener noreferrer"
+            class="mt-2 inline-flex px-4 py-2 rounded-xl bg-blue-50 text-blue-700 text-sm font-semibold">
+            Buka File Bukti
+        </a>
+    @endif
+</div>
+@endif
 
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="w-4 h-4"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        stroke-width="1.8">
-
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            d="M15 10l4.55-2.27A1 1 0 0121 8.62v6.76a1 1 0 01-1.45.89L15 14M5 19h8a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-
-                                    </svg>
-
-                                    Lihat Bukti
-
-                                </a>
-
-                            </div>
-
-                        @endif
 
 
                         {{-- ACTION --}}
