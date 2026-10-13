@@ -10,25 +10,17 @@ class LaporanController extends Controller
 {
     public function index(Request $request)
     {
+        // Ambil laporan seluruh siswa, sama seperti Pembimbing
         $query = Laporan::with('user')
             ->whereHas('user', function ($q) {
-                $q->where('role', 'siswa')
-                    ->whereIn('kelompok', [
-                        'Kelompok 1',
-                        'Kelompok 2',
-                    ]);
+                $q->where('role', 'siswa');
             });
 
-        // Filter kelompok
-        if (in_array($request->kelompok, [
-            'Kelompok 1',
-            'Kelompok 2',
-        ])) {
-            $kelompok = $request->kelompok;
-
-            $query->whereHas('user', function ($q) use ($kelompok) {
+        // Filter kelompok jika dipilih
+        if ($request->filled('kelompok')) {
+            $query->whereHas('user', function ($q) use ($request) {
                 $q->where('role', 'siswa')
-                    ->where('kelompok', $kelompok);
+                    ->where('kelompok', $request->kelompok);
             });
         }
 
@@ -44,7 +36,6 @@ class LaporanController extends Controller
                     });
             });
         }
-
 
         // Filter bulan Juli sampai Oktober
         if (
@@ -77,14 +68,10 @@ class LaporanController extends Controller
     {
         $laporan->load('user');
 
-        // Batasi detail laporan yang dapat dipantau Guru
+        // Guru hanya dapat melihat laporan milik siswa
         if (
             !$laporan->user ||
-            $laporan->user->role !== 'siswa' ||
-            !in_array($laporan->user->kelompok, [
-                'Kelompok 1',
-                'Kelompok 2',
-            ])
+            $laporan->user->role !== 'siswa'
         ) {
             abort(404);
         }
