@@ -27,10 +27,10 @@ class LaporanController extends Controller
             $query->whereMonth('tanggal', $request->bulan);
         }
 
-        $perPage = $request->get('show', 10);
+        $perPage = (int) $request->get('show', 5);
 
-        if (!in_array($perPage, [5, 10, 15, 25])) {
-            $perPage = 10;
+        if (!in_array($perPage, [5, 10, 15, 25, 50, 100])) {
+            $perPage = 5;
         }
 
         $laporans = $query

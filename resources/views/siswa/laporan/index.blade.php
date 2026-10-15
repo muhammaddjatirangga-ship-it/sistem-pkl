@@ -8,430 +8,758 @@
     <title>Laporan Harian | Sistem Informasi PKL</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        .lh-title {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin: 2px 2px 14px;
+        }
+
+        .lh-title h3 {
+            font-size: 26px;
+            font-weight: 300;
+            color: #334155;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        .lh-title span {
+            font-size: 13px;
+            color: #1d6fe0;
+        }
+
+        .lh-title b {
+            font-weight: 700;
+            color: #334155;
+            font-size: 18px;
+            margin-right: 2px;
+        }
+
+        .lh-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        /* tab bar */
+        .lh-tabbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px 0;
+            border-bottom: 1px solid #dee2e6;
+            background: #fff;
+        }
+
+        .lh-tabs {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lh-tab {
+            display: inline-block;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #1d4f91;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-bottom: 1px solid #fff;
+            border-radius: 3px 3px 0 0;
+            margin-bottom: -1px;
+            font-weight: 500;
+        }
+
+        .lh-newbtn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 5px;
+            padding: 5px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #fff !important;
+            background: #1769e0;
+            border-radius: 3px;
+            text-decoration: none;
+            transition: background .15s;
+        }
+
+        .lh-newbtn:hover {
+            background: #0f55bd;
+        }
+
+        .lh-select,
+        .lh-input {
+            font-size: 12px;
+            color: #1f2937;
+            background: #fff;
+            border: 1px solid #8c939d;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .lh-select {
+            height: 26px;
+            min-width: 56px;
+            cursor: pointer;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            padding: 0 26px 0 8px;
+            background-color: #fff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 11px;
+        }
+
+        .lh-select:hover {
+            border-color: #1769e0;
+        }
+
+        .lh-input {
+            height: 26px;
+            padding: 0 8px;
+            border-color: #d9dde3;
+            width: 190px;
+        }
+
+        .lh-select:focus,
+        .lh-input:focus {
+            border-color: #1769e0;
+            box-shadow: 0 0 0 3px rgba(23, 105, 224, .15);
+        }
+
+        /* toolbar show / bulan / search */
+        .lh-body {
+            padding: 10px 12px 8px;
+        }
+
+        .lh-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 12px;
+            margin-bottom: 10px;
+            background: #f3f4f6;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .lh-toolbar label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lh-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lh-reset {
+            margin-left: 8px;
+            font-size: 11.5px;
+            color: #1769e0;
+            text-decoration: none;
+        }
+
+        .lh-reset:hover {
+            text-decoration: underline;
+        }
+
+        /* tabel */
+        .lh-wrap {
+            overflow-x: auto;
+        }
+
+        .lh-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            line-height: 1.35;
+            color: #444;
+        }
+
+        .lh-table th,
+        .lh-table td {
+            border: 1px solid #e5e7eb;
+            padding: 4px 8px;
+            vertical-align: middle;
+        }
+
+        .lh-table thead th {
+            background: #fff;
+            color: #1e3a5f;
+            font-weight: 700;
+            text-align: left;
+            font-size: 11.5px;
+            padding: 5px 8px;
+        }
+
+        .lh-table thead .lh-group {
+            text-align: center;
+        }
+
+        .lh-table thead .lh-sub {
+            text-align: center;
+            font-size: 11px;
+            color: #2563a8;
+            padding: 3px 4px;
+        }
+
+        .lh-sortable {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .lh-sortable:hover {
+            background: #f8fafc;
+        }
+
+        .lh-sort {
+            float: right;
+            margin-left: 8px;
+            color: #a3a9b3;
+            font-size: 10px;
+            letter-spacing: -1px;
+            font-weight: 400;
+        }
+
+        .lh-sortable.asc .lh-sort,
+        .lh-sortable.desc .lh-sort {
+            color: #1769e0;
+        }
+
+        .lh-table tbody tr:nth-child(even) {
+            background: #f4f5f7;
+        }
+
+        .lh-table tbody tr:hover {
+            background: #eaf2fd;
+        }
+
+        .lh-table td.lh-no {
+            color: #1d6fe0;
+            width: 40px;
+        }
+
+        .lh-table td.lh-date {
+            white-space: nowrap;
+            width: 84px;
+        }
+
+        .lh-table td.lh-judul {
+            font-weight: 600;
+            color: #1f2937;
+            word-break: break-word;
+            min-width: 140px;
+        }
+
+        .lh-table td.lh-isi {
+            word-break: break-word;
+            min-width: 200px;
+        }
+
+        .lh-table td.lh-act {
+            width: 44px;
+            text-align: center;
+            padding: 3px 2px;
+        }
+
+        .lh-act form {
+            margin: 0;
+        }
+
+        .lh-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 20px;
+            border: 0;
+            border-radius: 3px;
+            color: #fff !important;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform .12s, filter .12s;
+        }
+
+        .lh-btn:hover {
+            filter: brightness(.92);
+            transform: translateY(-1px);
+        }
+
+        .lh-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .lh-view {
+            background: #3fb0ee;
+        }
+
+        .lh-edit {
+            background: #f6a53a;
+        }
+
+        .lh-del {
+            background: #ef4444;
+        }
+
+        /* footer */
+        .lh-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 2px 2px;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .lh-pager {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .lh-pg {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 28px;
+            padding: 0 11px;
+            border: 1px solid #e5e7eb;
+            border-radius: 999px;
+            background: #fff;
+            color: #6b7280;
+            font-size: 12px;
+            text-decoration: none;
+            transition: all .15s;
+        }
+
+        .lh-pg.num {
+            padding: 0;
+            width: 28px;
+        }
+
+        a.lh-pg:hover {
+            background: #eff6ff;
+            color: #1769e0;
+            border-color: #bfdbfe;
+        }
+
+        .lh-pg.on {
+            background: #0d6efd;
+            border-color: #0d6efd;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .lh-pg.off {
+            color: #c4c9d1;
+            cursor: not-allowed;
+        }
+
+        .lh-dots {
+            padding: 0 3px;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 640px) {
+            .lh-input {
+                width: 150px;
+            }
+
+            .lh-title h3 {
+                font-size: 22px;
+            }
+        }
+    </style>
 </head>
 
 <body class="bg-slate-100 text-slate-800">
 
     @php
 
-    $menus = [
-    [
-    'name' => 'Dashboard',
-    'route' => route('siswa.dashboard'),
-    'active' => false,
-    'icon' => '
+        $menus = [
+            [
+                'name' => 'Dashboard',
+                'route' => route('siswa.dashboard'),
+                'active' => false,
+                'icon' => '
     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9" />
     <path stroke-linecap="round" stroke-linejoin="round" d="M5 10v10h14V10" />
-    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20v-6h6v6" />'
-    ],
+    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20v-6h6v6" />',
+            ],
 
-    [
-    'name' => 'Laporan Harian',
-    'route' => route('siswa.laporan'),
-    'active' => true,
-    'icon' => '
+            [
+                'name' => 'Laporan Harian',
+                'route' => route('siswa.laporan'),
+                'active' => true,
+                'icon' => '
     <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-    <path stroke-linecap="round" d="M9 8h6M9 12h6M9 16h4" />'
-    ],
+    <path stroke-linecap="round" d="M9 8h6M9 12h6M9 16h4" />',
+            ],
 
-    [
-    'name' => 'Bug / Testing',
-    'route' => route('siswa.testing.index'),
-    'active' => false,
-    'icon' => '
+            [
+                'name' => 'Bug / Testing',
+                'route' => route('siswa.testing.index'),
+                'active' => false,
+                'icon' => '
     <path stroke-linecap="round" stroke-linejoin="round" d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3" />
-    <circle cx="12" cy="12" r="4" />'
-    ],
+    <circle cx="12" cy="12" r="4" />',
+            ],
 
-    [
-    'name' => 'Saran Perbaikan',
-    'route' => route('siswa.saran.index'),
-    'active' => false,
-    'icon' => '
+            [
+                'name' => 'Saran Perbaikan',
+                'route' => route('siswa.saran.index'),
+                'active' => false,
+                'icon' => '
     <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 18h5M10 21h4" />
-    <path stroke-linecap="round" stroke-linejoin="round" d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />'
-    ],
-    ];
+    <path stroke-linecap="round" stroke-linejoin="round" d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />',
+            ],
+        ];
 
     @endphp
 
 
     <div class="min-h-screen flex">
 
+        
         {{-- =====================================================
-         SIDEBAR
-    ====================================================== --}}
-
-        <aside class="hidden lg:flex w-72 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
-
+             SIDEBAR
+        ====================================================== --}}
+        
+        <aside
+            class="hidden lg:flex w-56 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
+        
             {{-- LOGO --}}
-            <div class="h-20 flex items-center px-6 border-b border-white/10">
-
-                <div class="w-11 h-11 rounded-xl bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center mr-3 p-1.5 flex-shrink-0">
-
+            <div class="h-14 flex items-center px-3 border-b border-white/10">
+        
+                <div
+                    class="w-8 h-8 rounded-lg bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center mr-2 flex-shrink-0 p-1">
+        
                     <img
                         src="{{ asset('images/logo pt miu.png') }}"
                         alt="Logo PT"
                         class="w-full h-full object-contain"
                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-
+        
                     <div class="hidden w-full h-full items-center justify-center">
-
                         <svg xmlns="http://www.w3.org/2000/svg"
-                            class="w-6 h-6"
+                            class="w-5 h-5"
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="#0b376c"
                             stroke-width="1.8">
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
+        
+                            <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M3 10l9-5 9 5-9 5-9-5z" />
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
+        
+                            <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M6 12v4.5c0 .83 2.69 3 6 3s6-2.17 6-3V12" />
-
-                            <path
-                                stroke-linecap="round"
-                                d="M21 11v5" />
-
+        
+                            <path stroke-linecap="round" d="M21 11v5" />
                         </svg>
-
                     </div>
-
                 </div>
-
+        
                 <div class="min-w-0">
-
-                    <h1 class="font-bold text-sm leading-tight tracking-tight truncate">
+                    <h1 class="font-bold text-xs leading-tight tracking-tight truncate">
                         PT Mitra Inovasi Unggul
                     </h1>
-
-                    <p class="text-xs text-blue-300">
+        
+                    <p class="text-[10px] text-blue-300 mt-0.5">
                         Sistem Informasi PKL
                     </p>
-
                 </div>
-
             </div>
-
-
+        
             {{-- MENU --}}
-            <nav class="flex-1 px-4 py-6 space-y-2">
-
-                <p class="px-3 mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <nav class="flex-1 px-2.5 py-3 space-y-1">
+        
+                <p class="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     Menu Utama
                 </p>
-
+        
                 @foreach ($menus as $menu)
-
-                <a
-                    href="{{ $menu['route'] }}"
-                    class="{{ $menu['active']
-                        ? 'relative bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-900/30'
-                        : 'text-slate-300 hover:bg-white/8 hover:text-white hover:translate-x-1' }}
-                        flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200">
-
-                    @if ($menu['active'])
-
-                    <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-r-full"></span>
-
-                    @endif
-
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.8">
-
-                        {!! $menu['icon'] !!}
-
-                    </svg>
-
-                    <span class="{{ $menu['active'] ? 'font-medium' : '' }}">
-                        {{ $menu['name'] }}
-                    </span>
-
-                </a>
-
-                @endforeach
-
-            </nav>
-
-
-            {{-- USER SIDEBAR --}}
-            <div class="p-4 border-t border-white/10">
-
-                <div class="flex items-center gap-3 px-3 py-3 mb-2 rounded-xl bg-white/5">
-
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center font-bold shadow-md shadow-blue-900/30">
-
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-
-                    </div>
-
-                    <div class="min-w-0">
-
-                        <p class="text-sm font-semibold truncate">
-                            {{ auth()->user()->name }}
-                        </p>
-
-                        <p class="text-xs text-slate-400">
-                            Siswa
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                {{-- LOGOUT --}}
-                <form method="POST" action="{{ route('logout') }}">
-
-                    @csrf
-
-                    <button
-                        type="submit"
-                        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition">
-
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="w-5 h-5"
+                    <a href="{{ $menu['route'] }}"
+                        class="{{ $menu['active']
+                            ? 'relative bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-900/30'
+                            : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}
+                            flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-all duration-200">
+        
+                        @if ($menu['active'])
+                            <span
+                                class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-white rounded-r-full">
+                            </span>
+                        @endif
+        
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="w-4 h-4 flex-shrink-0"
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
                             stroke-width="1.8">
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M10 17l5-5-5-5" />
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M15 12H3" />
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M13 5V4a1 1 0 011-1h5a2 2 0 012 2v14a2 2 0 01-2 2h-5a1 1 0 01-1-1v-1" />
-
+        
+                            {!! $menu['icon'] !!}
                         </svg>
-
-                        <span>Keluar</span>
-
-                    </button>
-
-                </form>
-
-            </div>
-
-        </aside>
-
-
-        {{-- =====================================================
-         MAIN
-    ====================================================== --}}
-
-        <main class="flex-1 lg:ml-72">
-
-
-            {{-- TOPBAR --}}
-            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-
-                <div class="h-20 px-5 sm:px-8 flex items-center justify-between">
-
-                    <div>
-
-                        <p class="text-xs sm:text-sm text-slate-500">
-                            Sistem Informasi PKL
+        
+                        <span class="{{ $menu['active'] ? 'font-medium' : '' }}">
+                            {{ $menu['name'] }}
+                        </span>
+                    </a>
+                @endforeach
+        
+            </nav>
+        
+            {{-- USER SIDEBAR --}}
+            <div class="p-2.5 border-t border-white/10">
+        
+                <div class="flex items-center gap-2 px-2 py-2 mb-2 rounded-lg bg-white/5">
+        
+                    <div
+                        class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-xs font-bold shadow-md shadow-blue-900/30 flex-shrink-0">
+        
+                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+        
+                    </div>
+        
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold truncate">
+                            {{ auth()->user()->name }}
                         </p>
-
-                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">
-                            Laporan Harian
-                        </h2>
-
+        
+                        <p class="text-[10px] text-slate-400">
+                            Siswa
+                        </p>
                     </div>
-
-
-                    <div class="flex items-center gap-3">
-
-                        {{-- USER --}}
-                        <div class="hidden sm:block text-right">
-
-                            <p class="text-sm font-semibold text-slate-800">
-                                {{ auth()->user()->name }}
-                            </p>
-
-                            <p class="text-xs text-slate-500">
-                                Siswa
-                            </p>
-
-                        </div>
-
-
-                        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center font-bold shadow-md shadow-blue-500/25">
-
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-
-                        </div>
-
-                    </div>
-
                 </div>
-
-            </header>
-
-
+        
+                {{-- LOGOUT --}}
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+        
+                    <button type="submit"
+                        class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition">
+        
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="w-4 h-4 flex-shrink-0"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="1.8">
+        
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M10 17l5-5-5-5" />
+        
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15 12H3" />
+        
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M13 5V4a1 1 0 011-1h5a2 2 0 012 2v14a2 2 0 01-2 2h-5a1 1 0 01-1-1v-1" />
+                        </svg>
+        
+                        <span>Keluar</span>
+                    </button>
+                </form>
+        
+            </div>
+        
+        </aside>
+        
             {{-- =====================================================
-             CONTENT
-        ====================================================== --}}
-
-            <section class="p-5 sm:p-8">
-
+                 MAIN
+            ====================================================== --}}
+            
+            <main class="flex-1 min-w-0 lg:ml-56">
+        
+                
+                {{-- TOPBAR --}}
+                <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+                
+                    <div class="h-12 px-4 sm:px-5 flex items-center justify-between">
+                
+                        {{-- TITLE --}}
+                        <div class="min-w-0">
+                            <p class="text-[9px] sm:text-[10px] text-slate-500 leading-tight">
+                                Sistem Informasi PKL
+                            </p>
+                
+                            <h2 class="text-sm sm:text-base font-semibold text-slate-800 leading-tight mt-0.5">
+                                Laporan Harian
+                            </h2>
+                        </div>
+                
+                        {{-- USER --}}
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                
+                            <div class="hidden sm:block text-right">
+                                <p class="text-[11px] font-semibold text-slate-800 leading-tight">
+                                    {{ auth()->user()->name }}
+                                </p>
+                
+                                <p class="text-[9px] text-slate-500 leading-tight mt-0.5">
+                                    Siswa
+                                </p>
+                            </div>
+                
+                            <div
+                                class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center text-[11px] font-bold shadow-sm">
+                
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                
+                            </div>
+                
+                        </div>
+                
+                    </div>
+                
+                </header>
+                
+            
+                {{-- =====================================================
+                     CONTENT
+                ====================================================== --}}
+            
+                <section class="p-4 sm:p-5">
+        
 
                 {{-- =====================================================
      TOAST NOTIFICATION
 ====================================================== --}}
 
                 @if (session('success'))
-
-                <div
-                    id="success-toast"
-                    class="fixed top-6 right-6 z-[9999] w-[calc(100%-2rem)] sm:w-auto sm:min-w-[360px] max-w-md">
-
-                    <div class="flex items-start gap-3 px-5 py-4 rounded-2xl bg-white border border-emerald-200 shadow-xl shadow-slate-900/10">
-
-                        {{-- ICON --}}
-                        <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="w-5 h-5 text-emerald-600"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                stroke-width="2">
-
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M5 13l4 4L19 7" />
-
-                            </svg>
-
-                        </div>
-
-
-                        {{-- TEXT --}}
-                        <div class="flex-1 min-w-0">
-
-                            <p class="text-sm font-bold text-slate-800">
-                                Berhasil!
-                            </p>
-
-                            <p class="text-sm text-slate-500 mt-0.5 leading-relaxed">
-                                {{ session('success') }}
-                            </p>
-
-                        </div>
-
-
-                        {{-- CLOSE --}}
-                        <button
-                            type="button"
-                            onclick="closeSuccessToast()"
-                            class="flex-shrink-0 text-slate-400 hover:text-slate-600 transition">
-
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="w-5 h-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                stroke-width="2">
-
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M6 18L18 6M6 6l12 12" />
-
-                            </svg>
-
-                        </button>
-
-                    </div>
-
-
-                    {{-- PROGRESS BAR --}}
-                    <div class="mt-[-4px] mx-4 h-1 bg-emerald-100 rounded-b-full overflow-hidden">
+                    <div id="success-toast"
+                        class="fixed top-6 right-6 z-[9999] w-[calc(100%-2rem)] sm:w-auto sm:min-w-[360px] max-w-md">
 
                         <div
-                            id="success-progress"
-                            class="h-full bg-emerald-500 rounded-full"
-                            style="width: 100%; transition: width 4s linear;">
+                            class="flex items-start gap-3 px-5 py-4 rounded-2xl bg-white border border-emerald-200 shadow-xl shadow-slate-900/10">
+
+                            {{-- ICON --}}
+                            <div
+                                class="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
+
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+
+                                </svg>
+
+                            </div>
+
+
+                            {{-- TEXT --}}
+                            <div class="flex-1 min-w-0">
+
+                                <p class="text-sm font-bold text-slate-800">
+                                    Berhasil!
+                                </p>
+
+                                <p class="text-sm text-slate-500 mt-0.5 leading-relaxed">
+                                    {{ session('success') }}
+                                </p>
+
+                            </div>
+
+
+                            {{-- CLOSE --}}
+                            <button type="button" onclick="closeSuccessToast()"
+                                class="flex-shrink-0 text-slate-400 hover:text-slate-600 transition">
+
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+
+                        {{-- PROGRESS BAR --}}
+                        <div class="mt-[-4px] mx-4 h-1 bg-emerald-100 rounded-b-full overflow-hidden">
+
+                            <div id="success-progress" class="h-full bg-emerald-500 rounded-full"
+                                style="width: 100%; transition: width 4s linear;">
+                            </div>
+
                         </div>
 
                     </div>
 
-                </div>
 
+                    <script>
+                        function closeSuccessToast() {
+                            const toast = document.getElementById('success-toast');
 
-                <script>
-                    function closeSuccessToast() {
-                        const toast = document.getElementById('success-toast');
+                            if (toast) {
+                                toast.style.opacity = '0';
+                                toast.style.transform = 'translateX(20px)';
+                                toast.style.transition = 'all 0.3s ease';
 
-                        if (toast) {
-                            toast.style.opacity = '0';
-                            toast.style.transform = 'translateX(20px)';
-                            toast.style.transition = 'all 0.3s ease';
-
-                            setTimeout(() => {
-                                toast.remove();
-                            }, 300);
-                        }
-                    }
-
-                    document.addEventListener('DOMContentLoaded', function() {
-
-                        const progress = document.getElementById('success-progress');
-
-                        if (progress) {
-                            setTimeout(() => {
-                                progress.style.width = '0%';
-                            }, 100);
+                                setTimeout(() => {
+                                    toast.remove();
+                                }, 300);
+                            }
                         }
 
-                        setTimeout(() => {
-                            closeSuccessToast();
-                        }, 4000);
+                        document.addEventListener('DOMContentLoaded', function() {
 
-                    });
-                </script>
+                            const progress = document.getElementById('success-progress');
 
+                            if (progress) {
+                                setTimeout(() => {
+                                    progress.style.width = '0%';
+                                }, 100);
+                            }
+
+                            setTimeout(() => {
+                                closeSuccessToast();
+                            }, 4000);
+
+                        });
+                    </script>
                 @endif
 
 
                 {{-- HERO --}}
-                <div class="relative overflow-hidden mb-8 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-6 sm:px-8 py-8 sm:py-10 text-white shadow-lg shadow-blue-900/15">
+                <div
+                    class="relative overflow-hidden mb-3 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
 
-                    <span class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10"></span>
+                    <span
+                        class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10"></span>
 
-                    <span class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5"></span>
+                    <span
+                        class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5"></span>
 
 
-                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
 
                         <div class="max-w-2xl">
 
-                            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-4">
+                            <div
+                                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
 
                                 <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
 
@@ -440,12 +768,12 @@
                             </div>
 
 
-                            <h1 class="text-2xl sm:text-3xl font-bold">
+                            <h1 class="text-lg sm:text-xl font-bold">
                                 Laporan Harian
                             </h1>
 
 
-                            <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-lg">
+                            <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
 
                                 Catat kegiatan PKL harian kamu dalam satu halaman.
 
@@ -453,762 +781,390 @@
 
                         </div>
 
-
-                        {{-- BUAT LAPORAN --}}
-                        <a
-                            href="{{ route('siswa.laporan.create') }}"
-                            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-blue-700 font-semibold shadow-lg shadow-black/10 hover:bg-blue-50 hover:-translate-y-0.5 transition-all duration-200">
-
-                            <span class="text-xl leading-none">+</span>
-
-                            Buat Laporan
-
-                        </a>
-
                     </div>
 
                 </div>
 
 
-                {{-- =====================================================
-                 FILTER
-            ====================================================== --}}
-
-                <form
-                    method="GET"
-                    action="{{ route('siswa.laporan') }}"
-                    class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-8">
-
-                    <div class="flex flex-col xl:flex-row xl:items-end gap-4">
+                {{-- Form tunggal untuk Show, Search, dan Bulan (kontrolnya memakai atribut form="lh-form") --}}
+                <form id="lh-form" method="GET" action="{{ route('siswa.laporan') }}"></form>
 
 
-                        {{-- CARI --}}
-                        <div class="flex-1">
+                <div class="lh-card">
 
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">
-                                Cari laporan
-                            </label>
+                    {{-- TAB BAR: tab + tombol Buat Laporan + filter bulan --}}
+                    <div class="lh-tabbar">
 
-                            <div class="relative">
+                        <div class="lh-tabs">
+                            <span class="lh-tab">Daftar Laporan</span>
 
-                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                            <a href="{{ route('siswa.laporan.create') }}" class="lh-newbtn">
+                                <span style="font-size:15px;line-height:1">+</span>
+                                Buat Laporan
+                            </a>
+                        </div>
 
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="w-5 h-5"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor">
-
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="1.8"
-                                            d="M21 21l-4.35-4.35m2.1-5.4a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0z" />
-
-                                    </svg>
-
-                                </div>
+                    </div>
 
 
-                                <input
-                                    type="text"
-                                    name="search"
-                                    value="{{ request('search') }}"
-                                    placeholder="Cari berdasarkan judul atau kegiatan..."
-                                    class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-50 outline-none transition">
+                    <div class="lh-body">
 
+                        {{-- TOOLBAR: Show entries + Search --}}
+                        <div class="lh-toolbar">
+
+                            <div class="lh-left">
+                                <label>
+                                    Show
+                                    <select name="show" form="lh-form" class="lh-select"
+                                        onchange="this.form.submit()">
+                                        @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
+                                            <option value="{{ $opsi }}"
+                                                {{ (int) $perPage === $opsi ? 'selected' : '' }}>{{ $opsi }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    data
+                                </label>
+
+                                <label>
+                                    Bulan
+                                    <select name="bulan" form="lh-form" class="lh-select"
+                                        onchange="this.form.submit()">
+                                        <option value="">Semua Bulan</option>
+                                        @foreach (['07' => 'Juli', '08' => 'Agustus', '09' => 'September', '10' => 'Oktober'] as $kode => $nama)
+                                            <option value="{{ $kode }}"
+                                                {{ request('bulan') === $kode ? 'selected' : '' }}>{{ $nama }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </label>
                             </div>
 
-                        </div>
+                            <label>
+                                Search:
+                                <input type="text" id="lh-search" name="search" form="lh-form"
+                                    autocomplete="off" value="{{ request('search') }}"
+                                    placeholder="Judul atau kegiatan..." class="lh-input">
 
-                        {{-- BULAN --}}
-                        <div class="w-full xl:w-56">
-
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">
-                                Bulan
+                                @if (request()->hasAny(['search', 'bulan']))
+                                    <a href="{{ route('siswa.laporan') }}" class="lh-reset">Reset</a>
+                                @endif
                             </label>
 
-                            <select
-                                name="bulan"
-                                onchange="this.form.submit()"
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-50 outline-none transition">
-
-                                <option value="">
-                                    Semua Bulan
-                                </option>
-
-                                <option value="07" {{ request('bulan') === '07' ? 'selected' : '' }}>
-                                    Juli
-                                </option>
-
-                                <option value="08" {{ request('bulan') === '08' ? 'selected' : '' }}>
-                                    Agustus
-                                </option>
-
-                                <option value="09" {{ request('bulan') === '09' ? 'selected' : '' }}>
-                                    September
-                                </option>
-
-                                <option value="10" {{ request('bulan') === '10' ? 'selected' : '' }}>
-                                    Oktober
-                                </option>
-
-                            </select>
-
                         </div>
 
 
-                        {{-- CARI --}}
-                        <button
-                            type="submit"
-                            class="px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
-                            Cari
-                        </button>
+                        @if ($laporans->count() > 0)
+
+                            {{-- TABEL --}}
+                            <div class="lh-wrap">
+                                <table class="lh-table" id="lh-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2" class="lh-sortable" data-type="num"
+                                                style="width:48px">No <span class="lh-sort">&uarr;&darr;</span></th>
+                                            <th rowspan="2" class="lh-sortable" data-type="text">Tanggal <span
+                                                    class="lh-sort">&uarr;&darr;</span></th>
+                                            <th rowspan="2" class="lh-sortable" data-type="text">Hal yang
+                                                Dilakukan <span class="lh-sort">&uarr;&darr;</span></th>
+                                            <th rowspan="2" class="lh-sortable" data-type="text">Penjelasan <span
+                                                    class="lh-sort">&uarr;&darr;</span></th>
+                                            <th colspan="3" class="lh-group">Action</th>
+                                        </tr>
+                                        <tr>
+                                            <th class="lh-sub">View</th>
+                                            <th class="lh-sub">Edit</th>
+                                            <th class="lh-sub">Delete</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        @foreach ($laporans as $index => $laporan)
+                                            <tr>
+                                                <td class="lh-no" data-sort="{{ $laporans->firstItem() + $index }}">
+                                                    {{ $laporans->firstItem() + $index }}
+                                                </td>
+
+                                                <td class="lh-date"
+                                                    data-sort="{{ \Carbon\Carbon::parse($laporan->tanggal)->format('Y-m-d') }}">
+                                                    {{ \Carbon\Carbon::parse($laporan->tanggal)->format('d/m/Y') }}
+                                                </td>
+
+                                                <td class="lh-judul">{{ $laporan->judul }}</td>
+
+                                                <td class="lh-isi">{{ $laporan->kegiatan }}</td>
+
+                                                <td class="lh-act">
+                                                    <a href="{{ route('siswa.laporan.show', $laporan) }}"
+                                                        class="lh-btn lh-view" title="Lihat Detail">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                            viewBox="0 0 24 24" stroke="currentColor"
+                                                            stroke-width="2">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+                                                            <circle cx="12" cy="12" r="2.5" />
+                                                        </svg>
+                                                    </a>
+                                                </td>
+
+                                                <td class="lh-act">
+                                                    <a href="{{ route('siswa.laporan.edit', $laporan) }}"
+                                                        class="lh-btn lh-edit" title="Edit">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                            viewBox="0 0 24 24" stroke="currentColor"
+                                                            stroke-width="2">
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                d="M11 4H5a2 2 0 00-2 2v13a2 2 0 002 2h13a2 2 0 002-2v-6" />
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                d="M17.5 2.5a2.12 2.12 0 013 3L12 14l-4 1 1-4 8.5-8.5z" />
+                                                        </svg>
+                                                    </a>
+                                                </td>
+
+                                                <td class="lh-act">
+                                                    <form method="POST"
+                                                        action="{{ route('siswa.laporan.destroy', $laporan) }}"
+                                                        class="delete-form">
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <button type="submit" class="lh-btn lh-del" title="Hapus">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                                viewBox="0 0 24 24" stroke="currentColor"
+                                                                stroke-width="2">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    d="M3 6h18" />
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    d="M8 6V4h8v2" />
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    d="M19 6l-1 14H6L5 6" />
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    d="M10 11v5M14 11v5" />
+                                                            </svg>
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+
+                                </table>
+                            </div>
 
 
-                        {{-- RESET --}}
-                        @if(request()->hasAny(['search', 'bulan']))
+                            {{-- FOOTER: info + pagination --}}
+                            @php
+                                $halaman = $laporans->currentPage();
+                                $terakhir = $laporans->lastPage();
+                                $awal = max(1, $halaman - 2);
+                                $akhir = min($terakhir, $halaman + 2);
+                            @endphp
 
-                        <a
-                            href="{{ route('siswa.laporan') }}"
-                            class="px-5 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition text-center">
-                            Reset
-                        </a>
+                            <div class="lh-foot">
+
+                                <p>
+                                    Menampilkan
+                                    <strong>{{ $laporans->firstItem() }}</strong>
+                                    sampai
+                                    <strong>{{ $laporans->lastItem() }}</strong>
+                                    dari
+                                    <strong>{{ $laporans->total() }}</strong>
+                                    laporan
+                                </p>
+
+                                @if ($laporans->hasPages())
+                                    <nav class="lh-pager" aria-label="Pagination">
+
+                                        @if ($laporans->onFirstPage())
+                                            <span class="lh-pg off">Previous</span>
+                                        @else
+                                            <a href="{{ $laporans->previousPageUrl() }}" class="lh-pg">Previous</a>
+                                        @endif
+
+                                        @if ($awal > 1)
+                                            <a href="{{ $laporans->url(1) }}" class="lh-pg num">1</a>
+                                            @if ($awal > 2)
+                                                <span class="lh-dots">&hellip;</span>
+                                            @endif
+                                        @endif
+
+                                        @for ($p = $awal; $p <= $akhir; $p++)
+                                            @if ($p === $halaman)
+                                                <span class="lh-pg num on">{{ $p }}</span>
+                                            @else
+                                                <a href="{{ $laporans->url($p) }}"
+                                                    class="lh-pg num">{{ $p }}</a>
+                                            @endif
+                                        @endfor
+
+                                        @if ($akhir < $terakhir)
+                                            @if ($akhir < $terakhir - 1)
+                                                <span class="lh-dots">&hellip;</span>
+                                            @endif
+                                            <a href="{{ $laporans->url($terakhir) }}"
+                                                class="lh-pg num">{{ $terakhir }}</a>
+                                        @endif
+
+                                        @if ($laporans->hasMorePages())
+                                            <a href="{{ $laporans->nextPageUrl() }}" class="lh-pg">Next</a>
+                                        @else
+                                            <span class="lh-pg off">Next</span>
+                                        @endif
+
+                                    </nav>
+                                @endif
+
+                            </div>
+                        @else
+                            {{-- EMPTY STATE --}}
+                            <div class="px-6 py-16">
+                                <div class="max-w-md mx-auto text-center">
+
+                                    <div class="relative w-24 h-24 mx-auto mb-6">
+                                        <div class="absolute inset-0 bg-blue-50 rounded-3xl rotate-6"></div>
+                                        <div
+                                            class="relative w-full h-full bg-white border border-blue-100 rounded-3xl shadow-sm flex items-center justify-center text-blue-600">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                                                <path stroke-linecap="round" d="M9 8h6M9 12h6M9 16h4" />
+                                            </svg>
+                                        </div>
+                                    </div>
+
+                                    <h4 class="text-xl font-bold text-slate-800">Belum ada laporan</h4>
+
+                                    <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                                        @if (request()->hasAny(['search', 'bulan']))
+                                            Tidak ada laporan yang sesuai dengan filter yang dipilih.
+                                        @else
+                                            Belum ada kegiatan PKL yang tercatat.
+                                            Mulai buat laporan harian untuk menyimpan aktivitas PKL kamu.
+                                        @endif
+                                    </p>
+
+                                    @if (request()->hasAny(['search', 'bulan']))
+                                        <a href="{{ route('siswa.laporan') }}"
+                                            class="inline-flex items-center justify-center gap-2 mt-6 px-5 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
+                                            Reset Filter
+                                        </a>
+                                    @else
+                                        <a href="{{ route('siswa.laporan.create') }}"
+                                            class="inline-flex items-center justify-center gap-2 mt-6 px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                                            <span class="text-xl leading-none">+</span>
+                                            Buat Laporan Pertama
+                                        </a>
+                                    @endif
+
+                                </div>
+                            </div>
 
                         @endif
 
                     </div>
 
-                </form>
-
-
-                {{-- =====================================================
-                 DAFTAR LAPORAN
-            ====================================================== --}}
-
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-
-
-                    {{-- HEADER TABEL --}}
-                    <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-
-                        <div>
-
-                            <h3 class="text-lg font-bold text-slate-900">
-                                Daftar Laporan
-                            </h3>
-
-                            <p class="text-sm text-slate-500 mt-1">
-                                Catat kegiatan pkl kamu.
-                            </p>
-
-                        </div>
-
-
-                        <span class="inline-flex items-center w-fit px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">
-
-                            {{ $laporans->total() }} laporan
-
-                        </span>
-
-                    </div>
-
-
-                    {{-- =================================================
-                     JIKA ADA DATA
-                ================================================== --}}
-
-                    @if ($laporans->count() > 0)
-
-
-                    {{-- TABEL --}}
-                    <div class="overflow-x-auto">
-
-                        <table class="w-full text-sm table-fixed">
-
-                            <thead class="bg-slate-50 border-b border-slate-200">
-
-                                <tr>
-
-                                    <th class="w-[7%] px-6 py-4 text-left font-semibold text-slate-600 whitespace-nowrap">
-                                        No
-                                    </th>
-
-                                    <th class="w-[14%] px-6 py-4 text-left font-semibold text-slate-600 whitespace-nowrap">
-                                        Tanggal
-                                    </th>
-
-                                    <th class="w-[23%] px-6 py-4 text-left font-semibold text-slate-600">
-                                        Hal yang Dilakukan
-                                    </th>
-
-                                    <th class="w-[30%] px-6 py-4 text-left font-semibold text-slate-600">
-                                        Penjelasan
-                                    </th>
-
-                                    <th class="w-[13%] px-6 py-4 text-center font-semibold text-slate-600 whitespace-nowrap">
-                                        Aksi
-                                    </th>
-
-                                </tr>
-
-                            </thead>
-
-
-                            <tbody class="divide-y divide-slate-100">
-
-                                @foreach ($laporans as $index => $laporan)
-
-                                <tr class="hover:bg-slate-50 transition">
-
-
-                                    {{-- NO --}}
-                                    <td class="px-6 py-5 align-middle text-slate-500">
-
-                                        {{ $laporans->firstItem() + $index }}
-
-                                    </td>
-
-
-                                    {{-- TANGGAL --}}
-                                    <td class="px-6 py-5 align-middle text-slate-600 whitespace-nowrap">
-
-                                        {{ \Carbon\Carbon::parse($laporan->tanggal)->format('d/m/Y') }}
-
-                                    </td>
-
-
-                                    {{-- JUDUL --}}
-                                    <td class="px-6 py-5 align-middle">
-
-                                        <p class="font-semibold text-slate-800 break-words">
-
-                                            {{ $laporan->judul }}
-
-                                        </p>
-
-                                    </td>
-
-                                    {{-- KEGIATAN / PENJELASAN --}}
-                                    <td class="px-6 py-5 align-middle">
-
-                                        <p class="text-slate-600 leading-relaxed break-words">
-                                            {{ $laporan->kegiatan }}
-                                        </p>
-                                    </td>
-
-                                    {{-- AKSI --}}
-                                    <td class="px-6 py-5 align-middle">
-
-                                        <div class="flex items-center justify-center gap-2">
-
-                                            {{-- SHOW / DETAIL --}}
-                                            <a
-                                                href="{{ route('siswa.laporan.show', $laporan) }}"
-                                                class="w-9 h-9 rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition flex items-center justify-center"
-                                                title="Lihat Detail">
-
-                                                <svg
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    class="w-4 h-4"
-                                                    fill="none"
-                                                    viewBox="0 0 24 24"
-                                                    stroke="currentColor"
-                                                    stroke-width="1.8">
-
-                                                    <path
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                        d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
-
-                                                    <circle
-                                                        cx="12"
-                                                        cy="12"
-                                                        r="2.5" />
-
-                                                </svg>
-
-                                            </a>
-
-
-                                            {{-- EDIT --}}
-                                            <a
-                                                href="{{ route('siswa.laporan.edit', $laporan) }}"
-                                                class="w-9 h-9 rounded-lg border border-slate-200 text-slate-500 hover:bg-amber-50 hover:text-amber-600 hover:border-amber-200 transition flex items-center justify-center"
-                                                title="Edit">
-
-                                                <svg
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    class="w-4 h-4"
-                                                    fill="none"
-                                                    viewBox="0 0 24 24"
-                                                    stroke="currentColor"
-                                                    stroke-width="1.8">
-
-                                                    <path
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                        d="M12 20h9" />
-
-                                                    <path
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                        d="M16.5 3.5a2.12 2.12 0 013 3L8 18l-4 1 1-4L16.5 3.5z" />
-
-                                                </svg>
-
-                                            </a>
-
-
-                                            {{-- HAPUS --}}
-                                            <form
-                                                method="POST"
-                                                action="{{ route('siswa.laporan.destroy', $laporan) }}"
-                                                class="delete-form">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button
-                                                    type="submit"
-                                                    class="w-9 h-9 rounded-lg border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition"
-                                                    title="Hapus">
-
-                                                    <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        class="w-4 h-4 mx-auto"
-                                                        fill="none"
-                                                        viewBox="0 0 24 24"
-                                                        stroke="currentColor"
-                                                        stroke-width="1.8">
-
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M3 6h18" />
-
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M8 6V4h8v2" />
-
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M19 6l-1 14H6L5 6" />
-
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M10 11v5M14 11v5" />
-
-                                                    </svg>
-
-                                                </button>
-
-                                            </form>
-
-                                        </div>
-
-                                    </td>
-
-                                </tr>
-
-                                @endforeach
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-
-                    {{-- =================================================
-     FOOTER: SHOW + INFO + PAGINATION
-================================================== --}}
-
-                    <div class="px-6 py-5 border-t border-slate-200">
-
-                        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
-
-
-                            {{-- SHOW --}}
-                            <form
-                                method="GET"
-                                action="{{ route('siswa.laporan') }}"
-                                class="flex items-center gap-2 flex-shrink-0">
-
-                                {{-- Pertahankan Search --}}
-                                @if(request('search'))
-
-                                <input
-                                    type="hidden"
-                                    name="search"
-                                    value="{{ request('search') }}">
-
-                                @endif
-
-                                {{-- Pertahankan Bulan --}}
-                                @if(request('bulan'))
-
-                                <input
-                                    type="hidden"
-                                    name="bulan"
-                                    value="{{ request('bulan') }}">
-
-                                @endif
-
-
-                                <label class="text-sm text-slate-500 whitespace-nowrap">
-                                    Show
-                                </label>
-
-
-                                <select
-                                    name="show"
-                                    onchange="this.form.submit()"
-                                    class="w-20 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 outline-none transition">
-
-                                    <option
-                                        value="5"
-                                        {{ $perPage == 5 ? 'selected' : '' }}>
-                                        5
-                                    </option>
-
-                                    <option
-                                        value="10"
-                                        {{ $perPage == 10 ? 'selected' : '' }}>
-                                        10
-                                    </option>
-
-                                    <option
-                                        value="15"
-                                        {{ $perPage == 15 ? 'selected' : '' }}>
-                                        15
-                                    </option>
-
-                                    <option
-                                        value="25"
-                                        {{ $perPage == 25 ? 'selected' : '' }}>
-                                        25
-                                    </option>
-
-                                </select>
-
-
-                                <span class="text-sm text-slate-500 whitespace-nowrap">
-                                    data
-                                </span>
-
-                            </form>
-
-
-                            {{-- INFO DATA --}}
-                            <p class="text-sm text-slate-500 text-center whitespace-nowrap">
-
-                                Menampilkan
-
-                                <span class="font-semibold text-slate-700">
-                                    {{ $laporans->firstItem() }}
-                                </span>
-
-                                sampai
-
-                                <span class="font-semibold text-slate-700">
-                                    {{ $laporans->lastItem() }}
-                                </span>
-
-                                dari
-
-                                <span class="font-semibold text-slate-700">
-                                    {{ $laporans->total() }}
-                                </span>
-
-                                laporan
-
-                            </p>
-
-
-                            {{-- PAGINATION --}}
-                            @if ($laporans->hasPages())
-
-                            <div class="flex items-center justify-center gap-1 flex-shrink-0 overflow-x-auto max-w-full">
-
-
-                                {{-- PREVIOUS --}}
-                                @if ($laporans->onFirstPage())
-
-                                <span
-                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed">
-
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="w-4 h-4"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        stroke-width="1.8">
-
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            d="M15 18l-6-6 6-6" />
-
-                                    </svg>
-
-                                </span>
-
-                                @else
-
-                                <a
-                                    href="{{ $laporans->previousPageUrl() }}"
-                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition">
-
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="w-4 h-4"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        stroke-width="1.8">
-
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            d="M15 18l-6-6 6-6" />
-
-                                    </svg>
-
-                                </a>
-
-                                @endif
-
-
-                                {{-- NOMOR HALAMAN --}}
-                                @foreach ($laporans->getUrlRange(1, $laporans->lastPage()) as $page => $url)
-
-                                @if ($page == $laporans->currentPage())
-
-                                <span
-                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg bg-blue-600 text-white text-sm font-semibold">
-
-                                    {{ $page }}
-
-                                </span>
-
-                                @else
-
-                                <a
-                                    href="{{ $url }}"
-                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 text-sm hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition">
-
-                                    {{ $page }}
-
-                                </a>
-
-                                @endif
-
-                                @endforeach
-
-
-                                {{-- NEXT --}}
-                                @if ($laporans->hasMorePages())
-
-                                <a
-                                    href="{{ $laporans->nextPageUrl() }}"
-                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition">
-
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="w-4 h-4"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        stroke-width="1.8">
-
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            d="M9 18l6-6-6-6" />
-
-                                    </svg>
-
-                                </a>
-
-                                @else
-
-                                <span
-                                    class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed">
-
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="w-4 h-4"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        stroke-width="1.8">
-
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            d="M9 18l6-6-6-6" />
-
-                                    </svg>
-
-                                </span>
-
-                                @endif
-
-                            </div>
-
-                            @endif
-
-                        </div>
-
-                    </div>
-
-
-                    {{-- =================================================
-                     EMPTY STATE
-                ================================================== --}}
-
-                    @else
-
-                    <div class="px-6 py-20">
-
-                        <div class="max-w-md mx-auto text-center">
-
-
-                            <div class="relative w-24 h-24 mx-auto mb-6">
-
-                                <div class="absolute inset-0 bg-blue-50 rounded-3xl rotate-6"></div>
-
-                                <div class="relative w-full h-full bg-white border border-blue-100 rounded-3xl shadow-sm flex items-center justify-center text-blue-600">
-
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="w-10 h-10"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        stroke-width="1.5">
-
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-
-                                        <path
-                                            stroke-linecap="round"
-                                            d="M9 8h6M9 12h6M9 16h4" />
-
-                                    </svg>
-
-                                </div>
-
-                            </div>
-
-
-                            <h4 class="text-xl font-bold text-slate-800">
-                                Belum ada laporan
-                            </h4>
-
-
-                            <p class="text-sm text-slate-500 mt-2 leading-relaxed">
-
-                                @if(request()->hasAny(['search', 'bulan']))
-
-                                Tidak ada laporan yang sesuai dengan filter yang dipilih.
-
-                                @else
-
-                                Belum ada kegiatan PKL yang tercatat.
-                                Mulai buat laporan harian untuk menyimpan aktivitas PKL kamu.
-
-                                @endif
-
-                            </p>
-
-
-                            @if(request()->hasAny(['search', 'bulan']))
-
-                            <a
-                                href="{{ route('siswa.laporan') }}"
-                                class="inline-flex items-center justify-center gap-2 mt-6 px-5 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
-
-                                Reset Filter
-
-                            </a>
-
-                            @else
-
-                            <a
-                                href="{{ route('siswa.laporan.create') }}"
-                                class="inline-flex items-center justify-center gap-2 mt-6 px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 shadow-lg shadow-blue-600/20 hover:-translate-y-0.5 transition-all duration-200">
-
-                                <span class="text-xl leading-none">
-                                    +
-                                </span>
-
-                                Buat Laporan Pertama
-
-                            </a>
-
-                            @endif
-
-                        </div>
-
-                    </div>
-
-                    @endif
-
                 </div>
+
+
+                {{-- Search otomatis: cari sendiri 0,4 detik setelah berhenti mengetik (tanpa Enter) --}}
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const input = document.getElementById('lh-search');
+                        const form = document.getElementById('lh-form');
+
+                        if (!input || !form) return;
+
+                        let timer;
+
+                        input.addEventListener('input', function() {
+                            clearTimeout(timer);
+
+                            timer = setTimeout(function() {
+                                form.submit();
+                            }, 400);
+                        });
+
+                        // Tekan Enter tetap bisa digunakan jika diperlukan.
+                        form.addEventListener('submit', function() {
+                            clearTimeout(timer);
+                        });
+                    });
+                </script>
+
+
+
+                {{-- Urutkan baris di halaman yang sedang tampil (klik judul kolom) --}}
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        var table = document.getElementById('lh-table');
+                        if (!table) return;
+
+                        var tbody = table.querySelector('tbody');
+
+                        table.querySelectorAll('thead th.lh-sortable').forEach(function(th, colIndex) {
+                            th.addEventListener('click', function() {
+                                var arah = th.classList.contains('asc') ? 'desc' : 'asc';
+
+                                table.querySelectorAll('thead th.lh-sortable').forEach(function(x) {
+                                    x.classList.remove('asc', 'desc');
+                                });
+                                th.classList.add(arah);
+
+                                var numerik = th.getAttribute('data-type') === 'num';
+                                var baris = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+
+                                function nilai(tr) {
+                                    var td = tr.children[colIndex];
+                                    var v = td.getAttribute('data-sort');
+                                    if (v === null) v = td.textContent.trim();
+                                    return numerik ? parseFloat(v) : v.toLowerCase();
+                                }
+
+                                baris.sort(function(a, b) {
+                                    var x = nilai(a),
+                                        y = nilai(b);
+                                    var hasil = numerik ? x - y : x.localeCompare(y, 'id');
+                                    return arah === 'asc' ? hasil : -hasil;
+                                });
+
+                                baris.forEach(function(tr) {
+                                    tbody.appendChild(tr);
+                                });
+                            });
+                        });
+                    });
+                </script>
+
 
                 {{-- =====================================================
      MODAL KONFIRMASI HAPUS
 ====================================================== --}}
 
-                <div
-                    id="delete-modal"
-                    class="fixed inset-0 z-[9998] hidden items-center justify-center p-4">
+                <div id="delete-modal" class="fixed inset-0 z-[9998] hidden items-center justify-center p-4">
 
                     {{-- BACKDROP --}}
-                    <div
-                        id="delete-backdrop"
-                        class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm">
+                    <div id="delete-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm">
                     </div>
 
 
                     {{-- MODAL --}}
-                    <div
-                        id="delete-modal-content"
+                    <div id="delete-modal-content"
                         class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 opacity-0 scale-95 transition-all duration-200">
 
                         {{-- ICON --}}
                         <div class="w-14 h-14 mx-auto rounded-2xl bg-red-50 flex items-center justify-center">
 
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="w-7 h-7 text-red-500"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                stroke-width="1.8">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-red-500" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
 
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M12 9v4" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4" />
 
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M12 17h.01" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 17h.01" />
 
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
+                                <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M10.3 4.5L2.9 17.2A2 2 0 004.6 20h14.8a2 2 0 001.7-2.8L13.7 4.5a2 2 0 00-3.4 0z" />
 
                             </svg>
@@ -1234,9 +1190,7 @@
                         {{-- BUTTON --}}
                         <div class="flex gap-3 mt-6">
 
-                            <button
-                                type="button"
-                                id="cancel-delete"
+                            <button type="button" id="cancel-delete"
                                 class="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
 
                                 Batal
@@ -1244,9 +1198,7 @@
                             </button>
 
 
-                            <button
-                                type="button"
-                                id="confirm-delete"
+                            <button type="button" id="confirm-delete"
                                 class="flex-1 px-4 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition">
 
                                 Hapus
@@ -1355,7 +1307,7 @@
                  FOOTER
             ====================================================== --}}
 
-                <div class="mt-8 text-center">
+                <div class="mt-4 text-center">
 
                     <p class="text-xs text-slate-400">
                         Sistem Informasi Laporan PKL • 2026
