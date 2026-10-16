@@ -14,7 +14,7 @@ class Testing extends Model
         'modul',
         'feature',
         'laporan_testing',
-        'severity',
+        'level',
         'priority',
         'in_progress',
         'bukti',

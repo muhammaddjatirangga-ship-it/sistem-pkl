@@ -85,8 +85,9 @@
         }
 
         input[readonly] {
-            background: #f8fafc;
+            background: #f1f5f9;
             color: #475569;
+            cursor: not-allowed;
         }
 
         textarea {
@@ -194,402 +195,197 @@
 
 <body>
 
-<div class="page">
-
-    <div class="header">
-        <h1>Buat Laporan Testing</h1>
-
-        <p>
-            Tambahkan hasil testing aplikasi.
-        </p>
-    </div>
-
-    <div class="card">
-
-        <form
-            action="{{ route('siswa.testing.store') }}"
-            method="POST"
-            enctype="multipart/form-data"
-        >
-
-            @csrf
-
-            <div class="grid">
-
-                {{-- PT --}}
-                <div class="form-group">
-                    <label for="testing_company_id">
-                        Perusahaan
-                    </label>
-
-                    <select
-                        name="testing_company_id"
-                        id="testing_company_id"
-                        required
-                    >
-                        <option value="">
-                            Pilih PT
-                        </option>
-
-                        @foreach ($companies as $company)
-
-                            <option
-                                value="{{ $company->id }}"
-                                {{ old('testing_company_id', $selectedCompanyId) == $company->id ? 'selected' : '' }}
-                            >
-                                {{ $company->nama_pt }}
-                                ({{ strtoupper($company->singkatan) }})
-                            </option>
-
-                        @endforeach
-
-                    </select>
-
-                    @error('testing_company_id')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-
-                {{-- Modul --}}
-                <div class="form-group">
-                    <label for="modul">
-                        Modul
-                    </label>
-
-                    <input
-                        type="text"
-                        name="modul"
-                        id="modul"
-                        value="{{ old('modul') }}"
-                        placeholder="Contoh: Document BC"
-                        required
-                    >
-
-                    @error('modul')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-
-                {{-- Feature --}}
-                <div class="form-group">
-                    <label for="feature">
-                        Feature
-                    </label>
-
-                    <input
-                        type="text"
-                        name="feature"
-                        id="feature"
-                        value="{{ old('feature') }}"
-                        placeholder="Contoh: Button"
-                        required
-                    >
-
-                    @error('feature')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-
-                {{-- Penjelasan --}}
-                <div class="form-group full">
-                    <label for="laporan_testing">
-                        Penjelasan
-                    </label>
-
-                    <textarea
-                        name="laporan_testing"
-                        id="laporan_testing"
-                        placeholder="Jelaskan hasil atau masalah yang ditemukan..."
-                        required
-                    >{{ old('laporan_testing') }}</textarea>
-
-                    @error('laporan_testing')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-
-                {{-- Severity --}}
-                <div class="form-group">
-                    <label for="severity">
-                        Severity
-                    </label>
-
-                    <select
-                        name="severity"
-                        id="severity"
-                        required
-                    >
-                        <option value="">
-                            Pilih Severity
-                        </option>
-
-                        <option
-                            value="Low"
-                            {{ old('severity') == 'Low' ? 'selected' : '' }}
-                        >
-                            Low
-                        </option>
-
-                        <option
-                            value="Medium"
-                            {{ old('severity') == 'Medium' ? 'selected' : '' }}
-                        >
-                            Medium
-                        </option>
-
-                        <option
-                            value="High"
-                            {{ old('severity') == 'High' ? 'selected' : '' }}
-                        >
-                            High
-                        </option>
-
-                        <option
-                            value="Critical"
-                            {{ old('severity') == 'Critical' ? 'selected' : '' }}
-                        >
-                            Critical
-                        </option>
-                    </select>
-
-                    @error('severity')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-
-                {{-- Priority --}}
-                <div class="form-group">
-                    <label for="priority">
-                        Priority
-                    </label>
-
-                    <select
-                        name="priority"
-                        id="priority"
-                        required
-                    >
-                        <option value="">
-                            Pilih Priority
-                        </option>
-
-                        <option
-                            value="Low"
-                            {{ old('priority') == 'Low' ? 'selected' : '' }}
-                        >
-                            Low
-                        </option>
-
-                        <option
-                            value="Medium"
-                            {{ old('priority') == 'Medium' ? 'selected' : '' }}
-                        >
-                            Medium
-                        </option>
-
-                        <option
-                            value="High"
-                            {{ old('priority') == 'High' ? 'selected' : '' }}
-                        >
-                            High
-                        </option>
-                    </select>
-
-                    @error('priority')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-
-                {{-- In Progress --}}
-                <div class="form-group">
-                    <label for="in_progress">
-                        In Progress
-                    </label>
-
-                    <select
-                        name="in_progress"
-                        id="in_progress"
-                        required
-                    >
-                        <option value="">
-                            Pilih Progress
-                        </option>
-
-                        <option
-                            value="Open"
-                            {{ old('in_progress') == 'Open' ? 'selected' : '' }}
-                        >
-                            Open
-                        </option>
-
-                        <option
-                            value="In Progress"
-                            {{ old('in_progress') == 'In Progress' ? 'selected' : '' }}
-                        >
-                            In Progress
-                        </option>
-
-                        <option
-                            value="Fixed"
-                            {{ old('in_progress') == 'Fixed' ? 'selected' : '' }}
-                        >
-                            Fixed
-                        </option>
-
-                        <option
-                            value="Closed"
-                            {{ old('in_progress') == 'Closed' ? 'selected' : '' }}
-                        >
-                            Closed
-                        </option>
-                    </select>
-
-                    @error('in_progress')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-
-                {{-- Bukti --}}
-                <div class="form-group">
-                    <label for="bukti">
-                        Bukti
-                    </label>
-
-                    <input
-                        type="file"
-                        name="bukti"
-                        id="bukti"
-                        accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm"
-                    >
-
-                    <small class="help-text">
-                        Screenshot atau video MP4. Maksimal 20 MB.
-                    </small>
-
-                    @error('bukti')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-
-                {{-- Tester --}}
-                <div class="form-group">
-                    <label for="tester_name">
-                        Tester Name
-                    </label>
-
-                    <input
-                        type="text"
-                        name="tester_name"
-                        id="tester_name"
-                        value="{{ old('tester_name', auth()->user()->name ?? '') }}"
-                        required
-                    >
-
-                    @error('tester_name')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-
-                {{-- Date --}}
-                <div class="form-group">
-                    <label for="date_found">
-                        Date Found
-                    </label>
-
-                    <input
-                        type="date"
-                        name="date_found"
-                        id="date_found"
-                        value="{{ old('date_found', date('Y-m-d')) }}"
-                        required
-                    >
-
-                    @error('date_found')
-                        <div class="error">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-
-            </div>
-
-
-            {{-- Error --}}
-            @if ($errors->any())
-
-                <div class="error-box">
-
-                    <strong>
-                        Periksa kembali data:
-                    </strong>
-
-                    <ul>
-
-                        @foreach ($errors->all() as $error)
-
-                            <li>
-                                {{ $error }}
-                            </li>
-
-                        @endforeach
-
-                    </ul>
+    <div class="page">
+
+        <div class="header">
+            <h1>Buat Laporan Testing</h1>
+            <p>Tambahkan hasil testing aplikasi.</p>
+        </div>
+
+        <div class="card">
+
+            <form action="{{ route('siswa.testing.store') }}" method="POST" enctype="multipart/form-data">
+
+                @csrf
+
+                <div class="grid">
+
+                    {{-- PERUSAHAAN --}}
+                    <div class="form-group">
+                        <label for="testing_company_id">Perusahaan</label>
+
+                        <select name="testing_company_id" id="testing_company_id" required>
+                            <option value="">Pilih PT</option>
+
+                            @foreach ($companies as $company)
+                                <option value="{{ $company->id }}"
+                                    {{ old('testing_company_id', $selectedCompanyId) == $company->id ? 'selected' : '' }}>
+                                    {{ $company->nama_pt }}
+                                    ({{ strtoupper($company->singkatan) }})
+                                </option>
+                            @endforeach
+                        </select>
+
+                        @error('testing_company_id')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- MODUL --}}
+                    <div class="form-group">
+                        <label for="modul">Modul</label>
+
+                        <input type="text" name="modul" id="modul" value="{{ old('modul') }}"
+                            placeholder="Contoh: Document BC" required>
+
+                        @error('modul')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- FEATURE --}}
+                    <div class="form-group">
+                        <label for="feature">Feature</label>
+
+                        <input type="text" name="feature" id="feature" value="{{ old('feature') }}"
+                            placeholder="Contoh: Button" required>
+
+                        @error('feature')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- PENJELASAN --}}
+                    <div class="form-group full">
+                        <label for="laporan_testing">Penjelasan</label>
+
+                        <textarea name="laporan_testing" id="laporan_testing" placeholder="Jelaskan hasil atau masalah yang ditemukan..."
+                            required>{{ old('laporan_testing') }}</textarea>
+
+                        @error('laporan_testing')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+
+                    {{-- LEVEL --}}
+                    <div class="form-group">
+                        <label for="level">Level</label>
+
+                        <select name="level" id="level" required>
+                            <option value="">Pilih Level</option>
+
+                            @foreach (['Low', 'Medium', 'High', 'Critical'] as $level)
+                                <option value="{{ $level }}" {{ old('level') == $level ? 'selected' : '' }}>
+                                    {{ $level }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        @error('level')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+
+                    {{-- PRIORITY --}}
+                    <div class="form-group">
+                        <label for="priority">Priority</label>
+
+                        <select name="priority" id="priority" required>
+                            <option value="">Pilih Priority</option>
+
+                            @foreach (['Low', 'Medium', 'High'] as $priority)
+                                <option value="{{ $priority }}"
+                                    {{ old('priority') == $priority ? 'selected' : '' }}>
+                                    {{ $priority }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        @error('priority')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- BUKTI --}}
+                    <div class="form-group">
+                        <label for="bukti">Bukti</label>
+
+                        <input type="file" name="bukti" id="bukti"
+                            accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm">
+
+                        <small class="help-text">
+                            Screenshot atau video MP4. Maksimal 20 MB.
+                        </small>
+
+                        @error('bukti')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- TESTER OTOMATIS --}}
+                    <div class="form-group">
+                        <label for="tester_name">Tester Name</label>
+
+                        <input type="text" id="tester_name" value="{{ auth()->user()->name }}" readonly>
+
+                        <small class="help-text">
+                            Nama terisi otomatis berdasarkan akun yang login.
+                        </small>
+
+                        @error('tester_name')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- TANGGAL OTOMATIS --}}
+                    <div class="form-group">
+                        <label for="date_found">Date Found</label>
+
+                        <input type="date" id="date_found" value="{{ now()->format('Y-m-d') }}" readonly>
+
+                        <small class="help-text">
+                            Tanggal terisi otomatis saat membuat laporan.
+                        </small>
+
+                        @error('date_found')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
 
                 </div>
 
-            @endif
+                {{-- ERROR VALIDASI --}}
+                @if ($errors->any())
+                    <div class="error-box">
+                        <strong>Periksa kembali data:</strong>
 
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-            {{-- Buttons --}}
-            <div class="actions">
+                {{-- BUTTON --}}
+                <div class="actions">
+                    <a href="{{ route('siswa.testing.index', $selectedCompanyId ? ['company' => $selectedCompanyId] : []) }}"
+                        class="btn cancel">
+                        Batal
+                    </a>
 
-                <a
-                    href="{{ route('siswa.testing.index', $selectedCompanyId ? ['company' => $selectedCompanyId] : []) }}"
-                    class="btn cancel"
-                >
-                    Batal
-                </a>
+                    <button type="submit" class="btn save">
+                        Simpan Laporan
+                    </button>
+                </div>
 
-                <button
-                    type="submit"
-                    class="btn save"
-                >
-                    Simpan Laporan
-                </button>
+            </form>
 
-            </div>
-
-        </form>
+        </div>
 
     </div>
-
-</div>
 
 </body>
 

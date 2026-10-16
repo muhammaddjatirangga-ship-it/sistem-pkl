@@ -418,22 +418,13 @@
             ],
 
             [
-                'name' => 'Bug / Testing',
+                'name' => 'Bug / Request',
                 'route' => route('siswa.testing.index'),
                 'active' => false,
                 'icon' => '
     <path stroke-linecap="round" stroke-linejoin="round" d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3" />
     <circle cx="12" cy="12" r="4" />',
-            ],
-
-            [
-                'name' => 'Saran Perbaikan',
-                'route' => route('siswa.saran.index'),
-                'active' => false,
-                'icon' => '
-    <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 18h5M10 21h4" />
-    <path stroke-linecap="round" stroke-linejoin="round" d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />',
             ],
         ];
 
@@ -442,205 +433,186 @@
 
     <div class="min-h-screen flex">
 
-        
+
         {{-- =====================================================
              SIDEBAR
         ====================================================== --}}
-        
+
         <aside
             class="hidden lg:flex w-56 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
-        
+
             {{-- LOGO --}}
             <div class="h-14 flex items-center px-3 border-b border-white/10">
-        
+
                 <div
                     class="w-8 h-8 rounded-lg bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center mr-2 flex-shrink-0 p-1">
-        
-                    <img
-                        src="{{ asset('images/logo pt miu.png') }}"
-                        alt="Logo PT"
-                        class="w-full h-full object-contain"
+
+                    <img src="{{ asset('images/logo pt miu.png') }}" alt="Logo PT" class="w-full h-full object-contain"
                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-        
+
                     <div class="hidden w-full h-full items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="w-5 h-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="#0b376c"
-                            stroke-width="1.8">
-        
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M3 10l9-5 9 5-9 5-9-5z" />
-        
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                            stroke="#0b376c" stroke-width="1.8">
+
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-5 9 5-9 5-9-5z" />
+
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M6 12v4.5c0 .83 2.69 3 6 3s6-2.17 6-3V12" />
-        
+
                             <path stroke-linecap="round" d="M21 11v5" />
                         </svg>
                     </div>
                 </div>
-        
+
                 <div class="min-w-0">
                     <h1 class="font-bold text-xs leading-tight tracking-tight truncate">
                         PT Mitra Inovasi Unggul
                     </h1>
-        
+
                     <p class="text-[10px] text-blue-300 mt-0.5">
                         Sistem Informasi PKL
                     </p>
                 </div>
             </div>
-        
+
             {{-- MENU --}}
             <nav class="flex-1 px-2.5 py-3 space-y-1">
-        
+
                 <p class="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     Menu Utama
                 </p>
-        
+
                 @foreach ($menus as $menu)
                     <a href="{{ $menu['route'] }}"
                         class="{{ $menu['active']
                             ? 'relative bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-900/30'
                             : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}
                             flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-all duration-200">
-        
+
                         @if ($menu['active'])
-                            <span
-                                class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-white rounded-r-full">
+                            <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-white rounded-r-full">
                             </span>
                         @endif
-        
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="w-4 h-4 flex-shrink-0"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="1.8">
-        
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+
                             {!! $menu['icon'] !!}
                         </svg>
-        
+
                         <span class="{{ $menu['active'] ? 'font-medium' : '' }}">
                             {{ $menu['name'] }}
                         </span>
                     </a>
                 @endforeach
-        
+
             </nav>
-        
+
             {{-- USER SIDEBAR --}}
             <div class="p-2.5 border-t border-white/10">
-        
+
                 <div class="flex items-center gap-2 px-2 py-2 mb-2 rounded-lg bg-white/5">
-        
+
                     <div
                         class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-xs font-bold shadow-md shadow-blue-900/30 flex-shrink-0">
-        
+
                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-        
+
                     </div>
-        
+
                     <div class="min-w-0">
                         <p class="text-xs font-semibold truncate">
                             {{ auth()->user()->name }}
                         </p>
-        
+
                         <p class="text-[10px] text-slate-400">
                             Siswa
                         </p>
                     </div>
                 </div>
-        
+
                 {{-- LOGOUT --}}
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-        
+
                     <button type="submit"
                         class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition">
-        
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="w-4 h-4 flex-shrink-0"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="1.8">
-        
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M10 17l5-5-5-5" />
-        
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M15 12H3" />
-        
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5" />
+
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H3" />
+
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M13 5V4a1 1 0 011-1h5a2 2 0 012 2v14a2 2 0 01-2 2h-5a1 1 0 01-1-1v-1" />
                         </svg>
-        
+
                         <span>Keluar</span>
                     </button>
                 </form>
-        
+
             </div>
-        
+
         </aside>
-        
-            {{-- =====================================================
+
+        {{-- =====================================================
                  MAIN
             ====================================================== --}}
-            
-            <main class="flex-1 min-w-0 lg:ml-56">
-        
-                
-                {{-- TOPBAR --}}
-                <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-                
-                    <div class="h-12 px-4 sm:px-5 flex items-center justify-between">
-                
-                        {{-- TITLE --}}
-                        <div class="min-w-0">
-                            <p class="text-[9px] sm:text-[10px] text-slate-500 leading-tight">
-                                Sistem Informasi PKL
-                            </p>
-                
-                            <h2 class="text-sm sm:text-base font-semibold text-slate-800 leading-tight mt-0.5">
-                                Laporan Harian
-                            </h2>
-                        </div>
-                
-                        {{-- USER --}}
-                        <div class="flex items-center gap-2 flex-shrink-0">
-                
-                            <div class="hidden sm:block text-right">
-                                <p class="text-[11px] font-semibold text-slate-800 leading-tight">
-                                    {{ auth()->user()->name }}
-                                </p>
-                
-                                <p class="text-[9px] text-slate-500 leading-tight mt-0.5">
-                                    Siswa
-                                </p>
-                            </div>
-                
-                            <div
-                                class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center text-[11px] font-bold shadow-sm">
-                
-                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                
-                            </div>
-                
-                        </div>
-                
+
+        <main class="flex-1 min-w-0 lg:ml-56">
+
+
+            {{-- TOPBAR --}}
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+
+                <div class="h-12 px-4 sm:px-5 flex items-center justify-between">
+
+                    {{-- TITLE --}}
+                    <div class="min-w-0">
+                        <p class="text-[9px] sm:text-[10px] text-slate-500 leading-tight">
+                            Sistem Informasi PKL
+                        </p>
+
+                        <h2 class="text-sm sm:text-base font-semibold text-slate-800 leading-tight mt-0.5">
+                            Laporan Harian
+                        </h2>
                     </div>
-                
-                </header>
-                
-            
-                {{-- =====================================================
+
+                    {{-- USER --}}
+                    <div class="flex items-center gap-2 flex-shrink-0">
+
+                        <div class="hidden sm:block text-right">
+                            <p class="text-[11px] font-semibold text-slate-800 leading-tight">
+                                {{ auth()->user()->name }}
+                            </p>
+
+                            <p class="text-[9px] text-slate-500 leading-tight mt-0.5">
+                                Siswa
+                            </p>
+                        </div>
+
+                        <div
+                            class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center text-[11px] font-bold shadow-sm">
+
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            {{-- =====================================================
                      CONTENT
                 ====================================================== --}}
-            
-                <section class="p-4 sm:p-5">
-        
+
+            <section class="p-4 sm:p-5">
+
 
                 {{-- =====================================================
      TOAST NOTIFICATION

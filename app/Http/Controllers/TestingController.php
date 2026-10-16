@@ -26,7 +26,7 @@ class TestingController extends Controller
     {
         $kelompok = Auth::user()->kelompok;
 
-        // Jumlah laporan testing hanya dari kelompok siswa yang login.
+        // Jumlah laporan hanya dihitung dari kelompok yang sama.
         $companies = TestingCompany::withCount([
             'testings' => function ($query) use ($kelompok) {
                 $query->whereHas('user', function ($userQuery) use ($kelompok) {
@@ -82,6 +82,10 @@ class TestingController extends Controller
         );
     }
 
+    /**
+     * Siswa membuat laporan temuan atau saran.
+     * Status awal selalu Ongoing dan ditentukan server.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -89,12 +93,9 @@ class TestingController extends Controller
             'modul' => 'required|string|max:255',
             'feature' => 'required|string|max:255',
             'laporan_testing' => 'required|string',
-            'severity' => 'required|in:Low,Medium,High,Critical',
+            'level' => 'required|in:Low,Medium,High,Critical',
             'priority' => 'required|in:Low,Medium,High',
-            'in_progress' => 'required|in:Open,In Progress,Fixed,Closed',
             'bukti' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,mov,webm|max:20480',
-            'tester_name' => 'required|string|max:255',
-            'date_found' => 'required|date',
         ]);
 
         if ($request->hasFile('bukti')) {
@@ -102,8 +103,15 @@ class TestingController extends Controller
                 ->store('testing-bukti', 'public');
         }
 
-        // Pemilik laporan mengikuti akun yang sedang login.
-        $validated['user_id'] = Auth::id();
+        $user = Auth::user();
+
+        // Data identitas laporan ditentukan server.
+        $validated['user_id'] = $user->id;
+        $validated['tester_name'] = $user->name;
+        $validated['date_found'] = now()->toDateString();
+
+        // Status tidak boleh ditentukan oleh siswa dari request.
+        $validated['in_progress'] = 'Ongoing';
 
         Testing::create($validated);
 
@@ -111,7 +119,7 @@ class TestingController extends Controller
             ->route('siswa.testing.index', [
                 'company' => $validated['testing_company_id'],
             ])
-            ->with('success', 'Laporan testing berhasil ditambahkan.');
+            ->with('success', 'Laporan berhasil ditambahkan.');
     }
 
     public function show(Testing $testing)
@@ -136,6 +144,11 @@ class TestingController extends Controller
         return view('testing.edit', compact('testing', 'companies'));
     }
 
+    /**
+     * Siswa hanya boleh mengubah detail laporan,
+     * level, priority, dan bukti.
+     * Status serta identitas laporan tidak dapat diubah.
+     */
     public function update(Request $request, Testing $testing)
     {
         $this->pastikanSatuKelompok($testing);
@@ -145,11 +158,9 @@ class TestingController extends Controller
             'modul' => 'required|string|max:255',
             'feature' => 'required|string|max:255',
             'laporan_testing' => 'required|string',
-            'severity' => 'required|in:Low,Medium,High,Critical',
+            'level' => 'required|in:Low,Medium,High,Critical',
             'priority' => 'required|in:Low,Medium,High',
             'bukti' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,mov,webm|max:20480',
-            'tester_name' => 'required|string|max:255',
-            'date_found' => 'required|date',
         ]);
 
         if ($request->hasFile('bukti')) {
@@ -157,19 +168,20 @@ class TestingController extends Controller
                 ->store('testing-bukti', 'public');
         }
 
+        // Jangan mengambil in_progress dari request siswa.
+        // Status yang sudah tersimpan tetap dipertahankan.
         $testing->update($validated);
 
         return redirect()
             ->route('siswa.testing.index', [
                 'company' => $validated['testing_company_id'],
             ])
-            ->with('success', 'Laporan testing berhasil diperbarui.');
+            ->with('success', 'Laporan berhasil diperbarui.');
     }
 
     public function destroyCompany(TestingCompany $company)
     {
-        // Perusahaan merupakan data bersama.
-        // Jangan hapus jika masih ada laporan dari kelompok mana pun.
+        // PT tidak boleh dihapus jika masih memiliki laporan.
         $hasTestings = Testing::where(
             'testing_company_id',
             $company->id
@@ -205,7 +217,7 @@ class TestingController extends Controller
             ->route('siswa.testing.index', [
                 'company' => $companyId,
             ])
-            ->with('success', 'Laporan testing berhasil dihapus.');
+            ->with('success', 'Laporan berhasil dihapus.');
     }
 
     public function storeCompany(Request $request)
