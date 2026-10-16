@@ -93,7 +93,7 @@ class TestingController extends Controller
             'modul' => 'required|string|max:255',
             'feature' => 'required|string|max:255',
             'laporan_testing' => 'required|string',
-            'level' => 'required|in:Low,Medium,High,Critical',
+            'level' => 'required|in:Level 1,Level 2,Level 3,Level 4,Level 5',
             'priority' => 'required|in:Low,Medium,High',
             'bukti' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,mov,webm|max:20480',
         ]);
@@ -158,7 +158,7 @@ class TestingController extends Controller
             'modul' => 'required|string|max:255',
             'feature' => 'required|string|max:255',
             'laporan_testing' => 'required|string',
-            'level' => 'required|in:Low,Medium,High,Critical',
+            'level' => 'required|in:Level 1,Level 2,Level 3,Level 4,Level 5',
             'priority' => 'required|in:Low,Medium,High',
             'bukti' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,mov,webm|max:20480',
         ]);
@@ -168,7 +168,6 @@ class TestingController extends Controller
                 ->store('testing-bukti', 'public');
         }
 
-        // Jangan mengambil in_progress dari request siswa.
         // Status yang sudah tersimpan tetap dipertahankan.
         $testing->update($validated);
 
@@ -202,7 +201,7 @@ class TestingController extends Controller
 
         return redirect()
             ->route('siswa.testing.index')
-            ->with('success', 'PT berhasil dihapus.');
+            ->with('success', 'Perusahaan berhasil dihapus.');
     }
 
     public function destroy(Testing $testing)

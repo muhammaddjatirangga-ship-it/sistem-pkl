@@ -183,7 +183,7 @@
                                 {{ auth()->user()->name }}
                             </p>
                             <p class="text-[9px] text-slate-500 leading-tight mt-0.5">
-                                Siswa
+                                Siswa PKL
                             </p>
                         </div>
 
