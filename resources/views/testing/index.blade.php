@@ -297,6 +297,9 @@
                     </div>
                 @endif
 
+                {{-- FILTER JENIS DATA: BUG / REQUEST --}}
+                <x-jenis-filter active="bug" />
+
                 {{-- PILIH PERUSAHAAN --}}
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-5">
 
