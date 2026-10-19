@@ -268,6 +268,7 @@
                     </div>
 
 
+
                     {{-- LEVEL --}}
                     <div class="form-group">
                         <label for="level">Level</label>
@@ -275,7 +276,7 @@
                         <select name="level" id="level" required>
                             <option value="">Pilih Level</option>
 
-                            @foreach (['Low', 'Medium', 'High', 'Critical'] as $level)
+                            @foreach (['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'] as $level)
                                 <option value="{{ $level }}" {{ old('level') == $level ? 'selected' : '' }}>
                                     {{ $level }}
                                 </option>
@@ -286,6 +287,7 @@
                             <div class="error">{{ $message }}</div>
                         @enderror
                     </div>
+
 
 
                     {{-- PRIORITY --}}
