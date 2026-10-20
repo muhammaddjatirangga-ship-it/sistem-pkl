@@ -128,8 +128,8 @@ class TestingController extends Controller
         $selectedCompanyId = $selectedCompany?->id
             ?? $request->query('company');
 
-        // Master modul untuk saran pengisian pada form.
-        $moduls = Modul::orderBy('nama')->pluck('nama');
+        // Master modul sebagai saran pengisian dan daftar yang bisa dihapus.
+        $moduls = Modul::orderBy('nama')->get();
 
         return view('testing.create', compact(
             'companies',
@@ -158,6 +158,22 @@ class TestingController extends Controller
                 'company' => $request->input('company'),
             ]))
             ->with('success', 'Modul baru berhasil ditambahkan.');
+    }
+
+    /**
+     * Hapus master modul dari form Buat Bug / Request tester.
+     */
+    public function destroyModul(Request $request, Modul $modul): RedirectResponse
+    {
+        $namaModul = $modul->nama;
+
+        $modul->delete();
+
+        return redirect()
+            ->route('siswa.testing.create', array_filter([
+                'company' => $request->input('company'),
+            ]))
+            ->with('success', 'Modul "'.$namaModul.'" berhasil dihapus.');
     }
 
     /**

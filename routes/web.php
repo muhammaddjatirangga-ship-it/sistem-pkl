@@ -88,6 +88,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/siswa/testing/modul', [TestingController::class, 'storeModul'])
             ->name('siswa.testing.modul.store');
 
+        // TAMBAHAN: HAPUS MODUL TESTING
+        Route::delete('/siswa/testing/modul/{modul}', [TestingController::class, 'destroyModul'])
+            ->name('siswa.testing.modul.destroy');
+
         Route::put('/siswa/testing/company/{company}', [TestingController::class, 'updateCompany'])
             ->name('siswa.testing.company.update');
 

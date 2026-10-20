@@ -117,6 +117,126 @@
             min-width: 0;
         }
 
+        .modul-select {
+            position: relative;
+        }
+
+        .modul-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5deea;
+            border-radius: 9px;
+            background: white;
+            font-family: inherit;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .modul-trigger:focus {
+            border-color: #347cf1;
+        }
+
+        .modul-trigger .placeholder {
+            color: #94a3b8;
+        }
+
+        .modul-trigger .chevron {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .modul-options {
+            position: absolute;
+            z-index: 20;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #d5deea;
+            border-radius: 9px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+        }
+
+        .modul-options[hidden] {
+            display: none;
+        }
+
+        .modul-options input {
+            border: 0;
+            border-bottom: 1px solid #e2e8f0;
+            border-radius: 0;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+
+        .modul-options ul {
+            list-style: none;
+            margin: 0;
+            padding: 4px 0;
+            max-height: 230px;
+            overflow-y: auto;
+        }
+
+        .modul-options li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 4px;
+        }
+
+        .modul-options li[hidden] {
+            display: none;
+        }
+
+        .modul-option {
+            flex: 1;
+            min-width: 0;
+            padding: 7px 8px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #172033;
+            font-family: inherit;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+        }
+
+        .modul-option:hover,
+        .modul-option.selected {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .modul-options .empty {
+            padding: 10px 12px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .btn-hapus {
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-hapus:hover {
+            background: #fee2e2;
+        }
+
         .success-box {
             margin-bottom: 20px;
             padding: 14px 16px;
@@ -269,7 +389,8 @@
                 <div class="success-box">{{ session('success') }}</div>
             @endif
 
-            <form action="{{ route('siswa.testing.store') }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('siswa.testing.store') }}" method="POST" enctype="multipart/form-data"
+                id="form-buat-testing">
 
                 @csrf
 
@@ -322,17 +443,49 @@
                             <div class="error">{{ $message }}</div>
                         @enderror
 
-                        <input type="text" name="modul" id="modul" list="daftar-modul" value="{{ old('modul') }}"
-                            placeholder="Contoh: Document BC" required>
+                        <div class="modul-select" id="modul-select">
+                            <input type="hidden" name="modul" id="modul" value="{{ old('modul') }}">
 
-                        <datalist id="daftar-modul">
-                            @foreach ($moduls as $modul)
-                                <option value="{{ $modul }}"></option>
-                            @endforeach
-                        </datalist>
+                            <button type="button" class="modul-trigger" id="btn-modul"
+                                aria-haspopup="listbox" aria-expanded="false" aria-controls="modul-options">
+                                <span id="modul-label" class="{{ old('modul') ? '' : 'placeholder' }}">
+                                    {{ old('modul') ?: 'Pilih modul' }}
+                                </span>
+
+                                <span class="chevron">&#9662;</span>
+                            </button>
+
+                            <div class="modul-options" id="modul-options" hidden>
+                                <input type="text" id="modul-search" placeholder="Cari modul..."
+                                    autocomplete="off" aria-label="Cari modul">
+
+                                <ul role="listbox" aria-label="Daftar modul">
+                                    @forelse ($moduls as $modul)
+                                        <li>
+                                            <button type="button" class="modul-option" role="option"
+                                                data-modul="{{ $modul->nama }}">
+                                                {{ $modul->nama }}
+                                            </button>
+
+                                            <button type="submit" class="btn-hapus"
+                                                form="form-hapus-modul-{{ $modul->id }}"
+                                                onclick="return confirm('Hapus modul {{ addslashes($modul->nama) }}?')">
+                                                Hapus
+                                            </button>
+                                        </li>
+                                    @empty
+                                        <li class="empty">Belum ada modul. Tambahkan modul baru terlebih dahulu.</li>
+                                    @endforelse
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="error" id="modul-client-error" hidden>
+                            Modul wajib dipilih.
+                        </div>
 
                         <small class="help-text">
-                            Pilih modul yang sudah ada atau tambahkan modul baru.
+                            Pilih modul dari daftar, atau tambahkan modul baru.
                         </small>
 
                         @error('modul')
@@ -495,6 +648,17 @@
                 <input type="hidden" name="company" value="{{ $selectedCompanyId ?? request('company') }}">
             </form>
 
+            {{-- Form hapus modul, di luar form utama. --}}
+            @foreach ($moduls as $modul)
+                <form id="form-hapus-modul-{{ $modul->id }}"
+                    action="{{ route('siswa.testing.modul.destroy', $modul) }}" method="POST" hidden>
+                    @csrf
+                    @method('DELETE')
+
+                    <input type="hidden" name="company" value="{{ $selectedCompanyId ?? request('company') }}">
+                </form>
+            @endforeach
+
         </div>
 
     </div>
@@ -515,6 +679,98 @@
                 }
             });
         }
+
+        const modulSelect = document.getElementById('modul-select');
+        const btnModul = document.getElementById('btn-modul');
+        const modulOptions = document.getElementById('modul-options');
+        const modulInput = document.getElementById('modul');
+        const modulLabel = document.getElementById('modul-label');
+        const modulSearch = document.getElementById('modul-search');
+        const modulError = document.getElementById('modul-client-error');
+
+        function bukaDaftarModul() {
+            if (!modulOptions) {
+                return;
+            }
+
+            modulOptions.removeAttribute('hidden');
+            btnModul.setAttribute('aria-expanded', 'true');
+            modulSearch?.focus();
+        }
+
+        function tutupDaftarModul() {
+            if (!modulOptions) {
+                return;
+            }
+
+            modulOptions.setAttribute('hidden', '');
+            btnModul.setAttribute('aria-expanded', 'false');
+
+            if (modulSearch) {
+                modulSearch.value = '';
+            }
+
+            modulOptions.querySelectorAll('li').forEach(function(item) {
+                item.removeAttribute('hidden');
+            });
+        }
+
+        if (btnModul) {
+            btnModul.addEventListener('click', function(event) {
+                event.stopPropagation();
+
+                if (modulOptions.hasAttribute('hidden')) {
+                    bukaDaftarModul();
+                } else {
+                    tutupDaftarModul();
+                }
+            });
+        }
+
+        modulOptions?.querySelectorAll('.modul-option').forEach(function(option) {
+            option.addEventListener('click', function() {
+                const namaModul = option.dataset.modul;
+
+                modulInput.value = namaModul;
+                modulLabel.textContent = namaModul;
+                modulLabel.classList.remove('placeholder');
+                modulError?.setAttribute('hidden', '');
+
+                tutupDaftarModul();
+            });
+        });
+
+        modulSearch?.addEventListener('input', function() {
+            const kataKunci = modulSearch.value.trim().toLowerCase();
+
+            modulOptions.querySelectorAll('li').forEach(function(item) {
+                const namaModul = item.querySelector('.modul-option')?.dataset.modul?.toLowerCase() ?? '';
+
+                item.toggleAttribute('hidden', kataKunci !== '' && !namaModul.includes(kataKunci));
+            });
+        });
+
+        document.addEventListener('click', function(event) {
+            if (modulSelect && !modulSelect.contains(event.target)) {
+                tutupDaftarModul();
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                tutupDaftarModul();
+            }
+        });
+
+        document.getElementById('form-buat-testing')?.addEventListener('submit', function(event) {
+            if (!modulInput || modulInput.value.trim() !== '') {
+                return;
+            }
+
+            event.preventDefault();
+            modulError?.removeAttribute('hidden');
+            bukaDaftarModul();
+        });
     </script>
 
 </body>
