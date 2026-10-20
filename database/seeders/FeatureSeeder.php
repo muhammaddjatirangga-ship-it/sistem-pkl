@@ -12,17 +12,7 @@ class FeatureSeeder extends Seeder
      */
     public function run(): void
     {
-        $daftarFeature = [
-            'View List',
-            'New Data',
-            'Edit Data',
-            'Print Data',
-            'Page Feature',
-            'ALL',
-            'Other',
-        ];
-
-        foreach ($daftarFeature as $index => $nama) {
+        foreach (Feature::DEFAULT_NAMES as $index => $nama) {
             Feature::updateOrCreate(
                 ['nama' => $nama],
                 ['urutan' => $index + 1],

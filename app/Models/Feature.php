@@ -12,6 +12,21 @@ class Feature extends Model
     /** @use HasFactory<FeatureFactory> */
     use HasFactory;
 
+    /**
+     * Feature bawaan saat tabel features masih kosong.
+     *
+     * @var array<int, string>
+     */
+    public const DEFAULT_NAMES = [
+        'View List',
+        'New Data',
+        'Edit Data',
+        'Print Data',
+        'Page Feature',
+        'ALL',
+        'Other',
+    ];
+
     protected $fillable = [
         'nama',
         'urutan',

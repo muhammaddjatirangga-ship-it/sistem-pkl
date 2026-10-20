@@ -64,6 +64,26 @@ test('dropdown feature langsung berisi feature bawaan tanpa menjalankan seeder',
         ]);
 });
 
+test('dropdown feature tetap berisi feature bawaan saat tabel features kosong', function () {
+    $pm = User::factory()->pembimbing()->create();
+
+    Feature::query()->delete();
+
+    expect(Feature::count())->toBe(0);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.create'))
+        ->assertOk()
+        ->assertSee('<select id="feature" name="feature" required', false)
+        ->assertViewHas('features', fn ($features) => $features->all() === Feature::DEFAULT_NAMES)
+        ->assertSeeInOrder(Feature::DEFAULT_NAMES);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.edit', Order::factory()->create(['feature' => 'View List'])))
+        ->assertOk()
+        ->assertViewHas('features', fn ($features) => $features->all() === Feature::DEFAULT_NAMES);
+});
+
 test('dropdown feature berisi daftar feature baru', function () {
     $pm = User::factory()->pembimbing()->create();
 

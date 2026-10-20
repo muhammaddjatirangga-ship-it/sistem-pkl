@@ -296,6 +296,7 @@ class OrderController extends Controller
 
     /**
      * Nama feature dari master ditambah nilai yang sedang dipakai order/temuan.
+     * Jika tabel features kosong, pakai daftar bawaan agar dropdown tidak kosong.
      */
     private function featureNames(?string $current = null)
     {
@@ -303,6 +304,10 @@ class OrderController extends Controller
             ->orderBy('urutan')
             ->orderBy('id')
             ->pluck('nama');
+
+        if ($names->isEmpty()) {
+            $names = collect(Feature::DEFAULT_NAMES);
+        }
 
         if ($current !== null && $current !== '' && ! $names->contains($current)) {
             $names->push($current);
