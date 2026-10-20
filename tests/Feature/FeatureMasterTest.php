@@ -37,6 +37,33 @@ test('PM dapat melihat daftar feature dan dropdown feature pada buat order', fun
         ->assertDontSee(route('pembimbing.features.print'));
 });
 
+test('dropdown feature langsung berisi feature bawaan tanpa menjalankan seeder', function () {
+    $pm = User::factory()->pembimbing()->create();
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.create'))
+        ->assertOk()
+        ->assertSee('<select id="feature" name="feature" required', false)
+        ->assertViewHas('features', fn ($features) => $features->all() === [
+            'View List',
+            'New Data',
+            'Edit Data',
+            'Print Data',
+            'Page Feature',
+            'ALL',
+            'Other',
+        ])
+        ->assertSeeInOrder([
+            'View List',
+            'New Data',
+            'Edit Data',
+            'Print Data',
+            'Page Feature',
+            'ALL',
+            'Other',
+        ]);
+});
+
 test('dropdown feature berisi daftar feature baru', function () {
     $pm = User::factory()->pembimbing()->create();
 
@@ -142,12 +169,17 @@ test('halaman print data feature menampilkan daftar feature', function () {
 test('paginasi feature mendukung semua data dan jumlah other', function () {
     $pm = User::factory()->pembimbing()->create();
 
+    $featureBawaan = Feature::count();
+
     Feature::factory()->count(12)->create();
 
     $this->actingAs($pm)
         ->get(route('pembimbing.features.index', ['show' => 'all']))
         ->assertOk()
-        ->assertViewHas('features', fn ($features) => $features->total() === 12 && $features->perPage() === 12);
+        ->assertViewHas(
+            'features',
+            fn ($features) => $features->total() === $featureBawaan + 12 && $features->perPage() === $featureBawaan + 12
+        );
 
     $this->actingAs($pm)
         ->get(route('pembimbing.features.index', ['show' => 'other', 'jumlah' => 5]))
