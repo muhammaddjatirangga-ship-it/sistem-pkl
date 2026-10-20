@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pembimbing;
 
 use App\Http\Controllers\Controller;
+use App\Models\Feature;
 use App\Models\Modul;
 use App\Models\Order;
 use App\Models\OrderComment;
@@ -123,6 +124,7 @@ class OrderController extends Controller
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'programmers' => $this->programmers(),
             'moduls' => Modul::orderBy('nama')->pluck('nama'),
+            'features' => $this->featureNames($testing?->feature),
             'levels' => self::LEVELS,
             'priorities' => self::PRIORITIES,
         ]);
@@ -211,6 +213,7 @@ class OrderController extends Controller
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'programmers' => $this->programmers(),
             'moduls' => Modul::orderBy('nama')->pluck('nama'),
+            'features' => $this->featureNames($order->feature),
             'levels' => self::LEVELS,
             'priorities' => self::PRIORITIES,
         ]);
@@ -289,6 +292,23 @@ class OrderController extends Controller
             'priority' => ['required', Rule::in(self::PRIORITIES)],
             'deadline' => ['nullable', 'date'],
         ]);
+    }
+
+    /**
+     * Nama feature dari master ditambah nilai yang sedang dipakai order/temuan.
+     */
+    private function featureNames(?string $current = null)
+    {
+        $names = Feature::query()
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->pluck('nama');
+
+        if ($current !== null && $current !== '' && ! $names->contains($current)) {
+            $names->push($current);
+        }
+
+        return $names;
     }
 
     private function programmers()

@@ -69,5 +69,7 @@ class DatabaseSeeder extends Seeder
             'role' => 'siswa',
             'kelompok' => 'Kelompok 2',
         ]);
+
+        $this->call(FeatureSeeder::class);
     }
 }

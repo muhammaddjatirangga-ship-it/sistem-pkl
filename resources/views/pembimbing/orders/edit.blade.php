@@ -82,9 +82,24 @@
                 <div>
                     <label for="feature" class="block text-sm font-semibold text-slate-700 mb-1.5">Feature</label>
 
-                    <input type="text" id="feature" name="feature" required
-                        value="{{ old('feature', $order->feature) }}"
+                    <select id="feature" name="feature" required
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        @foreach ($features as $feature)
+                            <option value="{{ $feature }}"
+                                {{ old('feature', $order->feature) === $feature ? 'selected' : '' }}>
+                                {{ $feature }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                        <a href="{{ route('pembimbing.features.index') }}" target="_blank" rel="noopener"
+                            class="font-semibold text-blue-600 hover:text-blue-800">Lihat Daftar</a>
+                        <a href="{{ route('pembimbing.features.index', ['baru' => 1]) }}" target="_blank"
+                            rel="noopener" class="font-semibold text-blue-600 hover:text-blue-800">Tambah Baru</a>
+                        <a href="{{ route('pembimbing.features.print') }}" target="_blank" rel="noopener"
+                            class="font-semibold text-blue-600 hover:text-blue-800">Print Data</a>
+                    </div>
 
                     @error('feature')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>

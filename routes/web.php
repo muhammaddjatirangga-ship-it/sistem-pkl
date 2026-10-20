@@ -7,6 +7,7 @@ use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\LaporanController as GuruLaporanController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
+use App\Http\Controllers\Pembimbing\FeatureController as PembimbingFeatureController;
 use App\Http\Controllers\Pembimbing\LaporanController as PembimbingLaporanController;
 use App\Http\Controllers\Pembimbing\ModulController as PembimbingModulController;
 use App\Http\Controllers\Pembimbing\OrderController as PembimbingOrderController;
@@ -239,6 +240,19 @@ Route::middleware('auth')->group(function () {
         // MASTER MODUL
         Route::post('/pembimbing/modul', [PembimbingModulController::class, 'store'])
             ->name('pembimbing.modul.store');
+
+        // MASTER FEATURE
+        Route::get('/pembimbing/features/print', [PembimbingFeatureController::class, 'print'])
+            ->name('pembimbing.features.print');
+
+        Route::get('/pembimbing/features', [PembimbingFeatureController::class, 'index'])
+            ->name('pembimbing.features.index');
+
+        Route::post('/pembimbing/features', [PembimbingFeatureController::class, 'store'])
+            ->name('pembimbing.features.store');
+
+        Route::put('/pembimbing/features/{feature}', [PembimbingFeatureController::class, 'update'])
+            ->name('pembimbing.features.update');
     });
 
     // =====================================================
