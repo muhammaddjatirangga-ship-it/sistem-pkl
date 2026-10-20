@@ -1,15 +1,34 @@
-@props(['active' => 'bug'])
+@props([
+    'active' => 'bug',
+    'bugUrl' => null,
+    'requestUrl' => null,
+    'title' => 'Jenis Data',
+    'subtitle' => null,
+    'bugLabel' => 'Bug',
+    'requestLabel' => 'Request',
+])
 
 {{--
     Filter "Jenis Data" untuk menu gabungan Bug / Request.
 
     Pemakaian:
-        <x-jenis-filter active="bug" />       -> di halaman daftar Bug
+        <x-jenis-filter active="bug" />       -> di halaman daftar Bug (Tester)
         <x-jenis-filter active="request" />   -> di halaman daftar Request (Saran Perbaikan)
+
+    Untuk role lain (PM / Programmer), kirim URL daftar datanya masing-masing:
+        <x-jenis-filter active="bug"
+            :bug-url="route('programmer.orders.index', ['jenis' => 'bug'])"
+            :request-url="route('programmer.orders.index', ['jenis' => 'saran'])" />
 
     Memilih salah satu pilihan akan membuka daftar datanya.
     CSS ditulis di sini supaya tampil tanpa perlu npm run build.
 --}}
+
+@php
+    $bugUrl = $bugUrl ?? route('siswa.testing.index');
+    $requestUrl = $requestUrl ?? route('siswa.saran.index');
+    $subtitle = $subtitle ?? 'Pilih Bug untuk temuan hasil testing, atau Request untuk saran perbaikan.';
+@endphp
 
 @once
     <style>
@@ -30,16 +49,16 @@
 <div class="jf-card">
 
     <div>
-        <p class="jf-title">Jenis Data</p>
-        <p class="jf-sub">Pilih <b>Bug</b> untuk temuan hasil testing, atau <b>Request</b> untuk saran perbaikan.</p>
+        <p class="jf-title">{{ $title }}</p>
+        <p class="jf-sub">{{ $subtitle }}</p>
     </div>
 
     <div class="jf-pick">
         <label for="jf-select" class="jf-label">Tampilkan</label>
 
         <select id="jf-select" class="jf-select" onchange="if (this.value) window.location.href = this.value">
-            <option value="{{ route('siswa.testing.index') }}" @selected($active === 'bug')>Bug</option>
-            <option value="{{ route('siswa.saran.index') }}" @selected($active === 'request')>Request</option>
+            <option value="{{ $bugUrl }}" @selected($active === 'bug')>{{ $bugLabel }}</option>
+            <option value="{{ $requestUrl }}" @selected($active === 'request')>{{ $requestLabel }}</option>
         </select>
     </div>
 

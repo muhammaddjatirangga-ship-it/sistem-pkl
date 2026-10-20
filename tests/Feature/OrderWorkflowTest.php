@@ -882,3 +882,34 @@ test('halaman order programmer dan forum dapat menampilkan lampiran', function (
         ->assertOk()
         ->assertSee('Mohon cek pada environment dev.');
 });
+
+test('filter jenis data memakai route milik role masing-masing', function () {
+    $programmer = User::factory()->programmer()->create();
+    $pm = User::factory()->pembimbing()->create();
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index'))
+        ->assertOk()
+        ->assertSee('<option value="'.route('programmer.orders.index', ['jenis' => 'bug']).'"', false)
+        ->assertSee('<option value="'.route('programmer.orders.index', ['jenis' => 'saran']).'"', false)
+        ->assertDontSee('<option value="'.route('siswa.testing.index').'"', false)
+        ->assertDontSee('<option value="'.route('siswa.saran.index').'"', false);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.index', ['jenis' => 'saran']))
+        ->assertOk()
+        ->assertSee('<option value="'.route('pembimbing.orders.index', ['jenis' => 'bug']).'"', false)
+        ->assertSee('<option value="'.route('pembimbing.orders.index', ['jenis' => 'saran']).'"', false)
+        ->assertDontSee('<option value="'.route('siswa.testing.index').'"', false)
+        ->assertDontSee('<option value="'.route('siswa.saran.index').'"', false);
+});
+
+test('filter jenis data di halaman tester tetap memakai route tester', function () {
+    $siswa = User::factory()->create();
+
+    $this->actingAs($siswa)
+        ->get(route('siswa.testing.index'))
+        ->assertOk()
+        ->assertSee('<option value="'.route('siswa.testing.index').'"', false)
+        ->assertSee('<option value="'.route('siswa.saran.index').'"', false);
+});
