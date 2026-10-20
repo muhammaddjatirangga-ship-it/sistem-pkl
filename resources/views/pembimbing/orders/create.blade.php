@@ -110,15 +110,6 @@
                         @endforeach
                     </select>
 
-                    <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-                        <a href="{{ route('pembimbing.features.index') }}" target="_blank" rel="noopener"
-                            class="font-semibold text-blue-600 hover:text-blue-800">Lihat Daftar</a>
-                        <a href="{{ route('pembimbing.features.index', ['baru' => 1]) }}" target="_blank"
-                            rel="noopener" class="font-semibold text-blue-600 hover:text-blue-800">Tambah Baru</a>
-                        <a href="{{ route('pembimbing.features.print') }}" target="_blank" rel="noopener"
-                            class="font-semibold text-blue-600 hover:text-blue-800">Print Data</a>
-                    </div>
-
                     @error('feature')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror

@@ -31,7 +31,10 @@ test('PM dapat melihat daftar feature dan dropdown feature pada buat order', fun
         ->assertSee('id="feature"', false)
         ->assertSee('Button Submit')
         ->assertDontSee('Pilih Feature')
-        ->assertDontSee('Lainnya (Other)');
+        ->assertDontSee('Lainnya (Other)')
+        ->assertDontSee('Lihat Daftar')
+        ->assertDontSee('Tambah Baru')
+        ->assertDontSee(route('pembimbing.features.print'));
 });
 
 test('dropdown feature berisi daftar feature baru', function () {
@@ -118,7 +121,10 @@ test('dropdown feature pada edit order tetap memuat feature lama yang belum ada 
         ->assertOk()
         ->assertSee('Fitur Lama')
         ->assertDontSee('Pilih Feature')
-        ->assertDontSee('Lainnya (Other)');
+        ->assertDontSee('Lainnya (Other)')
+        ->assertDontSee('Lihat Daftar')
+        ->assertDontSee('Tambah Baru')
+        ->assertDontSee(route('pembimbing.features.print'));
 });
 
 test('halaman print data feature menampilkan daftar feature', function () {
