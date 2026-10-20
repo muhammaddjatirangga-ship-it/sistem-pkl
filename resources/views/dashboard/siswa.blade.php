@@ -168,24 +168,37 @@
 
 {{-- SIDEBAR --}}
 <aside
-    class="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col
-    bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a]
-    text-white shadow-xl lg:flex">
+    class="hidden lg:flex w-56 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
 
     {{-- LOGO --}}
-    <div class="flex h-14 items-center border-b border-white/10 px-3">
-        <div class="mr-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-white p-1">
-            <img src="{{ asset('images/logo pt miu.png') }}"
-                alt="Logo PT Mitra Inovasi Unggul"
-                class="h-full w-full object-contain"
-                onerror="this.style.display='none';">
+    <div class="h-14 flex items-center px-3 border-b border-white/10">
+
+        <div
+            class="w-8 h-8 rounded-lg bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center mr-2 flex-shrink-0 p-1">
+
+            <img src="{{ asset('images/logo pt miu.png') }}" alt="Logo PT" class="w-full h-full object-contain"
+                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+
+            <div class="hidden w-full h-full items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                    stroke="#0b376c" stroke-width="1.8">
+
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-5 9 5-9 5-9-5z" />
+
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M6 12v4.5c0 .83 2.69 3 6 3s6-2.17 6-3V12" />
+
+                    <path stroke-linecap="round" d="M21 11v5" />
+                </svg>
+            </div>
         </div>
 
         <div class="min-w-0">
-            <h1 class="truncate text-xs font-bold leading-tight">
+            <h1 class="font-bold text-xs leading-tight tracking-tight truncate">
                 PT Mitra Inovasi Unggul
             </h1>
-            <p class="text-[10px] text-blue-300">
+
+            <p class="text-[10px] text-blue-300 mt-0.5">
                 Sistem Informasi PKL
             </p>
         </div>
@@ -200,15 +213,13 @@
 
         {{-- DASHBOARD AKTIF --}}
         <a href="{{ route('siswa.dashboard') }}"
-            class="relative flex items-center gap-2.5 rounded-lg
-            bg-gradient-to-r from-blue-600 to-blue-500 px-2.5 py-2
-            text-xs text-white shadow-md">
+            class="relative bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-900/30 flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-all duration-200">
 
-            <span class="absolute left-0 top-1/2 h-5 w-0.5
-                -translate-y-1/2 rounded-r-full bg-white"></span>
+            <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-white rounded-r-full"></span>
 
-            <svg class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24"
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor" stroke-width="1.8">
+
                 <path stroke-linecap="round" stroke-linejoin="round"
                     d="M3 12l9-9 9 9M5 10v10h14V10M9 20v-6h6v6" />
             </svg>
@@ -218,15 +229,15 @@
 
         {{-- LAPORAN HARIAN --}}
         <a href="{{ route('siswa.laporan') }}"
-            class="flex items-center gap-2.5 rounded-lg px-2.5 py-2
-            text-xs text-slate-300 transition hover:bg-white/10 hover:text-white">
+            class="text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5 flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-all duration-200">
 
-            <svg class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24"
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor" stroke-width="1.8">
+
                 <path stroke-linecap="round"
                     d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-                <path stroke-linecap="round"
-                    d="M9 8h6M9 12h6M9 16h4" />
+
+                <path stroke-linecap="round" d="M9 8h6M9 12h6M9 16h4" />
             </svg>
 
             <span>Laporan Harian</span>
@@ -234,13 +245,14 @@
 
         {{-- BUG / REQUEST --}}
         <a href="{{ route('siswa.testing.index') }}"
-            class="flex items-center gap-2.5 rounded-lg px-2.5 py-2
-            text-xs text-slate-300 transition hover:bg-white/10 hover:text-white">
+            class="text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5 flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-all duration-200">
 
-            <svg class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24"
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor" stroke-width="1.8">
+
                 <path stroke-linecap="round" stroke-linejoin="round"
                     d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
+
                 <circle cx="12" cy="12" r="4" />
             </svg>
 
@@ -252,20 +264,22 @@
     {{-- PROFIL SISWA --}}
     <div class="border-t border-white/10 p-2.5">
         @auth
-            <div class="mb-2 flex items-center gap-2 rounded-lg bg-white/5 px-2 py-2">
+            <div class="flex items-center gap-2 px-2 py-2 mb-2 rounded-lg bg-white/5">
 
-                <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center
-                    rounded-full bg-gradient-to-br from-blue-400 to-blue-600
-                    text-xs font-bold text-white">
+                <div
+                    class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-xs font-bold shadow-md shadow-blue-900/30 flex-shrink-0">
+
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+
                 </div>
 
                 <div class="min-w-0">
-                    <p class="truncate text-xs font-semibold">
+                    <p class="text-xs font-semibold truncate">
                         {{ auth()->user()->name }}
                     </p>
-                    <p class="truncate text-[10px] text-slate-400">
-                        Tester • {{ auth()->user()->kelompok }}
+
+                    <p class="text-[10px] text-slate-400">
+                        Tester
                     </p>
                 </div>
 
@@ -297,7 +311,7 @@
 </aside>
 
 {{-- MAIN CONTENT --}}
-<main class="min-h-screen min-w-0 flex-1 lg:ml-56">
+<main class="flex-1 min-w-0 lg:ml-56">
 
     {{-- TOPBAR --}}
     <header class="sticky top-0 z-30 border-b border-slate-200
@@ -362,31 +376,31 @@
             <section class="p-5 sm:p-8">
 
                 {{-- WELCOME --}}
-                <div class="relative overflow-hidden mb-8 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-6 sm:px-8 py-8 sm:py-10 text-white shadow-lg shadow-blue-900/15">
+                <div class="relative overflow-hidden mb-6 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
 
                     <span class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10"></span>
                     <span class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5"></span>
 
                     <div class="relative z-10">
-                        <h1 class="text-2xl sm:text-3xl font-bold">
+                        <h1 class="text-lg sm:text-xl font-bold">
                             Selamat datang, {{ auth()->user()->name }} 👋
                         </h1>
 
-                        <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-lg">
+                        <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
                             Pantau aktivitas dan laporan PKL kamu melalui dashboard Tester.
                         </p>
 
-                        <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-sm text-white">
+                        <div class="mt-3 inline-flex items-center px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-white">
                             {{ auth()->user()->kelompok }}
                         </div>
                     </div>
                 </div>
 
                 {{-- STATISTICS --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
 
                     {{-- CARD 1: LAPORAN HARIAN --}}
-                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
                         style="--pulse-color: 59, 130, 246;">
 
                         <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-blue-400"></span>
@@ -394,13 +408,13 @@
                         <div class="flex items-start justify-between">
                             <div>
                                 <p class="text-sm font-medium text-slate-500">Laporan Harian</p>
-                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $totalLaporan }}
                                 </p>
                                 <p class="text-xs text-slate-400 mt-2">Total laporan PKL</p>
                             </div>
 
-                            <div class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center"
+                            <div class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center"
                                 style="--pulse-color: 59, 130, 246;">
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                     class="w-5 h-5" fill="none" viewBox="0 0 24 24"
@@ -414,7 +428,7 @@
                     </div>
 
                     {{-- CARD 2: BUG / REQUEST --}}
-                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
                         style="--pulse-color: 239, 68, 68;">
 
                         <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-500 to-red-400"></span>
@@ -422,13 +436,13 @@
                         <div class="flex items-start justify-between">
                             <div>
                                 <p class="text-sm font-medium text-slate-500">Bug/Request</p>
-                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $totalBug }}
                                 </p>
                                 <p class="text-xs text-slate-400 mt-2">Total temuan yang dilaporkan</p>
                             </div>
 
-                            <div class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-red-500 to-red-600 text-white shadow-md shadow-red-500/25 flex items-center justify-center"
+                            <div class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-red-600 text-white shadow-md shadow-red-500/25 flex items-center justify-center"
                                 style="--pulse-color: 239, 68, 68;">
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                     class="w-5 h-5" fill="none" viewBox="0 0 24 24"
@@ -444,7 +458,7 @@
                     </div>
 
                     {{-- CARD 3: TEMUAN SARAN --}}
-                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
                         style="--pulse-color: 245, 158, 11;">
 
                         <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 to-amber-400"></span>
@@ -452,13 +466,13 @@
                         <div class="flex items-start justify-between">
                             <div>
                                 <p class="text-sm font-medium text-slate-500">Temuan Saran</p>
-                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $totalSaran }}
                                 </p>
                                 <p class="text-xs text-slate-400 mt-2">Total saran yang dilaporkan</p>
                             </div>
 
-                            <div class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25 flex items-center justify-center"
+                            <div class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25 flex items-center justify-center"
                                 style="--pulse-color: 245, 158, 11;">
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                     class="w-5 h-5" fill="none" viewBox="0 0 24 24"
@@ -473,7 +487,7 @@
                     </div>
 
                     {{-- CARD 4: TOTAL AKTIVITAS --}}
-                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+                    <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
                         style="--pulse-color: 168, 85, 247;">
 
                         <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-purple-500 to-purple-400"></span>
@@ -481,13 +495,13 @@
                         <div class="flex items-start justify-between">
                             <div>
                                 <p class="text-sm font-medium text-slate-500">Total Aktivitas</p>
-                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $totalAktivitas }}
                                 </p>
                                 <p class="text-xs text-slate-400 mt-2">Semua aktivitas PKL</p>
                             </div>
 
-                            <div class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center"
+                            <div class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center"
                                 style="--pulse-color: 168, 85, 247;">
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                     class="w-5 h-5" fill="none" viewBox="0 0 24 24"
@@ -503,15 +517,15 @@
                 </div>
 
                 {{-- CONTENT GRID --}}
-                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
 
                     {{-- LAPORAN TERBARU --}}
                     <div class="xl:col-span-2 bg-white border border-slate-200 rounded-2xl shadow-sm">
 
-                        <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
+                        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
                             <div>
-                                <h3 class="text-lg font-bold text-slate-900">Laporan Terbaru</h3>
-                                <p class="text-sm text-slate-500 mt-1">Aktivitas laporan PKL terakhir</p>
+                                <h3 class="text-base font-bold text-slate-900">Laporan Terbaru</h3>
+                                <p class="text-xs text-slate-500 mt-1">Aktivitas laporan PKL terakhir</p>
                             </div>
 
                             <a href="{{ route('siswa.laporan') }}"
@@ -526,14 +540,14 @@
                             </a>
                         </div>
 
-                        <div class="p-6">
+                        <div class="p-5">
 
                             @if ($laporanTerbaru->isEmpty())
 
-                                <div class="py-12 text-center">
-                                    <div class="w-[72px] h-[72px] mx-auto rounded-2xl bg-gradient-to-br from-blue-50 to-slate-100 flex items-center justify-center text-blue-400">
+                                <div class="py-10 text-center">
+                                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-50 to-slate-100 flex items-center justify-center text-blue-400">
                                         <svg xmlns="http://www.w3.org/2000/svg"
-                                            class="w-8 h-8" fill="none" viewBox="0 0 24 24"
+                                            class="w-7 h-7" fill="none" viewBox="0 0 24 24"
                                             stroke="currentColor" stroke-width="1.5">
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                 d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
@@ -548,7 +562,7 @@
                                     </p>
 
                                     <a href="{{ route('siswa.laporan.create') }}"
-                                        class="inline-flex items-center gap-2 mt-5 px-4 py-2 rounded-xl bg-blue-50 text-blue-600 text-sm font-semibold hover:bg-blue-100 transition">
+                                        class="inline-flex items-center gap-2 mt-4 px-4 py-2.5 rounded-xl bg-blue-50 text-blue-600 text-sm font-semibold hover:bg-blue-100 transition">
                                         + Buat laporan pertama
                                     </a>
                                 </div>
@@ -559,7 +573,7 @@
                                     @foreach ($laporanTerbaru as $laporan)
                                         <div class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-200 hover:bg-blue-50/40 transition">
                                             <div class="min-w-0 flex-1">
-                                                <h4 class="font-semibold text-slate-800 truncate">
+                                                <h4 class="text-sm font-semibold text-slate-800 truncate">
                                                     {{ $laporan->judul }}
                                                 </h4>
 
@@ -582,23 +596,23 @@
                     {{-- AKSI CEPAT --}}
                     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm">
 
-                        <div class="px-6 py-5 border-b border-slate-200">
-                            <h3 class="text-lg font-bold text-slate-900">Aksi Cepat</h3>
-                            <p class="text-sm text-slate-500 mt-1">Mulai aktivitas PKL kamu</p>
+                        <div class="px-5 py-4 border-b border-slate-200">
+                            <h3 class="text-base font-bold text-slate-900">Aksi Cepat</h3>
+                            <p class="text-xs text-slate-500 mt-1">Mulai aktivitas PKL kamu</p>
                         </div>
 
-                        <div class="p-6 space-y-3">
+                        <div class="p-5 space-y-3">
 
                             {{-- BUAT LAPORAN HARIAN --}}
                             <a href="{{ route('siswa.laporan.create') }}"
                                 class="group flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-500/25 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
 
-                                <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                                <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
                                     +
                                 </div>
 
                                 <div>
-                                    <p class="font-semibold">Buat Laporan Harian</p>
+                                    <p class="text-sm font-semibold">Buat Laporan Harian</p>
                                     <p class="text-xs text-blue-100 mt-0.5">Catat kegiatan PKL hari ini</p>
                                 </div>
                             </a>
@@ -607,14 +621,30 @@
                             <a href="{{ route('siswa.testing.create') }}"
                                 class="group flex items-center gap-3 p-4 rounded-xl bg-slate-50 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border border-slate-200">
 
-                                <div class="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                                <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
                                     🐞
                                 </div>
 
                                 <div>
-                                    <p class="font-semibold text-slate-800">Buat Temuan</p>
+                                    <p class="text-sm font-semibold text-slate-800">Buat Temuan</p>
                                     <p class="text-xs text-slate-500 mt-0.5">
                                         Laporkan bug atau saran perbaikan
+                                    </p>
+                                </div>
+                            </a>
+
+                            {{-- BUAT SARAN --}}
+                            <a href="{{ route('siswa.saran.create') }}"
+                                class="group flex items-center gap-3 p-4 rounded-xl bg-slate-50 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border border-slate-200">
+
+                                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                                    💡
+                                </div>
+
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">Buat Saran</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">
+                                        Kirim saran perbaikan sistem
                                     </p>
                                 </div>
                             </a>
@@ -625,7 +655,7 @@
                 </div>
 
                 {{-- FOOTER --}}
-                <div class="mt-8 text-center">
+                <div class="mt-6 text-center">
                     <p class="text-xs text-slate-400">
                         Sistem Informasi Laporan PKL • 2026
                     </p>

@@ -206,7 +206,7 @@ text-white shadow-xl lg:flex">
                     <div
                         class="relative overflow-hidden rounded-2xl
                         bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8]
-                        px-6 py-7 text-white shadow-lg shadow-blue-900/15 sm:px-8">
+                        px-5 py-4 text-white shadow-lg shadow-blue-900/15 sm:px-6 sm:py-5">
 
                         {{-- ORNAMEN BANNER --}}
                         <span
@@ -218,13 +218,13 @@ text-white shadow-xl lg:flex">
                             h-40 w-40 rounded-full bg-white/5"></span>
 
                         <div class="relative z-10">
-                            <p class="mb-2 text-sm text-blue-200">Siswa</p>
+                            <p class="mb-1 text-xs text-blue-200">Siswa</p>
 
-                            <h1 class="text-2xl font-bold sm:text-3xl">
+                            <h1 class="text-lg font-bold sm:text-xl">
                                 Detail Laporan Harian
                             </h1>
 
-                            <p class="mt-2 max-w-2xl text-sm text-blue-100/80 sm:text-base">
+                            <p class="mt-1 max-w-2xl text-sm text-blue-100/80">
                                 Lihat detail aktivitas PKL dan catatan dari pembimbing.
                             </p>
                         </div>
@@ -233,15 +233,15 @@ text-white shadow-xl lg:flex">
                 </div>
 
                 {{-- CARD KELOMPOK --}}
-                <div class="mb-5 rounded-2xl border border-slate-200
-                    bg-white p-5 shadow-sm sm:p-6">
+                <div class="mb-4 rounded-2xl border border-slate-200
+                    bg-white p-4 shadow-sm">
 
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3">
 
                         <div
-                            class="flex h-14 w-14 shrink-0 items-center justify-center
+                            class="flex h-10 w-10 shrink-0 items-center justify-center
                             rounded-full bg-gradient-to-br from-blue-400 to-blue-600
-                            text-xl font-bold text-white shadow-md">
+                            text-base font-bold text-white shadow-sm">
                             <i class="fa-solid fa-users"></i>
                         </div>
 
@@ -252,11 +252,11 @@ text-white shadow-xl lg:flex">
                                 Kelompok
                             </p>
 
-                            <h3 class="mt-1 text-lg font-bold text-slate-800">
+                            <h3 class="mt-0.5 text-sm font-bold text-slate-800">
                                 {{ $laporan->user->kelompok ?? (auth()->user()->kelompok ?? '-') }}
                             </h3>
 
-                            <p class="mt-1 text-sm text-slate-500">
+                            <p class="mt-0.5 text-xs text-slate-500">
                                 Dibuat oleh:
                                 <span class="font-medium text-slate-700">
                                     {{ $laporan->user->name ?? auth()->user()->name }}
@@ -278,8 +278,8 @@ text-white shadow-xl lg:flex">
 
                             {{-- TAB INFORMASI --}}
                             <button type="button" id="tabInformasi" onclick="tampilkanTab('informasi')"
-                                class="w-full rounded-xl bg-blue-600 px-4 py-3
-                                text-left text-sm font-semibold text-white shadow-sm transition">
+                                class="w-full rounded-xl bg-blue-600 px-3 py-2
+                                text-left text-xs font-semibold text-white shadow-sm transition">
 
                                 <i class="fa-solid fa-file-lines mr-2"></i>
                                 Informasi Laporan
@@ -287,12 +287,12 @@ text-white shadow-xl lg:flex">
 
                             {{-- TAB CATATAN --}}
                             <button type="button" id="tabCatatan" onclick="tampilkanTab('catatan')"
-                                class="w-full rounded-xl px-4 py-3 text-left
-                                text-sm font-semibold text-slate-500 transition
+                                class="w-full rounded-xl px-3 py-2 text-left
+                                text-xs font-semibold text-slate-500 transition
                                 hover:bg-white hover:text-blue-700">
 
                                 <i class="fa-solid fa-comments mr-2"></i>
-                                Catatan Pembimbing
+                                Catatan PM
 
                                 <span
                                     class="ml-1 rounded-full bg-slate-200 px-2 py-0.5
@@ -305,7 +305,7 @@ text-white shadow-xl lg:flex">
                     </div>
 
                     {{-- PANEL INFORMASI LAPORAN --}}
-                    <div id="panelInformasi" class="p-4 sm:p-6">
+                    <div id="panelInformasi" class="p-4">
 
                         <div class="mb-5 flex items-center gap-3">
                             <div
@@ -315,7 +315,7 @@ text-white shadow-xl lg:flex">
                             </div>
 
                             <div>
-                                <h2 class="text-base font-bold text-slate-800">
+                                <h2 class="text-sm font-bold text-slate-800">
                                     Informasi Laporan
                                 </h2>
                                 <p class="text-xs text-slate-500">
@@ -327,7 +327,7 @@ text-white shadow-xl lg:flex">
                         <div class="space-y-4">
 
                             {{-- TANGGAL --}}
-                            <div class="rounded-xl border border-slate-200 p-4">
+                            <div class="rounded-xl border border-slate-200 p-3">
                                 <p
                                     class="mb-2 text-xs font-semibold uppercase
                                     tracking-wider text-slate-400">
@@ -341,7 +341,7 @@ text-white shadow-xl lg:flex">
                             </div>
 
                             {{-- JUDUL KEGIATAN --}}
-                            <div class="rounded-xl border border-slate-200 p-4">
+                            <div class="rounded-xl border border-slate-200 p-3">
                                 <p
                                     class="mb-2 text-xs font-semibold uppercase
                                     tracking-wider text-slate-400">
@@ -355,7 +355,7 @@ text-white shadow-xl lg:flex">
                             </div>
 
                             {{-- DESKRIPSI KEGIATAN --}}
-                            <div class="rounded-xl border border-slate-200 p-4">
+                            <div class="rounded-xl border border-slate-200 p-3">
                                 <p
                                     class="mb-2 text-xs font-semibold uppercase
                                     tracking-wider text-slate-400">
@@ -373,7 +373,7 @@ text-white shadow-xl lg:flex">
                     </div>
 
                     {{-- PANEL CATATAN PEMBIMBING --}}
-                    <div id="panelCatatan" class="hidden p-4 sm:p-6">
+                    <div id="panelCatatan" class="hidden p-4">
 
                         <div class="mb-5 flex items-center gap-3">
                             <div
@@ -383,8 +383,8 @@ text-white shadow-xl lg:flex">
                             </div>
 
                             <div>
-                                <h2 class="text-base font-bold text-slate-800">
-                                    Catatan Pembimbing
+                                <h2 class="text-sm font-bold text-slate-800">
+                                    Catatan PM
                                 </h2>
                                 <p class="text-xs text-slate-500">
                                     Masukan dan evaluasi dari pembimbing PKL.
@@ -397,7 +397,7 @@ text-white shadow-xl lg:flex">
                             <div class="space-y-4">
 
                                 @foreach ($semuaCatatan as $catatan)
-                                    <div class="rounded-xl border border-slate-200 p-4">
+                                    <div class="rounded-xl border border-slate-200 p-3">
 
                                         {{-- IDENTITAS PEMBIMBING --}}
                                         <div
@@ -416,7 +416,7 @@ text-white shadow-xl lg:flex">
 
                                                 <div>
                                                     <p class="text-sm font-semibold text-slate-800">
-                                                        {{ $catatan->pembimbing->name ?? 'Pembimbing' }}
+                                                        {{ $catatan->pembimbing->name ?? 'PM' }}
                                                     </p>
 
                                                     <p class="mt-1 text-xs text-slate-400">
@@ -464,7 +464,7 @@ text-white shadow-xl lg:flex">
                                 </h3>
 
                                 <p class="mt-1 text-sm text-slate-500">
-                                    Pembimbing belum memberikan catatan untuk laporan ini.
+                                    PM belum memberikan catatan untuk laporan ini.
                                 </p>
 
                             </div>
@@ -491,10 +491,10 @@ text-white shadow-xl lg:flex">
             const tabCatatan = document.getElementById('tabCatatan');
 
             const kelasAktif =
-                'w-full rounded-xl bg-blue-600 px-4 py-3 text-left text-sm font-semibold text-white shadow-sm transition';
+                'w-full rounded-xl bg-blue-600 px-3 py-2 text-left text-xs font-semibold text-white shadow-sm transition';
 
             const kelasTidakAktif =
-                'w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-500 transition hover:bg-white hover:text-blue-700';
+                'w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-500 transition hover:bg-white hover:text-blue-700';
 
             if (tab === 'informasi') {
                 panelInformasi.classList.remove('hidden');

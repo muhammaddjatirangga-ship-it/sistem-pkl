@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Pembimbing;
 
 use App\Http\Controllers\Controller;
-use App\Models\Laporan;
 use App\Models\CatatanPembimbing;
+use App\Models\Laporan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -30,10 +30,10 @@ class LaporanController extends Controller
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
-                $q->where('judul', 'like', '%' . $search . '%')
-                    ->orWhere('kegiatan', 'like', '%' . $search . '%')
+                $q->where('judul', 'like', '%'.$search.'%')
+                    ->orWhere('kegiatan', 'like', '%'.$search.'%')
                     ->orWhereHas('user', function ($userQuery) use ($search) {
-                        $userQuery->where('name', 'like', '%' . $search . '%');
+                        $userQuery->where('name', 'like', '%'.$search.'%');
                     });
             });
         }
@@ -43,11 +43,11 @@ class LaporanController extends Controller
             $query->whereMonth('tanggal', $request->bulan);
         }
 
-        // Jumlah data per halaman
-        $perPage = $request->get('show', 10);
+        // Jumlah data per halaman (mengikuti halaman tester)
+        $perPage = (int) $request->get('show', 5);
 
-        if (!in_array($perPage, [5, 10, 15, 25])) {
-            $perPage = 10;
+        if (! in_array($perPage, [5, 10, 15, 25, 50, 100], true)) {
+            $perPage = 5;
         }
 
         $laporans = $query
@@ -62,7 +62,6 @@ class LaporanController extends Controller
         ));
     }
 
-
     /**
      * Menampilkan detail laporan
      */
@@ -70,11 +69,11 @@ class LaporanController extends Controller
     {
         $laporan->load([
             'user',
-            'catatanPembimbing.pembimbing'
+            'catatanPembimbing.pembimbing',
         ]);
 
         // Pastikan laporan milik siswa
-        if (!$laporan->user || $laporan->user->role !== 'siswa') {
+        if (! $laporan->user || $laporan->user->role !== 'siswa') {
             abort(403);
         }
 
@@ -94,67 +93,66 @@ class LaporanController extends Controller
         ));
     }
 
-
     /**
      * Menyimpan / memperbarui catatan pembimbing
      */
     public function updateCatatan(Request $request, Laporan $laporan)
-{
-    $laporan->load('user');
+    {
+        $laporan->load('user');
 
-    // Pastikan laporan milik siswa
-    if (!$laporan->user || $laporan->user->role !== 'siswa') {
-        abort(403);
+        // Pastikan laporan milik siswa
+        if (! $laporan->user || $laporan->user->role !== 'siswa') {
+            abort(403);
+        }
+
+        // Pastikan yang mengakses adalah pembimbing
+        if (Auth::user()->role !== 'pembimbing') {
+            abort(403);
+        }
+
+        // Validasi catatan
+        $validated = $request->validate([
+            'catatan' => ['required', 'string'],
+        ], [
+            'catatan.required' => 'Catatan tidak boleh kosong.',
+        ]);
+
+        $catatan = trim($validated['catatan']);
+
+        // Pastikan setelah trim tetap tidak kosong
+        if ($catatan === '') {
+            return back()
+                ->withErrors([
+                    'catatan' => 'Catatan tidak boleh kosong.',
+                ])
+                ->withInput();
+        }
+
+        // Cek apakah pembimbing sudah memiliki catatan
+        $catatanLama = CatatanPembimbing::where('laporan_id', $laporan->id)
+            ->where('pembimbing_id', Auth::id())
+            ->first();
+
+        // Simpan atau update
+        CatatanPembimbing::updateOrCreate(
+            [
+                'laporan_id' => $laporan->id,
+                'pembimbing_id' => Auth::id(),
+            ],
+            [
+                'catatan' => $catatan,
+            ]
+        );
+
+        // Pesan sesuai kondisi
+        $pesan = $catatanLama
+            ? 'Catatan berhasil diperbarui.'
+            : 'Catatan berhasil ditambahkan.';
+
+        return redirect()
+            ->route('pembimbing.laporan.show', $laporan)
+            ->with('success', $pesan);
     }
-
-    // Pastikan yang mengakses adalah pembimbing
-    if (Auth::user()->role !== 'pembimbing') {
-        abort(403);
-    }
-
-    // Validasi catatan
-    $validated = $request->validate([
-        'catatan' => ['required', 'string'],
-    ], [
-        'catatan.required' => 'Catatan tidak boleh kosong.',
-    ]);
-
-    $catatan = trim($validated['catatan']);
-
-    // Pastikan setelah trim tetap tidak kosong
-    if ($catatan === '') {
-        return back()
-            ->withErrors([
-                'catatan' => 'Catatan tidak boleh kosong.'
-            ])
-            ->withInput();
-    }
-
-    // Cek apakah pembimbing sudah memiliki catatan
-    $catatanLama = CatatanPembimbing::where('laporan_id', $laporan->id)
-        ->where('pembimbing_id', Auth::id())
-        ->first();
-
-    // Simpan atau update
-    CatatanPembimbing::updateOrCreate(
-        [
-            'laporan_id' => $laporan->id,
-            'pembimbing_id' => Auth::id(),
-        ],
-        [
-            'catatan' => $catatan,
-        ]
-    );
-
-    // Pesan sesuai kondisi
-    $pesan = $catatanLama
-        ? 'Catatan berhasil diperbarui.'
-        : 'Catatan berhasil ditambahkan.';
-
-    return redirect()
-        ->route('pembimbing.laporan.show', $laporan)
-        ->with('success', $pesan);
-}
 
     /**
      * Menghapus catatan milik pembimbing yang sedang login
@@ -167,7 +165,7 @@ class LaporanController extends Controller
             ->first();
 
         // Kalau catatan tidak ditemukan
-        if (!$catatan) {
+        if (! $catatan) {
             return redirect()
                 ->route('pembimbing.laporan.show', $laporan)
                 ->with('error', 'Catatan Anda tidak ditemukan.');

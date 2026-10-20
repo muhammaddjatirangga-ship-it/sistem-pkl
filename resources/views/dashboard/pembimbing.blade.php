@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Dashboard Pembimbing | Sistem Informasi PKL</title>
+    <title>Dashboard PM | Sistem Informasi PKL</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -302,334 +302,7 @@
          SIDEBAR
     ========================================================== -->
 
-    <aside
-        class="hidden lg:flex w-72 bg-gradient-to-b from-[#0b1f3a] via-[#0d2a50] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
-
-
-        <!-- BRAND -->
-
-        <div
-            class="h-20 flex items-center px-6 border-b border-white/10">
-
-            <!-- LOGO PT MIU -->
-
-            <div
-                class="w-11 h-11 rounded-xl bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center mr-3 p-1.5 flex-shrink-0">
-
-                <img
-                    src="{{ asset('images/logo pt miu.png') }}"
-                    alt="Logo PT"
-                    class="w-full h-full object-contain"
-                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-
-                <!-- LOGO CADANGAN -->
-
-                <div
-                    class="hidden w-full h-full items-center justify-center">
-
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-6 h-6"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="#0b376c"
-                        stroke-width="1.8">
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M3 10l9-5 9 5-9 5-9-5z" />
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M6 12v4.5c0 .83 2.69 3 6 3s6-2.17 6-3V12" />
-
-                        <path
-                            stroke-linecap="round"
-                            d="M21 11v5" />
-
-                    </svg>
-
-                </div>
-
-            </div>
-
-
-            <div class="min-w-0">
-
-                <h1
-                    class="font-bold text-sm leading-tight tracking-tight truncate">
-
-                    PT Mitra Inovasi Unggul
-
-                </h1>
-
-
-                <p
-                    class="text-xs text-blue-300 mt-1">
-
-                    Sistem Informasi PKL
-
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <!-- =====================================================
-             MENU
-        ====================================================== -->
-
-        <nav
-            class="flex-1 px-4 py-6 space-y-2">
-
-
-            <p
-                class="px-3 mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-
-                Menu Utama
-
-            </p>
-
-
-            <!-- DASHBOARD -->
-
-            <a
-                href="{{ route('pembimbing.dashboard') }}"
-                class="relative flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-900/30">
-
-                <span
-                    class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-r-full">
-                </span>
-
-
-                <!-- ICON DASHBOARD SAMA SEPERTI SISWA -->
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="w-5 h-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="1.8">
-
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M3 12l9-9 9 9" />
-
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M5 10v10h14V10" />
-
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M9 20v-6h6v6" />
-
-                </svg>
-
-
-                <span
-                    class="font-medium text-sm">
-
-                    Dashboard
-
-                </span>
-
-            </a>
-
-
-            <!-- LAPORAN HARIAN -->
-
-            <a
-            href="{{ route('pembimbing.laporan.index') }}"
-            class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
-
-
-                <!-- ICON LAPORAN SAMA SEPERTI SISWA -->
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="w-5 h-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="1.8">
-
-                    <path
-                        stroke-linecap="round"
-                        d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-
-                    <path
-                        stroke-linecap="round"
-                        d="M9 8h6M9 12h6M9 16h4" />
-
-                </svg>
-
-
-                <span>
-                    Laporan Harian
-                </span>
-
-            </a>
-
-
-            <!-- BUG / TESTING -->
-
-            <a
-                href="{{ route('pembimbing.testing.index') }}"
-                class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
-
-
-                <!-- ICON BUG SAMA SEPERTI SISWA -->
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="w-5 h-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="1.8">
-
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
-
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M12 3v3m0 12v3M3 12h3m12 0h3" />
-
-                    <circle
-                        cx="12"
-                        cy="12"
-                        r="4" />
-
-                </svg>
-
-
-                <span>
-                    Bug / Testing
-                </span>
-
-            </a>
-
-
-            <!-- SARAN PERBAIKAN -->
-
-            <a
-                href="{{ route('pembimbing.saran.index') }}"
-                class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
-
-
-                <!-- ICON SARAN SAMA SEPERTI SISWA -->
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="w-5 h-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="1.8">
-
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M9.5 18h5M10 21h4" />
-
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
-
-                </svg>
-
-
-                <span>
-                    Saran Perbaikan
-                </span>
-
-            </a>
-
-        </nav>
-
-
-        <!-- =====================================================
-             PROFILE + LOGOUT
-        ====================================================== -->
-
-        <div
-            class="p-4 border-t border-white/10">
-
-
-            <!-- PROFILE -->
-
-            <div
-                class="flex items-center gap-3 px-3 py-3 mb-2 rounded-xl bg-white/5 border border-white/5">
-
-
-                <div
-                    class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center font-bold shadow-md">
-
-                    {{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}
-
-                </div>
-
-
-                <div
-                    class="min-w-0">
-
-                    <p
-                        class="text-sm font-semibold truncate">
-
-                        {{ auth()->user()->name ?? 'Pembimbing' }}
-
-                    </p>
-
-
-                    <p
-                        class="text-xs text-slate-400">
-
-                        Pembimbing
-
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- LOGOUT -->
-
-            <form
-                method="POST"
-                action="{{ route('logout') }}">
-
-                @csrf
-
-
-                <button
-                    type="submit"
-                    class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition">
-
-
-                    <i
-                        class="fa-solid fa-right-from-bracket w-5 text-center">
-                    </i>
-
-
-                    <span>
-                        Keluar
-                    </span>
-
-                </button>
-
-            </form>
-
-        </div>
-
-    </aside>
+    @include('pembimbing.partials.sidebar-menu')
 
 
 
@@ -638,105 +311,14 @@
     ========================================================== -->
 
     <main
-        class="flex-1 lg:ml-72 min-w-0">
+        class="flex-1 lg:ml-60 min-w-0">
 
 
         <!-- =====================================================
              TOP NAVBAR
         ====================================================== -->
 
-        <header
-            class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-
-
-            <div
-                class="h-20 px-5 sm:px-8 flex items-center justify-between">
-
-
-                <!-- TITLE -->
-
-                <div>
-
-                    <p
-                        class="text-xs sm:text-sm text-slate-500">
-
-                        Sistem Informasi PKL
-
-                    </p>
-
-
-                    <h2
-                        class="text-lg sm:text-xl font-bold text-slate-800">
-
-                        Dashboard Pembimbing
-
-                    </h2>
-
-                </div>
-
-
-                <!-- USER -->
-
-                <div
-                    class="flex items-center gap-3">
-
-
-                    <!-- NOTIFICATION -->
-
-                    <button
-                        type="button"
-                        class="relative w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 hover:border-slate-300 transition">
-
-                        <i
-                            class="fa-regular fa-bell">
-                        </i>
-
-
-                        <span
-                            class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full">
-                        </span>
-
-                    </button>
-
-
-                    <!-- NAME -->
-
-                    <div
-                        class="hidden sm:block text-right">
-
-
-                        <p
-                            class="text-sm font-semibold text-slate-800">
-
-                            {{ auth()->user()->name ?? 'Pembimbing' }}
-
-                        </p>
-
-
-                        <p
-                            class="text-xs text-slate-500">
-
-                            Pembimbing
-
-                        </p>
-
-                    </div>
-
-
-                    <!-- AVATAR -->
-
-                    <div
-                        class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center font-bold shadow-md">
-
-                        {{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </header>
+        @include('pembimbing.partials.topbar', ['judul' => 'Dashboard PM'])
 
 
 
@@ -753,7 +335,7 @@
             ================================================== -->
 
             <div
-                class="dashboard-enter relative overflow-hidden mb-8 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-6 sm:px-8 py-8 sm:py-10 text-white shadow-lg shadow-blue-900/15">
+                class="dashboard-enter relative overflow-hidden mb-6 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
 
 
                 <!-- DECORATION -->
@@ -774,28 +356,30 @@
                     class="relative z-10">
 
 
-                    <p
-                        class="text-sm text-blue-200 mb-2">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
 
-                        Dashboard Pembimbing
+                        <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
 
-                    </p>
+                        Dashboard PM
+
+                    </div>
 
 
                     <h1
-                        class="text-2xl sm:text-3xl font-bold">
+                        class="text-lg sm:text-xl font-bold">
 
                         Selamat datang,
-                        {{ auth()->user()->name ?? 'Pembimbing' }}
+                        {{ auth()->user()->name ?? 'PM' }}
                         👋
 
                     </h1>
 
 
                     <p
-                        class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-lg">
+                        class="text-sm text-blue-100/80 mt-1 max-w-lg">
 
-                        Pantau aktivitas dan laporan PKL siswa bimbingan kamu melalui dashboard ini.
+                        Pantau aktivitas dan laporan PKL tester bimbingan kamu melalui dashboard ini.
 
                     </p>
 
@@ -810,13 +394,13 @@
             ================================================== -->
 
             <div
-                class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7">
+                class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
 
 
                 <!-- CARD 1 -->
 
                 <a
-                    class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+                    class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
                     style="--pulse-color: 59, 130, 246;">
 
 
@@ -840,7 +424,7 @@
 
 
                             <p
-                                class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
 
                                 {{ $totalLaporan ?? 0 }}
 
@@ -860,7 +444,7 @@
                         <!-- ICON CARD LAPORAN SAMA SEPERTI SISWA -->
 
                         <div
-                            class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center"
+                            class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center"
                             style="--pulse-color: 59, 130, 246;">
 
                             <svg
@@ -892,7 +476,7 @@
                 <!-- CARD 2 -->
 
                 <a
-                    class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+                    class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
                     style="--pulse-color: 239, 68, 68;">
 
 
@@ -916,7 +500,7 @@
 
 
                             <p
-                                class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
 
                                 {{ $totalTesting ?? 0 }}
 
@@ -936,7 +520,7 @@
                         <!-- ICON CARD BUG SAMA SEPERTI SISWA -->
 
                         <div
-                            class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-red-500 to-red-600 text-white shadow-md shadow-red-500/25 flex items-center justify-center"
+                            class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-red-600 text-white shadow-md shadow-red-500/25 flex items-center justify-center"
                             style="--pulse-color: 239, 68, 68;">
 
                             <svg
@@ -975,7 +559,7 @@
                 <!-- CARD 3 -->
 
                 <a
-                    class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+                    class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
                     style="--pulse-color: 245, 158, 11;">
 
 
@@ -999,7 +583,7 @@
 
 
                             <p
-                                class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
 
                                 {{ $totalSaran ?? 0 }}
 
@@ -1019,7 +603,7 @@
                         <!-- ICON CARD SARAN SAMA SEPERTI SISWA -->
 
                         <div
-                            class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25 flex items-center justify-center"
+                            class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25 flex items-center justify-center"
                             style="--pulse-color: 245, 158, 11;">
 
                             <svg
@@ -1053,7 +637,7 @@
                 <!-- CARD 4 -->
 
                 <a
-                    class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm"
+                    class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
                     style="--pulse-color: 168, 85, 247;">
 
 
@@ -1077,7 +661,7 @@
 
 
                             <p
-                                class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
 
                                 {{ $totalAktivitas ?? 0 }}
 
@@ -1097,7 +681,7 @@
                         <!-- ICON CARD AKTIVITAS SAMA SEPERTI SISWA -->
 
                         <div
-                            class="stat-icon-pulse w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center"
+                            class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center"
                             style="--pulse-color: 168, 85, 247;">
 
                             <svg
@@ -1146,13 +730,13 @@
                 <!-- HEADER -->
 
                 <div
-                    class="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
+                    class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
 
 
                     <div>
 
                         <h3
-                            class="text-lg font-bold text-slate-900">
+                            class="text-base font-bold text-slate-900">
 
                             Laporan Terbaru
 
@@ -1160,9 +744,9 @@
 
 
                         <p
-                            class="text-sm text-slate-500 mt-1">
+                            class="text-xs text-slate-500 mt-1">
 
-                            Aktivitas laporan PKL terbaru dari siswa
+                            Aktivitas laporan PKL terbaru dari tester
 
                         </p>
 
@@ -1171,7 +755,7 @@
 
                     <a
                         href="{{ route('pembimbing.laporan.index') }}"
-                        class="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 transition">
+                        class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition">
 
                         Lihat Semua
 
@@ -1188,7 +772,7 @@
               
                 <!-- DAFTAR LAPORAN TERBARU -->
 
-                <div class="p-6">
+                <div class="p-5">
 
                     @forelse ($laporanTerbaru as $laporan)
 
@@ -1200,7 +784,7 @@
                                 </h4>
 
                                 <p class="text-sm text-slate-500 mt-1">
-                                    {{ $laporan->user->name ?? 'Siswa' }}
+                                    {{ $laporan->user->name ?? 'Tester' }}
                                 </p>
 
                                 <p class="text-sm text-slate-600 mt-2">
@@ -1216,17 +800,17 @@
 
                     @empty
 
-                        <div class="py-16 sm:py-20 text-center">
-                            <div class="w-20 h-20 mx-auto rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center">
-                                <i class="fa-regular fa-folder-open text-3xl"></i>
+                        <div class="py-10 sm:py-12 text-center">
+                            <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center">
+                                <i class="fa-regular fa-folder-open text-2xl"></i>
                             </div>
 
-                            <h4 class="mt-5 text-base font-semibold text-slate-700">
+                            <h4 class="mt-4 text-sm font-semibold text-slate-700">
                                 Belum Ada Laporan Masuk
                             </h4>
 
-                            <p class="text-sm text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
-                                Laporan harian atau catatan aktivitas dari siswa bimbingan kamu akan tampil di bagian ini.
+                            <p class="text-xs text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
+                                Laporan harian atau catatan aktivitas dari tester bimbingan kamu akan tampil di bagian ini.
                             </p>
                         </div>
 
@@ -1241,7 +825,7 @@
             ================================================== -->
 
             <div
-                class="mt-8 text-center">
+                class="mt-6 text-center">
 
 
                 <p

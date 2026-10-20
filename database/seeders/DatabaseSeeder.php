@@ -19,6 +19,24 @@ class DatabaseSeeder extends Seeder
             'kelompok' => null,
         ]);
 
+        // Akun PM (Pembimbing)
+        User::create([
+            'name' => 'PM Mitra Inovasi',
+            'username' => 'pm',
+            'password' => Hash::make('password123'),
+            'role' => 'pembimbing',
+            'kelompok' => null,
+        ]);
+
+        // Akun Programmer
+        User::create([
+            'name' => 'Programmer Mitra Inovasi',
+            'username' => 'programmer',
+            'password' => Hash::make('password123'),
+            'role' => 'programmer',
+            'kelompok' => null,
+        ]);
+
         // Akun Siswa
         User::create([
             'name' => 'Muhammad Djati Rangga',

@@ -15,243 +15,14 @@
     <div class="min-h-screen flex">
 
         {{-- SIDEBAR --}}
-        <aside
-            class="hidden lg:flex w-72 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
-
-            <div class="h-20 flex items-center px-6 border-b border-white/10">
-
-                <div
-                    class="w-11 h-11 rounded-xl bg-white shadow-lg flex items-center justify-center mr-3 p-1.5">
-
-                    <img
-                        src="{{ asset('images/logo pt miu.png') }}"
-                        alt="Logo PT"
-                        class="w-full h-full object-contain">
-
-                </div>
-
-                <div class="min-w-0">
-
-                    <h1 class="font-bold text-sm leading-tight tracking-tight truncate">
-                        PT Mitra Inovasi Unggul
-                    </h1>
-
-                    <p class="text-xs text-blue-300">
-                        Sistem Informasi PKL
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <nav class="flex-1 px-4 py-6 space-y-2">
-
-                <p class="px-3 mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Menu Utama
-                </p>
-
-
-                <a
-                    href="{{ route('admin.dashboard') }}"
-                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white transition">
-
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.8">
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M3 12l9-9 9 9" />
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M5 10v10h14V10" />
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M9 20v-6h6v6" />
-
-                    </svg>
-
-                    <span class="font-medium">
-                        Dashboard
-                    </span>
-
-                </a>
-
-
-                <a
-                    href="{{ route('admin.user.index') }}"
-                    class="relative flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-900/30">
-
-                    <span
-                        class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-r-full">
-                    </span>
-
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.8">
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
-
-                        <circle
-                            cx="9"
-                            cy="7"
-                            r="4" />
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
-
-                    </svg>
-
-                    <span class="font-medium">
-                        Kelola User
-                    </span>
-
-                </a>
-
-            </nav>
-
-
-            <div class="p-4 border-t border-white/10">
-
-                <div
-                    class="flex items-center gap-3 px-3 py-3 mb-2 rounded-xl bg-white/5">
-
-                    <div
-                        class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center font-bold">
-
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-
-                    </div>
-
-                    <div class="min-w-0">
-
-                        <p class="text-sm font-semibold truncate">
-                            {{ auth()->user()->name }}
-                        </p>
-
-                        <p class="text-xs text-slate-400">
-                            Administrator
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <form method="POST" action="{{ route('logout') }}">
-
-                    @csrf
-
-                    <button
-                        type="submit"
-                        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition">
-
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="w-5 h-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="1.8">
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M10 17l5-5-5-5" />
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M15 12H3" />
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M13 5V4a1 1 0 011-1h5a2 2 0 012 2v14a2 2 0 01-2 2h-5a1 1 0 01-1-1v-1" />
-
-                        </svg>
-
-                        <span>
-                            Keluar
-                        </span>
-
-                    </button>
-
-                </form>
-
-            </div>
-
-        </aside>
+        @include('admin.partials.sidebar')
 
 
         {{-- MAIN --}}
-        <main class="flex-1 lg:ml-72">
+        <main class="flex-1 lg:ml-60">
 
             {{-- TOPBAR --}}
-            <header
-                class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-
-                <div
-                    class="h-20 px-5 sm:px-8 flex items-center justify-between">
-
-                    <div>
-
-                        <p class="text-xs sm:text-sm text-slate-500">
-                            Sistem Informasi PKL
-                        </p>
-
-                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">
-                            Tambah User
-                        </h2>
-
-                    </div>
-
-
-                    <div class="flex items-center gap-3">
-
-                        <div class="hidden sm:block text-right">
-
-                            <p class="text-sm font-semibold text-slate-800">
-                                {{ auth()->user()->name }}
-                            </p>
-
-                            <p class="text-xs text-slate-500">
-                                Administrator
-                            </p>
-
-                        </div>
-
-                        <div
-                            class="w-11 h-11 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center font-bold">
-
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </header>
+            @include('admin.partials.topbar', ['judul' => 'Tambah User'])
 
 
             {{-- CONTENT --}}
@@ -417,7 +188,7 @@
                                         value="siswa"
                                         {{ old('role') === 'siswa' ? 'selected' : '' }}>
 
-                                        Siswa
+                                        Tester
 
                                     </option>
 
@@ -425,7 +196,15 @@
                                         value="pembimbing"
                                         {{ old('role') === 'pembimbing' ? 'selected' : '' }}>
 
-                                        Pembimbing
+                                        PM
+
+                                    </option>
+
+                                    <option
+                                        value="programmer"
+                                        {{ old('role') === 'programmer' ? 'selected' : '' }}>
+
+                                        Programmer
 
                                     </option>
 

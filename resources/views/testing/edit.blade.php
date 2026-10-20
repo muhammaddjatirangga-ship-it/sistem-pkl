@@ -322,7 +322,7 @@
 
                             <div>
                                 <label for="tester_name" class="block text-sm font-semibold text-slate-700 mb-2">
-                                    Tester Name
+                                    Nama Tester (terkunci)
                                 </label>
 
                                 <input type="text" id="tester_name" value="{{ $testing->tester_name }}" readonly

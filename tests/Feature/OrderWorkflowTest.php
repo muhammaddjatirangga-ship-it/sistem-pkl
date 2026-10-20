@@ -1,0 +1,884 @@
+<?php
+
+use App\Models\CatatanSaran;
+use App\Models\Laporan;
+use App\Models\Modul;
+use App\Models\Order;
+use App\Models\SaranPerbaikan;
+use App\Models\Testing;
+use App\Models\TestingCompany;
+use App\Models\User;
+use App\Models\WeeklyMeeting;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->withoutVite();
+});
+
+function buatTemuan(User $siswa, TestingCompany $company): Testing
+{
+    return Testing::create([
+        'testing_company_id' => $company->id,
+        'user_id' => $siswa->id,
+        'modul' => 'Document BC',
+        'feature' => 'Button Submit',
+        'laporan_testing' => 'Tombol submit tidak merespons.',
+        'level' => 'Level 2',
+        'priority' => 'Medium',
+        'in_progress' => 'Ongoing',
+        'approval_status' => Testing::APPROVAL_PENDING,
+        'tester_name' => $siswa->name,
+        'date_found' => now()->toDateString(),
+    ]);
+}
+
+test('halaman temuan tidak lagi menampilkan kartu master modul', function () {
+    $pm = User::factory()->pembimbing()->create();
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.temuan.index'))
+        ->assertOk()
+        ->assertDontSee('Master Modul')
+        ->assertDontSee('Tambah Modul')
+        ->assertSee('Daftar Temuan');
+});
+
+test('PM dapat menambahkan modul dari halaman laporan testing', function () {
+    $pm = User::factory()->pembimbing()->create();
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.testing.index'))
+        ->assertOk()
+        ->assertSee('Tambah Modul');
+
+    $this->actingAs($pm)
+        ->from(route('pembimbing.testing.index'))
+        ->post(route('pembimbing.modul.store'), ['nama' => 'Modul Testing'])
+        ->assertRedirect(route('pembimbing.testing.index'));
+
+    expect(Modul::where('nama', 'Modul Testing')->exists())->toBeTrue();
+});
+
+test('admin dapat membuat akun programmer', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.user.store'), [
+            'name' => 'Programmer Baru',
+            'username' => 'progbaru',
+            'password' => 'password123',
+            'role' => 'programmer',
+            'kelompok' => null,
+        ])
+        ->assertRedirect(route('admin.user.index'));
+
+    expect(User::where('username', 'progbaru')->first()?->role)
+        ->toBe('programmer');
+
+    $this->actingAs($admin)
+        ->get(route('admin.user.index'))
+        ->assertOk()
+        ->assertSee('Programmer Baru');
+});
+
+test('tester hanya melaporkan temuan dan nama/tanggal dikunci server', function () {
+    $siswa = User::factory()->create();
+    $company = TestingCompany::factory()->create();
+
+    $this->actingAs($siswa)
+        ->post(route('siswa.testing.store'), [
+            'testing_company_id' => $company->id,
+            'modul' => 'Document BC',
+            'feature' => 'Button Submit',
+            'laporan_testing' => 'Tombol submit tidak merespons.',
+            'level' => 'Level 2',
+            'priority' => 'High',
+            'tester_name' => 'Nama Palsu',
+            'date_found' => '2020-01-01',
+        ])
+        ->assertRedirect();
+
+    $testing = Testing::firstOrFail();
+
+    expect($testing->tester_name)->toBe($siswa->name)
+        ->and($testing->date_found->format('Y-m-d'))->toBe(now()->toDateString())
+        ->and($testing->approval_status)->toBe(Testing::APPROVAL_PENDING)
+        ->and(Order::count())->toBe(0);
+});
+
+test('tester pelapor dapat membuka order dan forum, tester lain tidak', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+    $testerLain = User::factory()->create();
+    $company = TestingCompany::factory()->create();
+    $testing = buatTemuan($siswa, $company);
+
+    $order = Order::factory()->create([
+        'testing_id' => $testing->id,
+        'testing_company_id' => $company->id,
+        'created_by' => $pm->id,
+    ]);
+
+    $this->actingAs($siswa)
+        ->get(route('siswa.testing.show', $testing))
+        ->assertOk()
+        ->assertSee('Lihat Order', false);
+
+    $this->actingAs($siswa)
+        ->get(route('siswa.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Forum Diskusi Order')
+        ->assertSee($order->no_order);
+
+    $this->actingAs($siswa)
+        ->post(route('siswa.orders.forum.store', $order), [
+            'body' => 'Bukti tambahan sudah saya lampirkan.',
+        ])
+        ->assertRedirect(route('siswa.orders.show', $order));
+
+    expect($order->comments()->count())->toBe(1);
+
+    $this->actingAs($testerLain)
+        ->get(route('siswa.orders.show', $order))
+        ->assertForbidden();
+});
+
+test('PM dapat approve temuan lalu membuat order dengan nomor otomatis', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+    $company = TestingCompany::factory()->create(['singkatan' => 'MIU']);
+    $testing = buatTemuan($siswa, $company);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.temuan.approve', $testing))
+        ->assertRedirect(route('pembimbing.orders.create', ['testing' => $testing->id]));
+
+    expect($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_APPROVED);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.create', ['testing' => $testing->id]))
+        ->assertOk()
+        ->assertSee('Tombol submit tidak merespons.');
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.store'), [
+            'testing_id' => $testing->id,
+            'testing_company_id' => $company->id,
+            'assigned_programmer_id' => null,
+            'modul' => 'Document BC',
+            'feature' => 'Button Submit',
+            'laporan_testing' => 'Tombol submit tidak merespons.',
+            'level' => 'Level 2',
+            'priority' => 'Medium',
+            'deadline' => now()->addWeek()->toDateString(),
+        ])
+        ->assertRedirect();
+
+    $order = Order::firstOrFail();
+
+    expect($order->no_order)->toBe('MIU PKL 1')
+        ->and($order->testing_id)->toBe($testing->id)
+        ->and($order->status)->toBe(Order::STATUS_ONGOING);
+});
+
+test('nomor order berurutan per PT dengan format SINGKATAN PKL n', function () {
+    $company = TestingCompany::factory()->create(['singkatan' => 'TSI']);
+
+    $buatOrder = fn (): Order => Order::create([
+        'no_order' => Order::generateNoOrder($company->id, $company->singkatan),
+        'testing_company_id' => $company->id,
+        'modul' => 'Modul',
+        'feature' => 'Fitur',
+        'laporan_testing' => 'Penjelasan',
+        'level' => 'Level 1',
+        'priority' => 'Low',
+        'status' => Order::STATUS_ONGOING,
+        'weekly_meeting_status' => Order::WEEKLY_NOT_DISCUSSED,
+    ]);
+
+    expect($buatOrder()->no_order)->toBe('TSI PKL 1')
+        ->and($buatOrder()->no_order)->toBe('TSI PKL 2');
+});
+
+test('programmer dapat update status order dan mengunggah bukti foto', function () {
+    Storage::fake('public');
+
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.orders.status', $order), [
+            'status' => Order::STATUS_DEV,
+            'catatan' => 'Sudah masuk development.',
+            'bukti' => UploadedFile::fake()->image('progress.png'),
+        ])
+        ->assertRedirect(route('programmer.orders.show', $order));
+
+    $order->refresh();
+    $progress = $order->progressLogs()->first();
+
+    expect($order->status)->toBe(Order::STATUS_DEV)
+        ->and($order->finished_at)->not->toBeNull()
+        ->and($progress)->not->toBeNull()
+        ->and($progress->attachment)->not->toBeNull()
+        // Update progress tidak boleh bercampur dengan forum diskusi.
+        ->and($order->comments()->count())->toBe(0);
+
+    Storage::disk('public')->assertExists($progress->attachment);
+});
+
+test('programmer tidak dapat mengubah order milik programmer lain', function () {
+    $programmer = User::factory()->programmer()->create();
+    $programmerLain = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'assigned_programmer_id' => $programmerLain->id,
+    ]);
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.orders.status', $order), [
+            'status' => Order::STATUS_LIVE,
+        ])
+        ->assertForbidden();
+
+    expect($order->fresh()->status)->toBe(Order::STATUS_ONGOING);
+});
+
+test('weekly meeting menarik otomatis order ongoing dan menandai sudah dibahas', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $orderOngoing = Order::factory()->create(['status' => Order::STATUS_ONGOING]);
+    $orderDone = Order::factory()->create(['status' => Order::STATUS_LIVE]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.weekly.index'))
+        ->assertOk()
+        ->assertSee($orderOngoing->no_order)
+        ->assertSee('Belum Dibahas')
+        ->assertSee('Tindak Lanjut')
+        ->assertDontSee($orderDone->no_order);
+
+    $meeting = WeeklyMeeting::firstOrFail();
+
+    expect($meeting->orders()->pluck('orders.id')->all())
+        ->toContain($orderOngoing->id)
+        ->not->toContain($orderDone->id);
+
+    expect($orderOngoing->fresh()->weekly_meeting_status)
+        ->toBe(Order::WEEKLY_NOT_DISCUSSED);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.weekly.discuss', [$meeting, $orderOngoing]))
+        ->assertRedirect(route('pembimbing.weekly.index'));
+
+    expect($orderOngoing->fresh()->weekly_meeting_status)
+        ->toBe(Order::WEEKLY_DISCUSSED)
+        ->and($meeting->orders()->first()->pivot->status)
+        ->toBe(Order::WEEKLY_DISCUSSED);
+});
+
+test('weekly meeting dapat menandai order perlu tindak lanjut', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $order = Order::factory()->create(['status' => Order::STATUS_ONGOING]);
+
+    $this->actingAs($pm)->get(route('pembimbing.weekly.index'))->assertOk();
+
+    $meeting = WeeklyMeeting::firstOrFail();
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.weekly.follow-up', [$meeting, $order]))
+        ->assertRedirect(route('pembimbing.weekly.index'));
+
+    expect($order->fresh()->weekly_meeting_status)
+        ->toBe(Order::WEEKLY_FOLLOW_UP)
+        ->and($meeting->orders()->first()->pivot->status)
+        ->toBe(Order::WEEKLY_FOLLOW_UP);
+});
+
+test('status weekly meeting ter-reset ke Belum Dibahas pada minggu baru', function () {
+    Carbon::setTestNow('2026-10-12 09:00:00'); // Senin
+
+    $pm = User::factory()->pembimbing()->create();
+    $order = Order::factory()->create(['status' => Order::STATUS_ONGOING]);
+
+    $this->actingAs($pm)->get(route('pembimbing.weekly.index'))->assertOk();
+
+    $meetingLalu = WeeklyMeeting::firstOrFail();
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.weekly.discuss', [$meetingLalu, $order]))
+        ->assertRedirect(route('pembimbing.weekly.index'));
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DISCUSSED);
+
+    Carbon::setTestNow('2026-10-19 09:00:00'); // Senin berikutnya
+
+    $this->actingAs($pm)->get(route('pembimbing.weekly.index'))->assertOk();
+
+    $meetingBaru = WeeklyMeeting::query()
+        ->whereDate('week_start', '2026-10-19')
+        ->firstOrFail();
+
+    expect($meetingBaru->id)->not->toBe($meetingLalu->id)
+        ->and($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_NOT_DISCUSSED)
+        ->and($meetingBaru->orders()->first()->pivot->status)->toBe(Order::WEEKLY_NOT_DISCUSSED);
+
+    Carbon::setTestNow();
+});
+
+test('semua halaman PM dapat dibuka tanpa error', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+    $company = TestingCompany::factory()->create();
+    $testing = buatTemuan($siswa, $company);
+    $order = Order::factory()->create([
+        'testing_company_id' => $company->id,
+        'testing_id' => $testing->id,
+        'created_by' => $pm->id,
+    ]);
+
+    $this->actingAs($pm)->get(route('pembimbing.temuan.index'))->assertOk();
+    $this->actingAs($pm)->get(route('pembimbing.orders.index'))->assertOk();
+    $this->actingAs($pm)->get(route('pembimbing.orders.create'))->assertOk();
+    $this->actingAs($pm)->get(route('pembimbing.orders.show', $order))->assertOk();
+    $this->actingAs($pm)->get(route('pembimbing.orders.edit', $order))->assertOk();
+    $this->actingAs($pm)->get(route('pembimbing.weekly.index'))->assertOk();
+});
+
+test('semua halaman PM memakai sidebar yang sama', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+    $company = TestingCompany::factory()->create();
+    buatTemuan($siswa, $company);
+
+    $kelasSidebar = 'hidden lg:flex w-60 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a]';
+    $kelasTopbar = 'sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200';
+
+    foreach ([
+        route('pembimbing.dashboard') => 'Dashboard PM',
+        route('pembimbing.laporan.index') => 'Laporan Harian',
+        route('pembimbing.testing.index') => 'Bug / Testing',
+        route('pembimbing.temuan.index') => 'Temuan Tester',
+        route('pembimbing.orders.index') => 'Bug / Request',
+        route('pembimbing.weekly.index') => 'Weekly Meeting',
+    ] as $url => $judul) {
+        $html = $this->actingAs($pm)
+            ->get($url)
+            ->assertOk()
+            ->assertSee('Bug / Request')
+            ->assertSee($judul)
+            ->getContent();
+
+        expect(substr_count($html, '<aside'))->toBe(1)
+            ->and(substr_count($html, $kelasSidebar))->toBe(1)
+            ->and(substr_count($html, 'lg:ml-60'))->toBeGreaterThanOrEqual(1)
+            ->and(substr_count($html, '<header'))->toBe(1)
+            ->and(substr_count($html, $kelasTopbar))->toBe(1)
+            ->and(substr_count($html, 'h-14 px-4 sm:px-6'))->toBe(1);
+    }
+});
+
+test('sidebar programmer menampilkan ikon pada tombol keluar', function () {
+    $programmer = User::factory()->programmer()->create();
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index'))
+        ->assertOk()
+        ->assertSee('Keluar')
+        ->assertSee('M10 17l5-5-5-5', false);
+});
+
+test('semua halaman admin memakai sidebar yang sama', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->create();
+
+    $kelasSidebar = 'hidden lg:flex w-60 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a]';
+    $kelasTopbar = 'sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200';
+
+    foreach ([
+        route('admin.dashboard') => 'Dashboard Admin',
+        route('admin.user.index') => 'Kelola User',
+        route('admin.user.create') => 'Tambah User',
+        route('admin.user.edit', $user) => 'Edit User',
+    ] as $url => $judul) {
+        $html = $this->actingAs($admin)
+            ->get($url)
+            ->assertOk()
+            ->assertSee('Dashboard')
+            ->assertSee('Kelola User')
+            ->assertSee($judul)
+            ->getContent();
+
+        expect(substr_count($html, '<aside'))->toBe(1)
+            ->and(substr_count($html, $kelasSidebar))->toBe(1)
+            ->and(substr_count($html, 'lg:ml-60'))->toBeGreaterThanOrEqual(1)
+            ->and(substr_count($html, 'lg:ml-72'))->toBe(0)
+            ->and(substr_count($html, '<header'))->toBe(1)
+            ->and(substr_count($html, $kelasTopbar))->toBe(1)
+            ->and(substr_count($html, 'h-14 px-4 sm:px-6'))->toBe(1)
+            ->and(substr_count($html, 'h-20 px-5 sm:px-8'))->toBe(0);
+    }
+});
+
+test('halaman Bug / Request PM menggabungkan tab Bug dan Req/Saran', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+
+    $saran = SaranPerbaikan::create([
+        'user_id' => $siswa->id,
+        'pt' => 'PT Contoh Saran',
+        'fitur' => 'Export PDF',
+        'temuan' => 'Export gagal.',
+        'saran' => 'Perbaiki format export.',
+        'status' => 'menunggu_review',
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.index'))
+        ->assertOk()
+        ->assertSee('Jenis Laporan')
+        ->assertSee('Daftar Order')
+        ->assertDontSee('Saran Perbaikan')
+        ->assertDontSee('Bug / Testing');
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.index', ['jenis' => 'saran']))
+        ->assertOk()
+        ->assertSee('Daftar Req / Saran')
+        ->assertSee($saran->pt)
+        ->assertSee('Riwayat Catatan PM')
+        ->assertSee('Ubah status')
+        ->assertSee('name="catatan_baru"', false)
+        // Review sekarang lewat aksi detail (ikon mata), tanpa tombol Kelola Review.
+        ->assertDontSee('Kelola Review');
+});
+
+test('PM dapat memberi catatan saran dari halaman Bug / Request tanpa mengubah status', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+
+    $saran = SaranPerbaikan::create([
+        'user_id' => $siswa->id,
+        'pt' => 'PT Contoh Catatan',
+        'fitur' => 'Export PDF',
+        'temuan' => 'Export gagal.',
+        'saran' => 'Perbaiki format export.',
+        'status' => 'menunggu_review',
+    ]);
+
+    $this->actingAs($pm)
+        ->from(route('pembimbing.orders.index', ['jenis' => 'saran']))
+        ->put(route('pembimbing.saran.updateStatus', $saran), [
+            'saran_id' => $saran->id,
+            'status' => 'menunggu_review',
+            'catatan_baru' => 'Mohon lengkapi langkah reproduksi.',
+        ])
+        ->assertRedirect(route('pembimbing.orders.index', ['jenis' => 'saran']))
+        ->assertSessionHas('status', 'Catatan berhasil ditambahkan.');
+
+    $catatan = $saran->catatanPembimbing()
+        ->where('pembimbing_id', $pm->id)
+        ->first();
+
+    expect($saran->fresh()->status)->toBe('menunggu_review')
+        ->and($catatan)->not->toBeNull()
+        ->and($catatan->catatan)->toBe('Mohon lengkapi langkah reproduksi.');
+});
+
+test('PM dapat mengubah status saran dari detail dan catatan wajib saat Perlu Revisi', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+
+    $saran = SaranPerbaikan::create([
+        'user_id' => $siswa->id,
+        'pt' => 'PT Contoh Revisi',
+        'fitur' => 'Notifikasi',
+        'temuan' => 'Notifikasi tidak muncul.',
+        'saran' => 'Tambahkan notifikasi.',
+        'status' => 'menunggu_review',
+    ]);
+
+    // Belum punya catatan dan status Perlu Revisi -> catatan wajib
+    $this->actingAs($pm)
+        ->from(route('pembimbing.orders.index', ['jenis' => 'saran']))
+        ->put(route('pembimbing.saran.updateStatus', $saran), [
+            'saran_id' => $saran->id,
+            'status' => 'perlu_revisi',
+        ])
+        ->assertSessionHasErrors('catatan_baru');
+
+    expect($saran->fresh()->status)->toBe('menunggu_review');
+
+    // Dengan catatan -> status berubah
+    $this->actingAs($pm)
+        ->from(route('pembimbing.orders.index', ['jenis' => 'saran']))
+        ->put(route('pembimbing.saran.updateStatus', $saran), [
+            'saran_id' => $saran->id,
+            'status' => 'perlu_revisi',
+            'catatan_baru' => 'Perbaiki lalu kirim ulang.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($saran->fresh()->status)->toBe('perlu_revisi');
+});
+
+test('PM dapat mengedit dan menghapus catatannya dari detail saran di halaman Bug / Request', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+
+    $saran = SaranPerbaikan::create([
+        'user_id' => $siswa->id,
+        'pt' => 'PT Contoh Catatan Sendiri',
+        'fitur' => 'Export Excel',
+        'temuan' => 'Export kosong.',
+        'saran' => 'Perbaiki export.',
+        'status' => 'perlu_revisi',
+    ]);
+
+    $catatan = CatatanSaran::create([
+        'saran_perbaikan_id' => $saran->id,
+        'pembimbing_id' => $pm->id,
+        'catatan' => 'Catatan lama.',
+    ]);
+
+    // Catatan milik sendiri tampil dengan tombol edit & hapus di dalam modal detail.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.index', ['jenis' => 'saran']))
+        ->assertOk()
+        ->assertSee('note-view-'.$catatan->id, false)
+        ->assertSee('note-edit-'.$catatan->id, false)
+        ->assertSee('name="catatan_edit"', false)
+        ->assertSee('Hapus catatan');
+
+    $this->actingAs($pm)
+        ->from(route('pembimbing.orders.index', ['jenis' => 'saran']))
+        ->put(route('pembimbing.saran.catatan.update', $saran), [
+            'saran_id' => $saran->id,
+            'catatan_edit' => 'Catatan baru.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($catatan->fresh()->catatan)->toBe('Catatan baru.');
+
+    $this->actingAs($pm)
+        ->from(route('pembimbing.orders.index', ['jenis' => 'saran']))
+        ->delete(route('pembimbing.saran.catatan.delete', $saran))
+        ->assertSessionHasNoErrors();
+
+    expect($saran->catatanPembimbing()->count())->toBe(0);
+});
+
+test('programmer punya kontrol update status, forum, dan upload di halaman order', function () {
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $response = $this->actingAs($programmer)
+        ->get(route('programmer.orders.index'))
+        ->assertOk()
+        ->assertSee('name="status"', false)
+        ->assertSee('Update');
+
+    // Kolom Update hanya berisi form status, tidak digabung dengan tombol forum.
+    $dom = new DOMDocument;
+
+    libxml_use_internal_errors(true);
+    $dom->loadHTML($response->getContent());
+    libxml_clear_errors();
+
+    $xpath = new DOMXPath($dom);
+    $updateForms = $xpath->query('//form[contains(@action, "/status")][.//select[@name="status"]]');
+
+    expect($updateForms->length)->toBe(1);
+
+    $cellUpdate = $xpath->query('ancestor::td', $updateForms->item(0))->item(0);
+
+    expect($cellUpdate)->not->toBeNull()
+        ->and($cellUpdate->getElementsByTagName('a')->length)->toBe(0);
+
+    // Kolom Aksi hanya memuat satu tombol karena detail dan forum ada di halaman yang sama.
+    $cellAksi = $xpath->query('//td[contains(@class, "sp-aksi")][.//a]')->item(0);
+
+    expect($cellAksi)->not->toBeNull()
+        ->and($cellAksi->getElementsByTagName('a')->length)->toBe(1)
+        ->and($cellAksi->getElementsByTagName('a')->item(0)->getAttribute('href'))
+        ->toBe(route('programmer.orders.show', $order));
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Done – To Dev')
+        ->assertSee('Done – To Live')
+        ->assertSee('Simpan Progress')
+        ->assertSee('Update Progress')
+        ->assertSee('Terpisah dari forum diskusi')
+        ->assertSee('Forum Diskusi Order')
+        ->assertSee('name="bukti"', false)
+        ->assertSee('name="attachment"', false);
+});
+
+test('halaman Bug / Request programmer punya tab Req/Saran', function () {
+    $programmer = User::factory()->programmer()->create();
+    $siswa = User::factory()->create();
+
+    $saran = SaranPerbaikan::create([
+        'user_id' => $siswa->id,
+        'pt' => 'PT Saran Programmer',
+        'fitur' => 'Notifikasi',
+        'temuan' => 'Notifikasi tidak muncul.',
+        'saran' => 'Tambahkan notifikasi.',
+        'status' => 'menunggu_review',
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index'))
+        ->assertOk()
+        ->assertSee('Jenis Laporan')
+        ->assertSee('Order Saya');
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index', ['jenis' => 'saran']))
+        ->assertOk()
+        ->assertSee('Daftar Req / Saran')
+        ->assertSee($saran->pt);
+});
+
+test('pagination Bug / Request programmer memakai gaya Laporan Harian', function () {
+    $programmer = User::factory()->programmer()->create();
+
+    Order::factory()->count(12)->create([
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index'))
+        ->assertOk()
+        ->assertSee('lh-pager', false)
+        ->assertSee('<span class="lh-pg num on">1</span>', false)
+        ->assertSee('Menampilkan')
+        ->assertSee(route('programmer.orders.index', ['page' => 2]), false);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index', ['page' => 2]))
+        ->assertOk()
+        ->assertSee('<span class="lh-pg num on">2</span>', false);
+});
+
+test('pagination Bug / Request programmer tetap tampil saat data hanya satu halaman', function () {
+    $programmer = User::factory()->programmer()->create();
+
+    Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index'))
+        ->assertOk()
+        ->assertSee('<span class="lh-pg num on">1</span>', false)
+        ->assertSee('<span class="lh-pg off">Previous</span>', false)
+        ->assertSee('<span class="lh-pg off">Next</span>', false);
+});
+
+test('programmer punya menu dan halaman Laporan Harian', function () {
+    $programmer = User::factory()->programmer()->create();
+    $siswa = User::factory()->create();
+
+    Laporan::create([
+        'user_id' => $siswa->id,
+        'tanggal' => now()->toDateString(),
+        'judul' => 'Belajar testing modul',
+        'kegiatan' => 'Menguji modul Document BC.',
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.index'))
+        ->assertOk()
+        ->assertSee('Laporan Harian')
+        ->assertSee('Belajar testing modul')
+        ->assertSee('Daftar Laporan')
+        ->assertSee('Semua Bulan')
+        ->assertSee('Semua Kelompok')
+        ->assertSee('Menampilkan')
+        ->assertSee('Search:');
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.dashboard'))
+        ->assertOk()
+        ->assertSee('Laporan Harian');
+});
+
+test('halaman Laporan Harian PM memakai tabel dan pagination seperti tester', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create(['kelompok' => 'Kelompok 1']);
+
+    foreach (range(1, 12) as $i) {
+        Laporan::create([
+            'user_id' => $siswa->id,
+            'tanggal' => now()->subDays($i)->toDateString(),
+            'judul' => "Laporan PM {$i}",
+            'kegiatan' => "Kegiatan PM {$i}.",
+        ]);
+    }
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.laporan.index'))
+        ->assertOk()
+        ->assertSee('lh-table', false)
+        ->assertSee('lh-pager', false)
+        ->assertSee('<span class="lh-pg num on">1</span>', false)
+        ->assertSee(route('pembimbing.laporan.index', ['page' => 2]), false)
+        ->assertSee('Menampilkan')
+        ->assertDontSee('data per halaman');
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.laporan.index', ['page' => 2]))
+        ->assertOk()
+        ->assertSee('<span class="lh-pg num on">2</span>', false);
+});
+
+test('halaman detail Laporan Harian PM memakai tab seperti tester', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create(['kelompok' => 'Kelompok 1']);
+
+    $laporan = Laporan::create([
+        'user_id' => $siswa->id,
+        'tanggal' => now()->toDateString(),
+        'judul' => 'Cek modul invoice',
+        'kegiatan' => 'Menguji modul invoice.',
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.laporan.show', $laporan))
+        ->assertOk()
+        ->assertSee('id="tabInformasi"', false)
+        ->assertSee('id="tabCatatan"', false)
+        ->assertSee('id="panelInformasi"', false)
+        ->assertSee('id="panelCatatan"', false)
+        ->assertSee('tampilkanTab', false)
+        ->assertSee('Cek modul invoice')
+        ->assertSee('Belum ada catatan pembimbing');
+});
+
+test('halaman Laporan Harian programmer mendukung filter seperti siswa', function () {
+    $programmer = User::factory()->programmer()->create();
+    $siswa = User::factory()->create();
+
+    Laporan::create([
+        'user_id' => $siswa->id,
+        'tanggal' => '2026-10-10',
+        'judul' => 'Laporan Oktober',
+        'kegiatan' => 'Menguji modul invoice.',
+    ]);
+
+    Laporan::create([
+        'user_id' => $siswa->id,
+        'tanggal' => '2026-07-10',
+        'judul' => 'Laporan Juli',
+        'kegiatan' => 'Menginput data pelanggan.',
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.index', ['search' => 'Laporan Oktober']))
+        ->assertOk()
+        ->assertSee('Laporan Oktober')
+        ->assertDontSee('Laporan Juli');
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.index', ['bulan' => 7]))
+        ->assertOk()
+        ->assertSee('Laporan Juli')
+        ->assertDontSee('Laporan Oktober');
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.index', ['show' => 5]))
+        ->assertOk()
+        ->assertSee('Laporan Oktober')
+        ->assertSee('Laporan Juli');
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.index', ['search' => 'tidak-ada-data']))
+        ->assertOk()
+        ->assertSee('Belum ada laporan');
+});
+
+test('semua halaman programmer dapat dibuka tanpa error', function () {
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($programmer)->get(route('programmer.dashboard'))->assertOk();
+    $this->actingAs($programmer)->get(route('programmer.orders.index'))->assertOk();
+    $this->actingAs($programmer)->get(route('programmer.orders.show', $order))->assertOk();
+    $this->actingAs($programmer)->get(route('programmer.weekly.index'))->assertOk();
+});
+
+test('dashboard tester punya aksi cepat untuk membuat saran', function () {
+    $siswa = User::factory()->create(['kelompok' => 'Kelompok 1']);
+
+    $this->actingAs($siswa)
+        ->get(route('siswa.dashboard'))
+        ->assertOk()
+        ->assertSee('Laporan Terbaru')
+        ->assertSee('Aksi Cepat')
+        ->assertSee('Buat Saran')
+        ->assertSee(route('siswa.saran.create'), false);
+});
+
+test('dashboard tester hanya menampilkan tiga laporan terbaru', function () {
+    $siswa = User::factory()->create(['kelompok' => 'Kelompok 1']);
+
+    foreach (range(1, 5) as $i) {
+        Laporan::create([
+            'user_id' => $siswa->id,
+            'tanggal' => now()->subDays($i)->toDateString(),
+            'judul' => "Laporan dashboard {$i}",
+            'kegiatan' => "Kegiatan dashboard {$i}.",
+        ]);
+    }
+
+    $this->actingAs($siswa)
+        ->get(route('siswa.dashboard'))
+        ->assertOk()
+        ->assertSee('Laporan dashboard 1')
+        ->assertSee('Laporan dashboard 3')
+        ->assertDontSee('Laporan dashboard 4')
+        ->assertDontSee('Laporan dashboard 5');
+});
+
+test('siswa tidak dapat mengakses menu programmer', function () {
+    $siswa = User::factory()->create();
+
+    $this->actingAs($siswa)
+        ->get(route('programmer.dashboard'))
+        ->assertForbidden();
+});
+
+test('halaman order programmer dan forum dapat menampilkan lampiran', function () {
+    Storage::fake('public');
+
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.orders.forum.store', $order), [
+            'body' => 'Mohon cek pada environment dev.',
+            'attachment' => UploadedFile::fake()->image('forum.png'),
+        ])
+        ->assertRedirect(route('programmer.orders.show', $order));
+
+    expect($order->comments()->count())->toBe(1);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Mohon cek pada environment dev.');
+});

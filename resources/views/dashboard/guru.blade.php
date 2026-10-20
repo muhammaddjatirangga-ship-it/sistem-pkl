@@ -441,7 +441,7 @@
                     </h1>
 
                     <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-xl">
-                        Pantau aktivitas, laporan harian, hasil testing, dan saran perbaikan seluruh siswa PKL Kelompok 1 dan Kelompok 2 melalui dashboard ini.
+                        Pantau aktivitas, laporan harian, hasil testing, dan saran perbaikan seluruh tester PKL Kelompok 1 dan Kelompok 2 melalui dashboard ini.
                     </p>
 
                 </div>
@@ -625,7 +625,7 @@
                         </h3>
 
                         <p class="text-sm text-slate-500 mt-1">
-                            Aktivitas laporan PKL dari siswa Kelompok 1 dan Kelompok 2
+                            Aktivitas laporan PKL dari tester Kelompok 1 dan Kelompok 2
                         </p>
                     </div>
 
@@ -649,7 +649,7 @@
                                 </h4>
 
                                 <p class="text-sm text-blue-600 mt-1">
-                                    {{ $laporan->user->name ?? 'Siswa' }}
+                                    {{ $laporan->user->name ?? 'Tester' }}
 
                                     @if (!empty($laporan->user?->kelompok))
                                         <span class="text-slate-400">
@@ -683,7 +683,7 @@
                             </h4>
 
                             <p class="text-sm text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
-                                Laporan harian atau catatan aktivitas siswa akan tampil di bagian ini setelah data laporan berhasil dimuat.
+                                Laporan harian atau catatan aktivitas tester akan tampil di bagian ini setelah data laporan berhasil dimuat.
                             </p>
 
                         </div>

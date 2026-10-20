@@ -247,9 +247,9 @@
 
                         <div class="relative z-10">
                             <p class="text-sm text-blue-200 mb-2">Guru</p>
-                            <h1 class="text-2xl sm:text-3xl font-bold">Laporan Harian Siswa</h1>
+                            <h1 class="text-2xl sm:text-3xl font-bold">Laporan Harian Tester</h1>
                             <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-2xl">
-                                Pantau aktivitas PKL siswa Kelompok 1 dan Kelompok 2.
+                                Pantau aktivitas PKL tester Kelompok 1 dan Kelompok 2.
                             </p>
                         </div>
                     </div>
@@ -269,7 +269,7 @@
                                 <i
                                     class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                                 <input type="text" id="search" name="search" value="{{ request('search') }}"
-                                    placeholder="Nama siswa atau laporan..."
+                                    placeholder="Nama tester atau laporan..."
                                     class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm">
                             </div>
                         </div>
@@ -344,7 +344,7 @@
                 Data Laporan Harian
             </h3>
             <p class="text-sm text-slate-500 mt-1">
-                Daftar aktivitas PKL siswa yang masuk ke sistem.
+                Daftar aktivitas PKL tester yang masuk ke sistem.
             </p>
         </div>
 
@@ -473,7 +473,7 @@
                 @if(request()->hasAny(['search', 'kelompok', 'bulan']))
                     Tidak ditemukan laporan yang sesuai dengan filter yang dipilih.
                 @else
-                    Belum ada laporan harian dari siswa yang masuk ke sistem.
+                    Belum ada laporan harian dari tester yang masuk ke sistem.
                 @endif
             </p>
 

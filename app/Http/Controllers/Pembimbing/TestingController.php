@@ -45,23 +45,23 @@ class TestingController extends Controller
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
-                $q->where('modul', 'like', '%' . $search . '%')
-                    ->orWhere('feature', 'like', '%' . $search . '%')
+                $q->where('modul', 'like', '%'.$search.'%')
+                    ->orWhere('feature', 'like', '%'.$search.'%')
                     ->orWhere(
                         'laporan_testing',
                         'like',
-                        '%' . $search . '%'
+                        '%'.$search.'%'
                     )
                     ->orWhere(
                         'tester_name',
                         'like',
-                        '%' . $search . '%'
+                        '%'.$search.'%'
                     )
                     ->orWhereHas('user', function ($userQuery) use ($search) {
                         $userQuery->where(
                             'name',
                             'like',
-                            '%' . $search . '%'
+                            '%'.$search.'%'
                         );
                     })
                     ->orWhereHas(
@@ -71,12 +71,12 @@ class TestingController extends Controller
                                 ->where(
                                     'nama_pt',
                                     'like',
-                                    '%' . $search . '%'
+                                    '%'.$search.'%'
                                 )
                                 ->orWhere(
                                     'singkatan',
                                     'like',
-                                    '%' . $search . '%'
+                                    '%'.$search.'%'
                                 );
                         }
                     );
@@ -97,13 +97,13 @@ class TestingController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | FILTER SEVERITY
+        | FILTER LEVEL
         |--------------------------------------------------------------------------
         */
-        if ($request->filled('severity')) {
+        if ($request->filled('level')) {
             $query->where(
-                'severity',
-                $request->severity
+                'level',
+                $request->level
             );
         }
 
@@ -126,7 +126,7 @@ class TestingController extends Controller
         */
         $perPage = $request->get('show', 10);
 
-        if (!in_array($perPage, [5, 10, 15, 25])) {
+        if (! in_array($perPage, [5, 10, 15, 25])) {
             $perPage = 10;
         }
 
@@ -179,7 +179,7 @@ class TestingController extends Controller
         |--------------------------------------------------------------------------
         */
         if (
-            !$testing->user ||
+            ! $testing->user ||
             $testing->user->role !== 'siswa'
         ) {
             abort(403);
@@ -234,7 +234,7 @@ class TestingController extends Controller
         |--------------------------------------------------------------------------
         */
         if (
-            !$testing->user ||
+            ! $testing->user ||
             $testing->user->role !== 'siswa'
         ) {
             abort(403);
@@ -287,7 +287,7 @@ class TestingController extends Controller
                     'testing' => $testing->id,
                     'kelompok' => $request->input('kelompok'),
                 ]
-            ) . '#catatan-section'
+            ).'#catatan-section'
         )->with(
             'success',
             'Catatan pembimbing berhasil ditambahkan.'
@@ -311,7 +311,7 @@ class TestingController extends Controller
         |--------------------------------------------------------------------------
         */
         if (
-            !$testing->user ||
+            ! $testing->user ||
             $testing->user->role !== 'siswa'
         ) {
             abort(403);
@@ -384,7 +384,7 @@ class TestingController extends Controller
                     'testing' => $testing->id,
                     'kelompok' => $request->input('kelompok'),
                 ]
-            ) . '#catatan-section'
+            ).'#catatan-section'
         )->with(
             'success',
             'Catatan pembimbing berhasil diperbarui.'
@@ -408,7 +408,7 @@ class TestingController extends Controller
         |--------------------------------------------------------------------------
         */
         if (
-            !$testing->user ||
+            ! $testing->user ||
             $testing->user->role !== 'siswa'
         ) {
             abort(403);
@@ -467,7 +467,7 @@ class TestingController extends Controller
                     'testing' => $testing->id,
                     'kelompok' => $request->input('kelompok'),
                 ]
-            ) . '#catatan-section'
+            ).'#catatan-section'
         )->with(
             'success',
             'Catatan pembimbing berhasil dihapus.'

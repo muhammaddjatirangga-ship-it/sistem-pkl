@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -18,14 +18,14 @@ class UserController extends Controller
         $userList = User::whereIn('role', [
             'siswa',
             'pembimbing',
-            'guru'
+            'programmer',
+            'guru',
         ])
-        ->latest()
-        ->get();
+            ->latest()
+            ->get();
 
         return view('admin.user.index', compact('userList'));
     }
-
 
     /**
      * Menampilkan form tambah user.
@@ -34,7 +34,6 @@ class UserController extends Controller
     {
         return view('admin.user.create');
     }
-
 
     /**
      * Menyimpan user baru.
@@ -53,27 +52,24 @@ class UserController extends Controller
 
             'password' => 'required|string|min:8',
 
-            'role' => 'required|in:siswa,pembimbing,guru',
+            'role' => 'required|in:siswa,pembimbing,programmer,guru',
 
             'kelompok' => 'nullable|in:Kelompok 1,Kelompok 2',
         ]);
 
-
         // Kelompok wajib dipilih untuk siswa
-        if ($request->role === 'siswa' && !$request->kelompok) {
+        if ($request->role === 'siswa' && ! $request->kelompok) {
             return back()
                 ->withErrors([
-                    'kelompok' => 'Kelompok wajib dipilih untuk akun siswa.'
+                    'kelompok' => 'Kelompok wajib dipilih untuk akun siswa.',
                 ])
                 ->withInput();
         }
-
 
         // Pembimbing dan guru tidak memiliki kelompok
         $kelompok = $request->role === 'siswa'
             ? $request->kelompok
             : null;
-
 
         User::create([
             'name' => $request->name,
@@ -83,12 +79,10 @@ class UserController extends Controller
             'kelompok' => $kelompok,
         ]);
 
-
         return redirect()
             ->route('admin.user.index')
             ->with('success', 'Akun user berhasil ditambahkan!');
     }
-
 
     /**
      * Menampilkan form edit user.
@@ -103,7 +97,6 @@ class UserController extends Controller
         return view('admin.user.edit', compact('user'));
     }
 
-
     /**
      * Memperbarui data user.
      */
@@ -113,7 +106,6 @@ class UserController extends Controller
         if ($user->role === 'admin') {
             abort(403);
         }
-
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -129,47 +121,40 @@ class UserController extends Controller
             // Password boleh kosong ketika edit
             'password' => 'nullable|string|min:8',
 
-            'role' => 'required|in:siswa,pembimbing,guru',
+            'role' => 'required|in:siswa,pembimbing,programmer,guru',
 
             'kelompok' => 'nullable|in:Kelompok 1,Kelompok 2',
         ]);
 
-
         // Kelompok wajib untuk siswa
-        if ($request->role === 'siswa' && !$request->kelompok) {
+        if ($request->role === 'siswa' && ! $request->kelompok) {
             return back()
                 ->withErrors([
-                    'kelompok' => 'Kelompok wajib dipilih untuk akun siswa.'
+                    'kelompok' => 'Kelompok wajib dipilih untuk akun siswa.',
                 ])
                 ->withInput();
         }
 
-
         $user->name = $request->name;
         $user->username = $request->username;
         $user->role = $request->role;
-
 
         // Kelompok hanya untuk siswa
         $user->kelompok = $request->role === 'siswa'
             ? $request->kelompok
             : null;
 
-
         // Password hanya diubah jika diisi
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
         }
 
-
         $user->save();
-
 
         return redirect()
             ->route('admin.user.index')
             ->with('success', 'Data user berhasil diperbarui!');
     }
-
 
     /**
      * Menghapus user.
@@ -181,9 +166,7 @@ class UserController extends Controller
             abort(403);
         }
 
-
         $user->delete();
-
 
         return redirect()
             ->route('admin.user.index')

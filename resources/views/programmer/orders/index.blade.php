@@ -1,0 +1,417 @@
+@extends('layouts.workflow')
+
+@section('title', 'Bug / Request')
+
+@php $active = 'orders'; @endphp
+
+@push('styles')
+    <x-bug-request-styles />
+@endpush
+
+@section('content')
+
+    {{-- HERO --}}
+    <div
+        class="relative overflow-hidden mb-3 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
+
+        <span class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10"></span>
+        <span class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5"></span>
+
+        <div class="relative z-10">
+
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
+                <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
+                {{ $jenis === 'bug' ? 'Order Pengerjaan' : 'Masukan PKL' }}
+            </div>
+
+            <h1 class="text-lg sm:text-xl font-bold">
+                {{ $jenis === 'bug' ? 'Bug / Request' : 'Req / Saran' }}
+            </h1>
+
+            <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
+                {{ $jenis === 'bug'
+                    ? 'Daftar order yang di-assign kepada kamu. Ubah status di kolom Update, buka detail order beserta forum diskusinya di kolom Aksi.'
+                    : 'Daftar saran / request dari Tester. Untuk order pengerjaan, pilih tab Bug / Request.' }}
+            </p>
+
+        </div>
+
+    </div>
+
+    {{-- FILTER JENIS DATA: BUG / REQUEST --}}
+    <x-jenis-filter active="{{ $jenis === 'saran' ? 'request' : 'bug' }}"
+        :bug-url="route('programmer.orders.index', ['jenis' => 'bug'])"
+        :request-url="route('programmer.orders.index', ['jenis' => 'saran'])" title="Jenis Laporan"
+        subtitle="Pilih Bug / Request untuk order pengerjaan, atau Req / Saran untuk saran perbaikan."
+        bug-label="Bug / Request (Order)" request-label="Req / Saran" />
+
+    @if ($jenis === 'bug')
+
+        <div class="sp-card">
+
+            {{-- HEADER KARTU --}}
+            <div class="sp-head">
+                <div class="sp-head-title">
+                    Order Saya
+                    <span class="sp-head-count">{{ $orders->total() }}</span>
+                </div>
+            </div>
+
+            {{-- FILTER: pencarian, PT, dan status --}}
+            <form method="GET" action="{{ route('programmer.orders.index') }}" class="sp-filter">
+
+                <input type="hidden" name="jenis" value="bug">
+
+                <div class="sp-search">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <circle cx="11" cy="11" r="7" />
+                        <path stroke-linecap="round" d="M21 21l-4.3-4.3" />
+                    </svg>
+                    <input type="text" name="cari" value="{{ $cari }}" autocomplete="off"
+                        placeholder="Cari no order / modul / fitur..." class="sp-input">
+                </div>
+
+                <select name="company" class="sp-select">
+                    <option value="">Semua PT</option>
+                    @foreach ($companies as $company)
+                        <option value="{{ $company->id }}" @selected((string) $companyFilter === (string) $company->id)>
+                            {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
+                        </option>
+                    @endforeach
+                </select>
+
+                <select name="status" class="sp-select" onchange="this.form.submit()">
+                    <option value="">Semua Status</option>
+                    @foreach (['ongoing' => 'Ongoing', 'dev' => 'Done – To Dev', 'live' => 'Done – To Live'] as $value => $label)
+                        <option value="{{ $value }}" @selected($statusFilter === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+
+                <button type="submit" class="sp-gobtn">Cari</button>
+
+                @if ($cari || $statusFilter || $companyFilter)
+                    <a href="{{ route('programmer.orders.index', ['jenis' => 'bug']) }}" class="sp-reset">Reset</a>
+                @endif
+
+            </form>
+
+            @if ($orders->count() > 0)
+
+                <div class="sp-wrap">
+                    <table class="sp-table sp-table-wide">
+
+                        <thead>
+                            <tr>
+                                <th>No Order</th>
+                                <th>PT</th>
+                                <th>Modul</th>
+                                <th>Feature</th>
+                                <th>Level</th>
+                                <th>Priority</th>
+                                <th>Deadline</th>
+                                <th>Status</th>
+                                <th>Weekly Meeting</th>
+                                <th>Update</th>
+                                <th style="text-align:right">Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach ($orders as $order)
+
+                                @php
+                                    $rowClass = match ($order->status) {
+                                        'dev' => 'sp-row-dev',
+                                        'live' => 'sp-row-live',
+                                        default => 'sp-row-ongoing',
+                                    };
+
+                                    $statusClass = match ($order->status) {
+                                        'dev' => 'sp-s-dev',
+                                        'live' => 'sp-s-live',
+                                        default => 'sp-s-ongoing',
+                                    };
+
+                                    $weeklyClass = match ($order->weekly_meeting_status) {
+                                        'sudah_dibahas' => 'sp-s-dibahas',
+                                        'perlu_tindak_lanjut' => 'sp-s-revisi',
+                                        default => 'sp-s-belum',
+                                    };
+
+                                    $priorityClass = match ($order->priority) {
+                                        'High' => 'sp-chip-rose',
+                                        'Medium' => 'sp-chip-amber',
+                                        default => '',
+                                    };
+                                @endphp
+
+                                <tr class="{{ $rowClass }}">
+
+                                    <td class="sp-order-no">{{ $order->no_order }}</td>
+
+                                    <td><span class="sp-pt">{{ $order->testingCompany->singkatan ?? '-' }}</span></td>
+
+                                    <td class="sp-fitur">{{ $order->modul }}</td>
+
+                                    <td>{{ $order->feature }}</td>
+
+                                    <td><span class="sp-chip sp-chip-blue">{{ $order->level }}</span></td>
+
+                                    <td><span class="sp-chip {{ $priorityClass }}">{{ $order->priority }}</span></td>
+
+                                    <td style="white-space:nowrap">
+                                        {{ $order->deadline?->format('d/m/Y') ?? '-' }}
+                                    </td>
+
+                                    <td>
+                                        <span class="sp-status {{ $statusClass }}">{{ $order->statusLabel() }}</span>
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            class="sp-status {{ $weeklyClass }}">{{ $order->weeklyStatusLabel() }}</span>
+                                    </td>
+
+                                    {{-- KOLOM UPDATE: khusus ubah status, tanpa tombol forum --}}
+                                    <td>
+                                        <form action="{{ route('programmer.orders.status', $order) }}" method="POST"
+                                            class="sp-update">
+                                            @csrf
+
+                                            <select name="status">
+                                                @foreach (['ongoing' => 'Ongoing', 'dev' => 'Done – To Dev', 'live' => 'Done – To Live'] as $value => $label)
+                                                    <option value="{{ $value }}" @selected($order->status === $value)>
+                                                        {{ $label }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+
+                                            <button type="submit">Update</button>
+                                        </form>
+                                    </td>
+
+                                    {{-- KOLOM AKSI: Detail order (forum sudah ada di halaman detail) --}}
+                                    <td class="sp-aksi">
+                                        <div class="sp-aksi-wrap">
+                                            <a href="{{ route('programmer.orders.show', $order) }}" class="sp-btn sp-view"
+                                                title="Detail &amp; Forum" aria-label="Detail &amp; Forum">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                                                    <circle cx="12" cy="12" r="3" />
+                                                </svg>
+                                            </a>
+                                        </div>
+                                    </td>
+
+                                </tr>
+
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <x-compact-pager :paginator="$orders" noun="order" />
+
+            @else
+
+                <div class="sp-empty">
+                    <div class="sp-empty-ico">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="1.6">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
+                            <rect x="9" y="3" width="6" height="4" rx="1" />
+                            <path stroke-linecap="round" d="M9 12h6M9 16h4" />
+                        </svg>
+                    </div>
+
+                    @if ($cari || $statusFilter || $companyFilter)
+                        <h4>Tidak ada order yang cocok</h4>
+                        <p>Coba ubah kata kunci atau filter yang dipilih.</p>
+                    @else
+                        <h4>Belum ada order</h4>
+                        <p>Order yang di-assign PM akan muncul di halaman ini.</p>
+                    @endif
+                </div>
+
+            @endif
+
+        </div>
+
+    @else
+
+        <div class="sp-card">
+
+            {{-- HEADER KARTU --}}
+            <div class="sp-head">
+                <div class="sp-head-title">
+                    Daftar Req / Saran
+                    <span class="sp-head-count">{{ $saran->total() }}</span>
+                </div>
+            </div>
+
+            {{-- FILTER: pencarian & status --}}
+            <form method="GET" action="{{ route('programmer.orders.index') }}" class="sp-filter">
+
+                <input type="hidden" name="jenis" value="saran">
+
+                <div class="sp-search">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <circle cx="11" cy="11" r="7" />
+                        <path stroke-linecap="round" d="M21 21l-4.3-4.3" />
+                    </svg>
+                    <input type="text" name="cari" value="{{ $cari }}" autocomplete="off"
+                        placeholder="Cari PT / fitur / temuan / saran..." class="sp-input">
+                </div>
+
+                <select name="status" class="sp-select" onchange="this.form.submit()">
+                    <option value="">Semua Status</option>
+                    @foreach (['menunggu_review' => 'Menunggu Review', 'disetujui' => 'Disetujui', 'perlu_revisi' => 'Perlu Revisi'] as $value => $label)
+                        <option value="{{ $value }}" @selected($statusFilter === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+
+                <button type="submit" class="sp-gobtn">Cari</button>
+
+                @if ($cari || $statusFilter)
+                    <a href="{{ route('programmer.orders.index', ['jenis' => 'saran']) }}" class="sp-reset">Reset</a>
+                @endif
+
+            </form>
+
+            @if ($saran->count() > 0)
+
+                <div class="sp-wrap">
+                    <table class="sp-table sp-table-wide">
+
+                        <thead>
+                            <tr>
+                                <th class="sp-no">No</th>
+                                <th>PT</th>
+                                <th>Fitur</th>
+                                <th>Temuan</th>
+                                <th>Saran</th>
+                                <th>Status</th>
+                                <th>Catatan PM</th>
+                                <th>Dibuat oleh</th>
+                                <th style="text-align:right">Aksi</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach ($saran as $index => $item)
+
+                                @php
+                                    $rowClass = match ($item->status) {
+                                        'disetujui' => 'sp-row-disetujui',
+                                        'perlu_revisi' => 'sp-row-revisi',
+                                        default => 'sp-row-menunggu',
+                                    };
+
+                                    $statusClass = match ($item->status) {
+                                        'disetujui' => 'sp-s-disetujui',
+                                        'perlu_revisi' => 'sp-s-revisi',
+                                        default => 'sp-s-menunggu',
+                                    };
+
+                                    $catatanTerbaru = $item->catatanPembimbing->sortByDesc('updated_at')->first();
+                                @endphp
+
+                                <tr class="{{ $rowClass }}">
+
+                                    <td class="sp-no">{{ $saran->firstItem() + $index }}</td>
+
+                                    <td><span class="sp-pt">{{ $item->pt }}</span></td>
+
+                                    <td class="sp-fitur">{{ $item->fitur }}</td>
+
+                                    <td class="sp-teks">
+                                        <div class="sp-clamp">{{ $item->temuan }}</div>
+                                    </td>
+
+                                    <td class="sp-teks">
+                                        <div class="sp-clamp">{{ $item->saran }}</div>
+                                    </td>
+
+                                    <td><span class="sp-status {{ $statusClass }}">{{ $item->statusLabel() }}</span></td>
+
+                                    <td class="sp-teks">
+                                        @if ($catatanTerbaru)
+                                            <div class="sp-clamp" title="{{ $catatanTerbaru->catatan }}">
+                                                {{ $catatanTerbaru->catatan }}
+                                            </div>
+                                        @else
+                                            <span class="sp-muted">-</span>
+                                        @endif
+                                    </td>
+
+                                    <td class="sp-oleh">
+                                        <b>{{ $item->user->name ?? '-' }}</b>
+                                        <span>&bull; {{ $item->created_at->diffForHumans() }}</span>
+                                    </td>
+
+                                    <td class="sp-aksi">
+                                        <div class="sp-aksi-wrap">
+                                            <button type="button" class="sp-btn sp-view"
+                                                onclick="openDetail({{ $item->id }})" title="Lihat detail"
+                                                aria-label="Lihat detail">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                                                    <circle cx="12" cy="12" r="3" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+
+                                </tr>
+
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <x-compact-pager :paginator="$saran" noun="saran" />
+
+            @else
+
+                <div class="sp-empty">
+                    <div class="sp-empty-ico">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="1.6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 18h5M10 21h4" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
+                        </svg>
+                    </div>
+
+                    @if ($cari || $statusFilter)
+                        <h4>Tidak ada saran yang cocok</h4>
+                        <p>Coba ubah kata kunci atau status yang dipilih.</p>
+                    @else
+                        <h4>Belum ada saran</h4>
+                        <p>Saran / request dari Tester akan muncul di sini.</p>
+                    @endif
+                </div>
+
+            @endif
+
+        </div>
+
+        <x-saran-detail-modals :saran="$saran" />
+
+    @endif
+
+@endsection

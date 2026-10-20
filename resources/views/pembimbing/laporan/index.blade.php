@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Laporan Harian Pembimbing | Sistem Informasi PKL</title>
+    <title>Laporan Harian PM | Sistem Informasi PKL</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -47,6 +47,244 @@
             background-color: #f8fafc;
         }
 
+        /* ---------- tabel & paginasi: disamakan dengan halaman Tester ---------- */
+        .lh-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .lh-tabbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px 0;
+            border-bottom: 1px solid #dee2e6;
+            background: #fff;
+        }
+
+        .lh-tabs {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lh-tab {
+            display: inline-block;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #1d4f91;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-bottom: 1px solid #fff;
+            border-radius: 3px 3px 0 0;
+            margin-bottom: -1px;
+            font-weight: 500;
+        }
+
+        .lh-total {
+            padding: 2px 9px;
+            margin-bottom: 5px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .lh-body {
+            padding: 10px 12px 8px;
+        }
+
+        .lh-wrap {
+            overflow-x: auto;
+        }
+
+        .lh-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            line-height: 1.35;
+            color: #444;
+        }
+
+        .lh-table th,
+        .lh-table td {
+            border: 1px solid #e5e7eb;
+            padding: 4px 8px;
+            vertical-align: middle;
+        }
+
+        .lh-table thead th {
+            background: #fff;
+            color: #1e3a5f;
+            font-weight: 700;
+            text-align: left;
+            font-size: 11.5px;
+            padding: 5px 8px;
+        }
+
+        .lh-sortable {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .lh-sortable:hover {
+            background: #f8fafc;
+        }
+
+        .lh-sort {
+            float: right;
+            margin-left: 8px;
+            color: #a3a9b3;
+            font-size: 10px;
+            letter-spacing: -1px;
+            font-weight: 400;
+        }
+
+        .lh-sortable.asc .lh-sort,
+        .lh-sortable.desc .lh-sort {
+            color: #1769e0;
+        }
+
+        .lh-table tbody tr:nth-child(even) {
+            background: #f4f5f7;
+        }
+
+        .lh-table tbody tr:hover {
+            background: #eaf2fd;
+        }
+
+        .lh-table td.lh-no {
+            color: #1d6fe0;
+            width: 40px;
+        }
+
+        .lh-table td.lh-date {
+            white-space: nowrap;
+            width: 84px;
+        }
+
+        .lh-table td.lh-judul {
+            font-weight: 600;
+            color: #1f2937;
+            word-break: break-word;
+            min-width: 140px;
+        }
+
+        .lh-table td.lh-isi {
+            word-break: break-word;
+            min-width: 200px;
+        }
+
+        .lh-table td.lh-act {
+            width: 44px;
+            text-align: center;
+            padding: 3px 2px;
+        }
+
+        .lh-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 20px;
+            border: 0;
+            border-radius: 3px;
+            color: #fff !important;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform .12s, filter .12s;
+        }
+
+        .lh-btn:hover {
+            filter: brightness(.92);
+            transform: translateY(-1px);
+        }
+
+        .lh-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .lh-view {
+            background: #3fb0ee;
+        }
+
+        /* footer */
+        .lh-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 2px 2px;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .lh-pager {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .lh-pg {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 28px;
+            padding: 0 11px;
+            border: 1px solid #e5e7eb;
+            border-radius: 999px;
+            background: #fff;
+            color: #6b7280;
+            font-size: 12px;
+            text-decoration: none;
+            transition: all .15s;
+        }
+
+        .lh-pg.num {
+            padding: 0;
+            width: 28px;
+        }
+
+        a.lh-pg:hover {
+            background: #eff6ff;
+            color: #1769e0;
+            border-color: #bfdbfe;
+        }
+
+        .lh-pg.on {
+            background: #0d6efd;
+            border-color: #0d6efd;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .lh-pg.off {
+            color: #c4c9d1;
+            cursor: not-allowed;
+        }
+
+        .lh-dots {
+            padding: 0 3px;
+            color: #9ca3af;
+        }
+
+        .lh-empty {
+            padding: 24px 12px;
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .page-enter {
                 animation: none;
@@ -67,351 +305,30 @@
              SIDEBAR
         ====================================================== -->
 
-        <aside
-            class="hidden lg:flex w-72 bg-gradient-to-b from-[#0b1f3a] via-[#0d2a50] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
-
-            <!-- BRAND -->
-
-            <div class="h-20 flex items-center px-6 border-b border-white/10">
-
-                <div
-                    class="w-11 h-11 rounded-xl bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center mr-3 p-1.5 flex-shrink-0">
-
-                    <img
-                        src="{{ asset('images/logo pt miu.png') }}"
-                        alt="Logo PT"
-                        class="w-full h-full object-contain"
-                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-
-                    <div class="hidden w-full h-full items-center justify-center">
-
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="w-6 h-6"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="#0b376c"
-                            stroke-width="1.8">
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M3 10l9-5 9 5-9 5-9-5z" />
-
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M6 12v4.5c0 .83 2.69 3 6 3s6-2.17 6-3V12" />
-
-                            <path
-                                stroke-linecap="round"
-                                d="M21 11v5" />
-
-                        </svg>
-
-                    </div>
-
-                </div>
-
-                <div class="min-w-0">
-
-                    <h1 class="font-bold text-sm leading-tight tracking-tight truncate">
-                        PT Mitra Inovasi Unggul
-                    </h1>
-
-                    <p class="text-xs text-blue-300 mt-1">
-                        Sistem Informasi PKL
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- MENU -->
-
-            <nav class="flex-1 px-4 py-6 space-y-2">
-
-                <p
-                    class="px-3 mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Menu Utama
-                </p>
-
-
-                <!-- DASHBOARD -->
-
-                <a
-                    href="{{ route('pembimbing.dashboard') }}"
-                    class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
-
-                    <!-- ICON DASHBOARD SAMA SEPERTI DASHBOARD PEMBIMBING -->
-
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.8">
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M3 12l9-9 9 9" />
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M5 10v10h14V10" />
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M9 20v-6h6v6" />
-
-                    </svg>
-
-                    <span>
-                        Dashboard
-                    </span>
-
-                </a>
-
-
-                <!-- LAPORAN HARIAN -->
-
-                <a
-                    href="{{ route('pembimbing.laporan.index') }}"
-                    class="relative flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-900/30">
-
-                    <span
-                        class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-r-full">
-                    </span>
-
-                    <!-- ICON LAPORAN SAMA SEPERTI DASHBOARD PEMBIMBING -->
-
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.8">
-
-                        <path
-                            stroke-linecap="round"
-                            d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-
-                        <path
-                            stroke-linecap="round"
-                            d="M9 8h6M9 12h6M9 16h4" />
-
-                    </svg>
-
-                    <span class="font-medium">
-                        Laporan Harian
-                    </span>
-
-                </a>
-
-
-                <!-- BUG / TESTING -->
-
-                <a
-                    href="{{ route('pembimbing.testing.index') }}"
-                    class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
-
-                    <!-- ICON BUG SAMA SEPERTI DASHBOARD PEMBIMBING -->
-
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.8">
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M12 3v3m0 12v3M3 12h3m12 0h3" />
-
-                        <circle
-                            cx="12"
-                            cy="12"
-                            r="4" />
-
-                    </svg>
-
-                    <span>
-                        Bug / Testing
-                    </span>
-
-                </a>
-
-
-                
-<!-- SARAN PERBAIKAN -->
-
-<a
-    href="{{ route('pembimbing.saran.index') }}"
-    class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white">
-
-
-                    <!-- ICON SARAN SAMA SEPERTI DASHBOARD PEMBIMBING -->
-
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        stroke-width="1.8">
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M9.5 18h5M10 21h4" />
-
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
-
-                    </svg>
-
-                    <span>
-                        Saran Perbaikan
-                    </span>
-
-                </a>
-
-            </nav>
-
-
-            <!-- PROFILE + LOGOUT -->
-
-            <div class="p-4 border-t border-white/10">
-
-                <div
-                    class="flex items-center gap-3 px-3 py-3 mb-2 rounded-xl bg-white/5 border border-white/5">
-
-                    <div
-                        class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center font-bold shadow-md">
-
-                        {{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}
-
-                    </div>
-
-                    <div class="min-w-0">
-
-                        <p class="text-sm font-semibold truncate">
-                            {{ auth()->user()->name ?? 'Pembimbing' }}
-                        </p>
-
-                        <p class="text-xs text-slate-400">
-                            Pembimbing
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <form
-                    method="POST"
-                    action="{{ route('logout') }}">
-
-                    @csrf
-
-                    <button
-                        type="submit"
-                        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition">
-
-                        <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
-
-                        <span>
-                            Keluar
-                        </span>
-
-                    </button>
-
-                </form>
-
-            </div>
-
-        </aside>
+        @include('pembimbing.partials.sidebar-menu')
 
 
         <!-- =====================================================
              MAIN
         ====================================================== -->
 
-        <main class="flex-1 lg:ml-72 min-w-0">
+        <main class="flex-1 lg:ml-60 min-w-0">
 
             <!-- TOP NAVBAR -->
 
-            <header
-                class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-
-                <div class="h-20 px-5 sm:px-8 flex items-center justify-between">
-
-                    <div>
-
-                        <p class="text-xs sm:text-sm text-slate-500">
-                            Sistem Informasi PKL
-                        </p>
-
-                        <h2 class="text-lg sm:text-xl font-bold text-slate-800">
-                            Laporan Harian
-                        </h2>
-
-                    </div>
-
-
-                    <div class="flex items-center gap-3">
-
-                        <div class="hidden sm:block text-right">
-
-                            <p class="text-sm font-semibold text-slate-800">
-                                {{ auth()->user()->name ?? 'Pembimbing' }}
-                            </p>
-
-                            <p class="text-xs text-slate-500">
-                                Pembimbing
-                            </p>
-
-                        </div>
-
-                        <div
-                            class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center font-bold shadow-md">
-
-                            {{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </header>
+            @include('pembimbing.partials.topbar', ['judul' => 'Laporan Harian'])
 
 
             <!-- CONTENT -->
 
-            <section class="p-5 sm:p-8">
+            <section class="p-4 sm:p-6">
 
                 <!-- HEADER -->
 
-                <div class="page-enter mb-7">
+                <div class="page-enter mb-6">
 
                     <div
-                        class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-6 sm:px-8 py-7 text-white shadow-lg shadow-blue-900/15">
+                        class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
 
                         <span
                             class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10">
@@ -423,15 +340,20 @@
 
                         <div class="relative z-10">
 
-                            <p class="text-sm text-blue-200 mb-2">
-                                Pembimbing
-                            </p>
+                            <div
+                                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
 
-                            <h1 class="text-2xl sm:text-3xl font-bold">
-                                Laporan Harian Siswa
+                                <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
+
+                                Aktivitas PKL
+
+                            </div>
+
+                            <h1 class="text-lg sm:text-xl font-bold">
+                                Laporan Harian Tester
                             </h1>
 
-                            <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-2xl">
+                            <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
                                 Pantau aktivitas PKL siswa berdasarkan kelompok dalam satu halaman.
                             </p>
 
@@ -445,12 +367,44 @@
                 <!-- FILTER -->
 
                 <div
-                    class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 mb-6 page-enter">
+                    class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 mb-4 page-enter">
 
                     <form
                         method="GET"
                         action="{{ route('pembimbing.laporan.index') }}"
-                        class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                        class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+
+                        <!-- SHOW (jumlah data) -->
+
+                        <div>
+
+                            <label
+                                for="show"
+                                class="block text-xs font-semibold text-slate-700 mb-1.5">
+
+                                Tampilkan
+                            </label>
+
+                            <select
+                                id="show"
+                                name="show"
+                                onchange="this.form.submit()"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs bg-white">
+
+                                @foreach([5, 10, 15, 25, 50, 100] as $opsi)
+
+                                <option
+                                    value="{{ $opsi }}"
+                                    {{ (int) $perPage === $opsi ? 'selected' : '' }}>
+                                    {{ $opsi }} data
+                                </option>
+
+                                @endforeach
+
+                            </select>
+
+                        </div>
+
 
                         <!-- SEARCH -->
 
@@ -458,7 +412,7 @@
 
                             <label
                                 for="search"
-                                class="block text-sm font-medium text-slate-700 mb-2">
+                                class="block text-xs font-semibold text-slate-700 mb-1.5">
 
                                 Cari Laporan
 
@@ -467,7 +421,7 @@
                             <div class="relative">
 
                                 <i
-                                    class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                                    class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
                                 </i>
 
                                 <input
@@ -476,7 +430,7 @@
                                     name="search"
                                     value="{{ request('search') }}"
                                     placeholder="Cari laporan..."
-                                    class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm">
+                                    class="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs">
 
                             </div>
 
@@ -489,7 +443,7 @@
 
                             <label
                                 for="kelompok"
-                                class="block text-sm font-medium text-slate-700 mb-2">
+                                class="block text-xs font-semibold text-slate-700 mb-1.5">
 
                                 Kelompok
 
@@ -499,7 +453,7 @@
                                 id="kelompok"
                                 name="kelompok"
                                 onchange="this.form.submit()"
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm bg-white">
+                                class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs bg-white">
 
                                 <option value="">
                                     Semua Kelompok
@@ -528,7 +482,7 @@
 
                             <label
                                 for="bulan"
-                                class="block text-sm font-medium text-slate-700 mb-2">
+                                class="block text-xs font-semibold text-slate-700 mb-1.5">
 
                                 Bulan
 
@@ -538,7 +492,7 @@
                                 id="bulan"
                                 name="bulan"
                                 onchange="this.form.submit()"
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm bg-white">
+                                class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs bg-white">
 
                                 <option value="">
                                     Semua Bulan
@@ -579,7 +533,7 @@
 
                             <button
                                 type="submit"
-                                class="px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
+                                class="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">
                                 Cari
                             </button>
 
@@ -594,7 +548,7 @@
 
                         <a
                             href="{{ route('pembimbing.laporan.index') }}"
-                            class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-600 transition">
+                            class="inline-flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-blue-600 transition">
 
                             <i class="fa-solid fa-rotate-left"></i>
 
@@ -611,161 +565,78 @@
 
                 <!-- TABLE -->
 
-                <div
-                    class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden page-enter">
+                <div class="lh-card page-enter">
 
-                    <!-- TABLE HEADER -->
+                    <!-- TAB BAR -->
 
-                    <div
-                        class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="lh-tabbar">
 
-                        <div>
-
-                            <h3 class="text-lg font-bold text-slate-900">
-                                Data Laporan Harian
-                            </h3>
-
-                            <p class="text-sm text-slate-500 mt-1">
-                                Daftar aktivitas PKL siswa yang masuk ke sistem.
-                            </p>
-
+                        <div class="lh-tabs">
+                            <span class="lh-tab">Daftar Laporan</span>
                         </div>
 
-
-                        <div
-                            class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-sm font-medium">
-
-                            <i class="fa-regular fa-file-lines"></i>
-
-                            {{ $laporans->total() }} laporan
-
-                        </div>
+                        <span class="lh-total">{{ $laporans->total() }} laporan</span>
 
                     </div>
 
+
+                    <div class="lh-body">
 
                     @if($laporans->count() > 0)
 
                     <!-- TABLE -->
 
-                    <div class="overflow-x-auto">
+                    <div class="lh-wrap">
 
-                        <table class="w-full min-w-[900px]">
+                        <table class="lh-table" id="lh-table">
 
                             <thead>
-
-                                <tr class="bg-slate-50 border-b border-slate-200">
-
-                                    <th
-                                        class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 w-16">
-                                        No
-                                    </th>
-
-                                    <th
-                                        class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 w-36">
-                                        Tanggal
-                                    </th>
-
-                                    <th
-                                        class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 w-48">
-                                        Kelompok
-                                    </th>
-
-                                    <th
-                                        class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                        Hal yang Dilakukan
-                                    </th>
-
-                                    <th
-                                        class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                        Penjelasan
-                                    </th>
-
-                                    <th
-                                        class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 w-32">
-                                        Aksi
-                                    </th>
-
+                                <tr>
+                                    <th class="lh-sortable" data-type="num" style="width:48px">No <span
+                                            class="lh-sort">&uarr;&darr;</span></th>
+                                    <th class="lh-sortable" data-type="text">Tanggal <span
+                                            class="lh-sort">&uarr;&darr;</span></th>
+                                    <th class="lh-sortable" data-type="text">Kelompok <span
+                                            class="lh-sort">&uarr;&darr;</span></th>
+                                    <th class="lh-sortable" data-type="text">Hal yang Dilakukan <span
+                                            class="lh-sort">&uarr;&darr;</span></th>
+                                    <th class="lh-sortable" data-type="text">Penjelasan <span
+                                            class="lh-sort">&uarr;&darr;</span></th>
+                                    <th style="width:50px">Action</th>
                                 </tr>
-
                             </thead>
 
+                            <tbody>
+                                @foreach ($laporans as $index => $laporan)
+                                    <tr>
+                                        <td class="lh-no" data-sort="{{ $laporans->firstItem() + $index }}">
+                                            {{ $laporans->firstItem() + $index }}
+                                        </td>
 
-                            <tbody class="divide-y divide-slate-100">
+                                        <td class="lh-date"
+                                            data-sort="{{ \Carbon\Carbon::parse($laporan->tanggal)->format('Y-m-d') }}">
+                                            {{ \Carbon\Carbon::parse($laporan->tanggal)->format('d/m/Y') }}
+                                        </td>
 
-                                @foreach($laporans as $laporan)
+                                        <td>{{ $laporan->user->kelompok ?? '-' }}</td>
 
-                                <tr class="table-row">
+                                        <td class="lh-judul">{{ $laporan->judul }}</td>
 
-                                    <td class="px-6 py-4 text-sm text-slate-500">
-                                        {{ $laporans->firstItem() + $loop->index }}
-                                    </td>
+                                        <td class="lh-isi">{{ $laporan->kegiatan }}</td>
 
-
-                                    {{-- TANGGAL --}}
-                                    <td class="px-6 py-4">
-
-                                        <p class="text-sm font-medium text-slate-700">
-                                            {{ $laporan->tanggal->format('d/m/Y') }}
-                                        </p>
-
-                                    </td>
-
-
-                                    {{-- KELOMPOK --}}
-                                    <td class="px-6 py-4">
-
-                                        <div class="min-w-0">
-
-                                            <p class="text-sm font-semibold text-slate-800 truncate">
-                                                {{ $laporan->user->kelompok ?? '-' }}
-                                            </p>
-
-                                            <p class="text-xs text-slate-400">
-                                                Kelompok PKL
-                                            </p>
-
-                                        </div>
-
-                                    </td>
-
-
-                                    <td class="px-6 py-4">
-
-                                        <p class="text-sm font-medium text-slate-800">
-                                            {{ $laporan->judul }}
-                                        </p>
-
-                                    </td>
-
-
-                                    <td class="px-6 py-4">
-
-                                        <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
-                                            {{ $laporan->kegiatan }}
-                                        </p>
-
-                                    </td>
-
-
-                                    <td class="px-6 py-4 text-center">
-
-                                        <a
-                                            href="{{ route('pembimbing.laporan.show', $laporan) }}"
-                                            class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white text-sm font-medium transition">
-
-                                            <i class="fa-regular fa-eye"></i>
-
-                                            Detail
-
-                                        </a>
-
-                                    </td>
-
-                                </tr>
-
+                                        <td class="lh-act">
+                                            <a href="{{ route('pembimbing.laporan.show', $laporan) }}"
+                                                class="lh-btn lh-view" title="Lihat Detail">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+                                                    <circle cx="12" cy="12" r="2.5" />
+                                                </svg>
+                                            </a>
+                                        </td>
+                                    </tr>
                                 @endforeach
-
                             </tbody>
 
                         </table>
@@ -773,71 +644,87 @@
                     </div>
 
 
-                    <!-- PAGINATION -->
+                    {{-- FOOTER: info + pagination (sama seperti tester) --}}
+                    @php
+                        $halaman = $laporans->currentPage();
+                        $terakhir = $laporans->lastPage();
+                        $awal = max(1, $halaman - 2);
+                        $akhir = min($terakhir, $halaman + 2);
+                    @endphp
 
-                    <div
-                        class="px-6 py-5 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                    <div class="lh-foot">
 
-                        <!-- TAMPILKAN DATA -->
+                        <p>
+                            Menampilkan
+                            <strong>{{ $laporans->firstItem() }}</strong>
+                            sampai
+                            <strong>{{ $laporans->lastItem() }}</strong>
+                            dari
+                            <strong>{{ $laporans->total() }}</strong>
+                            laporan
+                        </p>
 
-                        <div class="flex items-center gap-2 text-sm text-slate-500 whitespace-nowrap">
+                        @if ($laporans->hasPages())
+                            <nav class="lh-pager" aria-label="Pagination">
 
-                            <span>
-                                Tampilkan
-                            </span>
+                                @if ($laporans->onFirstPage())
+                                    <span class="lh-pg off">Previous</span>
+                                @else
+                                    <a href="{{ $laporans->previousPageUrl() }}" class="lh-pg">Previous</a>
+                                @endif
 
-                            <select
-                                onchange="window.location.href = this.value"
-                                class="w-20 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                @if ($awal > 1)
+                                    <a href="{{ $laporans->url(1) }}" class="lh-pg num">1</a>
+                                    @if ($awal > 2)
+                                        <span class="lh-dots">&hellip;</span>
+                                    @endif
+                                @endif
 
-                                @foreach([5, 10, 15, 25] as $option)
+                                @for ($p = $awal; $p <= $akhir; $p++)
+                                    @if ($p === $halaman)
+                                        <span class="lh-pg num on">{{ $p }}</span>
+                                    @else
+                                        <a href="{{ $laporans->url($p) }}"
+                                            class="lh-pg num">{{ $p }}</a>
+                                    @endif
+                                @endfor
 
-                                <option
-                                    value="{{ request()->fullUrlWithQuery(['show' => $option, 'page' => 1]) }}"
-                                    {{ $perPage == $option ? 'selected' : '' }}>
+                                @if ($akhir < $terakhir)
+                                    @if ($akhir < $terakhir - 1)
+                                        <span class="lh-dots">&hellip;</span>
+                                    @endif
+                                    <a href="{{ $laporans->url($terakhir) }}"
+                                        class="lh-pg num">{{ $terakhir }}</a>
+                                @endif
 
-                                    {{ $option }}
+                                @if ($laporans->hasMorePages())
+                                    <a href="{{ $laporans->nextPageUrl() }}" class="lh-pg">Next</a>
+                                @else
+                                    <span class="lh-pg off">Next</span>
+                                @endif
 
-                                </option>
-
-                                @endforeach
-
-                            </select>
-
-                            <span>
-                                data per halaman
-                            </span>
-
-                        </div>
-
-
-                        <!-- NOMOR HALAMAN -->
-
-                        <div class="flex items-center justify-center lg:justify-end w-full lg:w-auto overflow-x-auto">
-
-                            {{ $laporans->links() }}
-
-                        </div>
+                            </nav>
+                        @endif
 
                     </div>
                     @else
 
                     <!-- EMPTY STATE -->
 
-                    <div class="px-6 py-20 text-center">
+                    <div class="px-5 py-12 text-center">
 
                         <div
-                            class="w-20 h-20 mx-auto rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center">
+                            class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center">
 
-                            <i class="fa-regular fa-folder-open text-3xl"></i>
+                            <i class="fa-regular fa-folder-open text-2xl"></i>
 
                         </div>
 
-                        <h4 class="mt-5 text-base font-semibold text-slate-700">
+                        <h4 class="mt-4 text-sm font-semibold text-slate-700">
                             Belum Ada Laporan
                         </h4>
 
-                        <p class="text-sm text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
+                        <p class="text-xs text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
 
                             @if(request()->hasAny(['search', 'kelompok', 'bulan']))
 
@@ -845,7 +732,7 @@
 
                             @else
 
-                            Belum ada laporan harian dari siswa yang masuk ke sistem.
+                            Belum ada laporan harian dari tester yang masuk ke sistem.
 
                             @endif
 
@@ -855,7 +742,7 @@
 
                         <a
                             href="{{ route('pembimbing.laporan.index') }}"
-                            class="inline-flex items-center gap-2 mt-5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+                            class="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
 
                             <i class="fa-solid fa-rotate-left"></i>
 
@@ -869,14 +756,59 @@
 
                     @endif
 
+                    </div>
+
                 </div>
+
+
+                {{-- Urutkan baris di halaman yang sedang tampil (sama seperti tester) --}}
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        var table = document.getElementById('lh-table');
+                        if (!table) return;
+
+                        var tbody = table.querySelector('tbody');
+
+                        table.querySelectorAll('thead th.lh-sortable').forEach(function(th, colIndex) {
+                            th.addEventListener('click', function() {
+                                var arah = th.classList.contains('asc') ? 'desc' : 'asc';
+
+                                table.querySelectorAll('thead th.lh-sortable').forEach(function(x) {
+                                    x.classList.remove('asc', 'desc');
+                                });
+                                th.classList.add(arah);
+
+                                var numerik = th.getAttribute('data-type') === 'num';
+                                var baris = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+
+                                function nilai(tr) {
+                                    var td = tr.children[colIndex];
+                                    var v = td.getAttribute('data-sort');
+                                    if (v === null) v = td.textContent.trim();
+                                    return numerik ? parseFloat(v) : v.toLowerCase();
+                                }
+
+                                baris.sort(function(a, b) {
+                                    var x = nilai(a),
+                                        y = nilai(b);
+                                    var hasil = numerik ? x - y : x.localeCompare(y, 'id');
+                                    return arah === 'asc' ? hasil : -hasil;
+                                });
+
+                                baris.forEach(function(tr) {
+                                    tbody.appendChild(tr);
+                                });
+                            });
+                        });
+                    });
+                </script>
 
 
                 <!-- FOOTER -->
 
                 <div class="mt-8 text-center">
 
-                    <p class="text-xs text-slate-400">
+                    <p class="text-[10px] text-slate-400">
                         Sistem Informasi Laporan PKL • 2026
                     </p>
 

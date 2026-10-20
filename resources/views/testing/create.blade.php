@@ -210,6 +210,7 @@
 
                 <div class="grid">
 
+
                     {{-- PERUSAHAAN --}}
                     <div class="form-group">
                         <label for="testing_company_id">Perusahaan</label>
@@ -219,9 +220,8 @@
 
                             @foreach ($companies as $company)
                                 <option value="{{ $company->id }}"
-                                    {{ old('testing_company_id', $selectedCompanyId) == $company->id ? 'selected' : '' }}>
-                                    {{ $company->nama_pt }}
-                                    ({{ strtoupper($company->singkatan) }})
+                                    {{ old('testing_company_id', $selectedCompanyId ?? request('company')) == $company->id ? 'selected' : '' }}>
+                                    {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
                                 </option>
                             @endforeach
                         </select>
@@ -230,6 +230,7 @@
                             <div class="error">{{ $message }}</div>
                         @enderror
                     </div>
+
 
                     {{-- MODUL --}}
                     <div class="form-group">
@@ -328,7 +329,7 @@
 
                     {{-- TESTER OTOMATIS --}}
                     <div class="form-group">
-                        <label for="tester_name">Tester Name</label>
+                        <label for="tester_name">Nama Tester (terkunci)</label>
 
                         <input type="text" id="tester_name" value="{{ auth()->user()->name }}" readonly>
 
@@ -373,7 +374,13 @@
 
                 {{-- BUTTON --}}
                 <div class="actions">
-                    <a href="{{ route('siswa.testing.index', $selectedCompanyId ? ['company' => $selectedCompanyId] : []) }}"
+                    <a href="{{ route(
+                        'siswa.testing.index',
+                        array_filter([
+                            'jenis' => 'bug',
+                            'company' => $selectedCompanyId ?? request('company'),
+                        ]),
+                    ) }}"
                         class="btn cancel">
                         Batal
                     </a>

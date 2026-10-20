@@ -13,25 +13,32 @@ class SaranPerbaikanController extends Controller
 {
     /**
      * Menampilkan saran perbaikan berdasarkan kelompok siswa.
+     * Halaman utama sekarang menggunakan halaman gabungan Bug / Request.
      */
     public function index(Request $request): View
     {
-        $saran = SaranPerbaikan::with(['user', 'catatanPembimbing.pembimbing'])
-            ->whereHas('user', function ($q) {
-                $q->where('kelompok', Auth::user()->kelompok);
-            })
-            ->when($request->filled('cari'), function ($query) use ($request) {
-                $keyword = $request->input('cari');
+        $kelompok = Auth::user()->kelompok;
 
-                $query->where(function ($q) use ($keyword) {
-                    $q->where('pt', 'like', "%{$keyword}%")
-                        ->orWhere('fitur', 'like', "%{$keyword}%")
-                        ->orWhere('temuan', 'like', "%{$keyword}%")
-                        ->orWhere('saran', 'like', "%{$keyword}%");
+        $cari = $request->input('cari', '');
+        $statusFilter = $request->input('status', '');
+
+        $saran = SaranPerbaikan::with([
+            'user',
+            'catatanPembimbing.pembimbing',
+        ])
+            ->whereHas('user', function ($query) use ($kelompok) {
+                $query->where('kelompok', $kelompok);
+            })
+            ->when($cari !== '', function ($query) use ($cari) {
+                $query->where(function ($q) use ($cari) {
+                    $q->where('pt', 'like', "%{$cari}%")
+                        ->orWhere('fitur', 'like', "%{$cari}%")
+                        ->orWhere('temuan', 'like', "%{$cari}%")
+                        ->orWhere('saran', 'like', "%{$cari}%");
                 });
             })
-            ->when($request->filled('status'), function ($query) use ($request) {
-                $query->where('status', $request->input('status'));
+            ->when($statusFilter !== '', function ($query) use ($statusFilter) {
+                $query->where('status', $statusFilter);
             })
             ->latest()
             ->paginate(10)
@@ -39,8 +46,8 @@ class SaranPerbaikanController extends Controller
 
         return view('siswa.saran.index', [
             'saran' => $saran,
-            'cari' => $request->input('cari'),
-            'statusFilter' => $request->input('status'),
+            'cari' => $cari,
+            'statusFilter' => $statusFilter,
         ]);
     }
 
@@ -69,14 +76,13 @@ class SaranPerbaikanController extends Controller
             'saran.required' => 'Saran perbaikan wajib diisi.',
         ]);
 
-        // Simpan siapa yang membuat saran
         $data['user_id'] = Auth::id();
 
         SaranPerbaikan::create($data);
 
         return redirect()
-            ->route('siswa.saran.index')
-            ->with('status', 'Saran perbaikan berhasil ditambahkan.');
+            ->route('siswa.testing.index', ['jenis' => 'saran'])
+            ->with('success', 'Saran perbaikan berhasil disimpan.');
     }
 
     /**
@@ -84,10 +90,9 @@ class SaranPerbaikanController extends Controller
      */
     public function edit(SaranPerbaikan $saran): View
     {
-        // Hanya boleh edit data dari kelompok yang sama
         abort_if(
-            !$saran->user ||
-            $saran->user->kelompok !== Auth::user()->kelompok,
+            ! $saran->user ||
+                $saran->user->kelompok !== Auth::user()->kelompok,
             403,
             'Kamu tidak memiliki akses untuk mengedit data ini.'
         );
@@ -104,10 +109,9 @@ class SaranPerbaikanController extends Controller
         Request $request,
         SaranPerbaikan $saran
     ): RedirectResponse {
-        // Hanya boleh mengubah data dari kelompok yang sama
         abort_if(
-            !$saran->user ||
-            $saran->user->kelompok !== Auth::user()->kelompok,
+            ! $saran->user ||
+                $saran->user->kelompok !== Auth::user()->kelompok,
             403,
             'Kamu tidak memiliki akses untuk mengubah data ini.'
         );
@@ -124,8 +128,7 @@ class SaranPerbaikanController extends Controller
             'saran.required' => 'Saran perbaikan wajib diisi.',
         ]);
 
-        // (Opsional) Setelah siswa memperbaiki saran yang diminta revisi,
-        // kembalikan ke "Menunggu Review" supaya pembimbing me-review ulang.
+        // Jika sebelumnya diminta revisi, ajukan kembali untuk ditinjau.
         if ($saran->status === 'perlu_revisi') {
             $data['status'] = 'menunggu_review';
         }
@@ -133,8 +136,8 @@ class SaranPerbaikanController extends Controller
         $saran->update($data);
 
         return redirect()
-            ->route('siswa.saran.index')
-            ->with('status', 'Saran perbaikan berhasil diperbarui.');
+            ->route('siswa.testing.index', ['jenis' => 'saran'])
+            ->with('success', 'Saran perbaikan berhasil diperbarui.');
     }
 
     /**
@@ -142,10 +145,9 @@ class SaranPerbaikanController extends Controller
      */
     public function destroy(SaranPerbaikan $saran): RedirectResponse
     {
-        // Hanya boleh menghapus data dari kelompok yang sama
         abort_if(
-            !$saran->user ||
-            $saran->user->kelompok !== Auth::user()->kelompok,
+            ! $saran->user ||
+                $saran->user->kelompok !== Auth::user()->kelompok,
             403,
             'Kamu tidak memiliki akses untuk menghapus data ini.'
         );
@@ -153,7 +155,7 @@ class SaranPerbaikanController extends Controller
         $saran->delete();
 
         return redirect()
-            ->route('siswa.saran.index')
-            ->with('status', 'Saran perbaikan berhasil dihapus.');
+            ->route('siswa.testing.index', ['jenis' => 'saran'])
+            ->with('success', 'Saran perbaikan berhasil dihapus.');
     }
 }

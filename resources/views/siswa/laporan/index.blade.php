@@ -526,7 +526,7 @@
                         </p>
 
                         <p class="text-[10px] text-slate-400">
-                            Siswa
+                            Tester
                         </p>
                     </div>
                 </div>
@@ -589,7 +589,7 @@
                             </p>
 
                             <p class="text-[9px] text-slate-500 leading-tight mt-0.5">
-                                Siswa PKL
+                                Tester PKL
                             </p>
                         </div>
 

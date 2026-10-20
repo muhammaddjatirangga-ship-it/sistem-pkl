@@ -72,219 +72,17 @@
 {{-- =====================================================
     SIDEBAR
 ====================================================== --}}
-<aside class="hidden lg:flex w-72 bg-gradient-to-b from-[#0b1f3a] via-[#0d2a50] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
-
-    {{-- LOGO PT MIU --}}
-    <div class="h-20 flex items-center px-6 border-b border-white/10">
-        <div class="w-11 h-11 rounded-xl bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center mr-3 p-1.5 flex-shrink-0">
-
-            <img src="{{ asset('images/logo pt miu.png') }}"
-                 alt="Logo PT"
-                 class="w-full h-full object-contain"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-
-            <div class="hidden w-full h-full items-center justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     class="w-6 h-6"
-                     fill="none"
-                     viewBox="0 0 24 24"
-                     stroke="#0b376c"
-                     stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-5 9 5-9 5-9-5z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12v4.5c0 .83 2.69 3 6 3s6-2.17 6-3V12"/>
-                    <path stroke-linecap="round" d="M21 11v5"/>
-                </svg>
-            </div>
-
-        </div>
-
-        <div class="min-w-0">
-            <h1 class="font-bold text-sm leading-tight tracking-tight truncate">
-                PT Mitra Inovasi Unggul
-            </h1>
-            <p class="text-xs text-blue-300 mt-1">
-                Sistem Informasi PKL
-            </p>
-        </div>
-    </div>
-
-    {{-- MENU SIDEBAR --}}
-    <nav class="flex-1 px-4 py-6 space-y-2">
-
-        <p class="px-3 mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Menu Utama
-        </p>
-
-        {{-- DASHBOARD --}}
-        <a href="{{ route('pembimbing.dashboard') }}"
-           class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
-
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 class="w-5 h-5 flex-shrink-0"
-                 fill="none"
-                 viewBox="0 0 24 24"
-                 stroke="currentColor"
-                 stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 10v10h14V10" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20v-6h6v6" />
-            </svg>
-
-            <span>Dashboard</span>
-        </a>
-
-        {{-- LAPORAN HARIAN --}}
-        <a href="{{ route('pembimbing.laporan.index') }}"
-           class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
-
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 class="w-5 h-5 flex-shrink-0"
-                 fill="none"
-                 viewBox="0 0 24 24"
-                 stroke="currentColor"
-                 stroke-width="1.8">
-                <path stroke-linecap="round" d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-                <path stroke-linecap="round" d="M9 8h6M9 12h6M9 16h4" />
-            </svg>
-
-            <span>Laporan Harian</span>
-        </a>
-
-        {{-- BUG / TESTING - AKTIF --}}
-        <a href="{{ route('pembimbing.testing.index') }}"
-           class="relative flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-900/30 transition">
-
-            <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-r-full"></span>
-
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 class="w-5 h-5 flex-shrink-0"
-                 fill="none"
-                 viewBox="0 0 24 24"
-                 stroke="currentColor"
-                 stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3" />
-                <circle cx="12" cy="12" r="4" />
-            </svg>
-
-            <span class="font-medium text-sm">Bug / Testing</span>
-        </a>
-
-        {{-- SARAN PERBAIKAN --}}
-        <a href="{{ route('pembimbing.saran.index') }}"
-           class="menu-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
-
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 class="w-5 h-5 flex-shrink-0"
-                 fill="none"
-                 viewBox="0 0 24 24"
-                 stroke="currentColor"
-                 stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 18h5M10 21h4" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 15.5c-1.25-1-2-2.53-2-4.25a6 6 0 1112 0c0 1.72-.75 3.25-2 4.25-.8.64-1 1.18-1 2H9c0-.82-.2-1.36-1-2z" />
-            </svg>
-
-            <span>Saran Perbaikan</span>
-        </a>
-
-    </nav>
-
-    {{-- PROFIL PEMBIMBING & KELUAR --}}
-    <div class="p-4 border-t border-white/10">
-
-        <div class="flex items-center gap-3 px-3 py-3 mb-2 rounded-xl bg-white/5 border border-white/5">
-
-            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center font-bold shadow-md flex-shrink-0">
-                {{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}
-            </div>
-
-            <div class="min-w-0">
-                <p class="text-sm font-semibold truncate">
-                    {{ auth()->user()->name ?? 'Pembimbing' }}
-                </p>
-                <p class="text-xs text-slate-400">
-                    Pembimbing
-                </p>
-            </div>
-
-        </div>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-
-            <button type="submit"
-                    class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition">
-
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     class="w-5 h-5 flex-shrink-0"
-                     fill="none"
-                     viewBox="0 0 24 24"
-                     stroke="currentColor"
-                     stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5M15 12H3" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3h6a2 2 0 012 2v14a2 2 0 01-2 2h-6" />
-                </svg>
-
-                <span>Keluar</span>
-            </button>
-        </form>
-
-    </div>
-
-</aside>
+@include('pembimbing.partials.sidebar-menu')
 
 
     {{-- MAIN --}}
 
-    <main class="flex-1 lg:ml-72 min-w-0">
+    <main class="flex-1 lg:ml-60 min-w-0">
 
 
         {{-- TOP NAVBAR --}}
 
-        <header
-            class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200"
-        >
-
-            <div class="h-20 px-5 sm:px-8 flex items-center justify-between">
-
-                <div>
-
-                    <p class="text-xs sm:text-sm text-slate-500">
-                        Sistem Informasi PKL
-                    </p>
-
-                    <h2 class="text-lg sm:text-xl font-bold text-slate-800">
-                        Bug / Testing
-                    </h2>
-
-                </div>
-
-
-                <div class="flex items-center gap-3">
-
-                    <div class="hidden sm:block text-right">
-
-                        <p class="text-sm font-semibold text-slate-800">
-                            {{ auth()->user()->name ?? 'Pembimbing' }}
-                        </p>
-
-                        <p class="text-xs text-slate-500">
-                            Pembimbing
-                        </p>
-
-                    </div>
-
-                    <div
-                        class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center font-bold shadow-md"
-                    >
-                        {{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}
-                    </div>
-
-                </div>
-
-            </div>
-
-        </header>
+        @include('pembimbing.partials.topbar', ['judul' => 'Bug / Testing'])
 
 
         {{-- CONTENT --}}
@@ -311,11 +109,11 @@
                     <div class="relative z-10">
 
                         <p class="text-sm text-blue-200 mb-2">
-                            Pembimbing
+                            PM
                         </p>
 
                         <h1 class="text-2xl sm:text-3xl font-bold">
-                            Bug / Testing Siswa
+                            Bug / Testing Tester
                         </h1>
 
                         <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-2xl">
@@ -511,41 +309,45 @@
                     </div>
 
 
-                    {{-- SEVERITY --}}
+                    {{-- LEVEL --}}
 
                     <div>
 
                         <label
-                            for="severity"
+                            for="level"
                             class="block text-sm font-medium text-slate-700 mb-2"
                         >
-                            Severity
+                            Level
                         </label>
 
                         <select
-                            id="severity"
-                            name="severity"
+                            id="level"
+                            name="level"
                             class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm bg-white"
                         >
 
                             <option value="">
-                                Semua Severity
+                                Semua Level
                             </option>
 
-                            <option value="Low" {{ request('severity') === 'Low' ? 'selected' : '' }}>
-                                Low
+                            <option value="Level 1" {{ request('level') === 'Level 1' ? 'selected' : '' }}>
+                                Level 1
                             </option>
 
-                            <option value="Medium" {{ request('severity') === 'Medium' ? 'selected' : '' }}>
-                                Medium
+                            <option value="Level 2" {{ request('level') === 'Level 2' ? 'selected' : '' }}>
+                                Level 2
                             </option>
 
-                            <option value="High" {{ request('severity') === 'High' ? 'selected' : '' }}>
-                                High
+                            <option value="Level 3" {{ request('level') === 'Level 3' ? 'selected' : '' }}>
+                                Level 3
                             </option>
 
-                            <option value="Critical" {{ request('severity') === 'Critical' ? 'selected' : '' }}>
-                                Critical
+                            <option value="Level 4" {{ request('level') === 'Level 4' ? 'selected' : '' }}>
+                                Level 4
+                            </option>
+
+                            <option value="Level 5" {{ request('level') === 'Level 5' ? 'selected' : '' }}>
+                                Level 5
                             </option>
 
                         </select>
@@ -614,7 +416,7 @@
                     'search',
                     'kelompok',
                     'pt',
-                    'severity',
+                    'level',
                     'priority'
                 ]))
 
@@ -638,6 +440,65 @@
             </div>
 
 
+            {{-- MASTER MODUL --}}
+
+            <div
+                class="bg-white border border-slate-200 rounded-2xl shadow-sm mb-6 px-5 py-4 page-enter"
+            >
+
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+
+                    <div>
+
+                        <h3 class="text-sm font-bold text-slate-900">
+                            Tambah Modul
+                        </h3>
+
+                        <p class="text-xs text-slate-500 mt-1">
+                            Modul baru langsung bisa dipilih saat membuat order.
+                        </p>
+
+                    </div>
+
+                    <form
+                        action="{{ route('pembimbing.modul.store') }}"
+                        method="POST"
+                        class="flex flex-col sm:flex-row gap-2 w-full lg:max-w-xl"
+                    >
+
+                        @csrf
+
+                        <input
+                            type="text"
+                            name="nama"
+                            value="{{ old('nama') }}"
+                            placeholder="Contoh: Document BC"
+                            required
+                            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm"
+                        >
+
+                        <button
+                            type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition"
+                        >
+                            Tambah Modul
+                        </button>
+
+                    </form>
+
+                </div>
+
+                @error('nama')
+
+                    <p class="mt-2 text-xs text-red-600">
+                        {{ $message }}
+                    </p>
+
+                @enderror
+
+            </div>
+
+
             {{-- TABLE --}}
 
             <div
@@ -655,7 +516,7 @@
                         </h3>
 
                         <p class="text-sm text-slate-500 mt-1">
-                            Daftar laporan testing siswa yang masuk ke sistem.
+                            Daftar laporan testing tester yang masuk ke sistem.
                         </p>
 
                     </div>
@@ -704,7 +565,7 @@
                                     </th>
 
                                     <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 w-28">
-                                        Severity
+                                        Level
                                     </th>
 
                                     <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 w-28">
@@ -746,7 +607,7 @@
                                             </p>
 
                                             <p class="text-xs text-slate-400 mt-1">
-                                                {{ $testing->user->name ?? 'Siswa' }}
+                                                {{ $testing->user->name ?? 'Tester' }}
                                             </p>
 
                                         </td>
@@ -789,22 +650,25 @@
                                         </td>
 
 
-                                        {{-- SEVERITY --}}
+                                        {{-- LEVEL --}}
 
                                         <td class="px-6 py-4 text-center">
 
                                             @php
 
-                                                $severityClass = match ($testing->severity) {
+                                                $levelClass = match ($testing->level) {
 
-                                                    'Critical'
+                                                    'Level 5'
                                                         => 'bg-red-100 text-red-700',
 
-                                                    'High'
+                                                    'Level 4'
                                                         => 'bg-orange-100 text-orange-700',
 
-                                                    'Medium'
+                                                    'Level 3'
                                                         => 'bg-yellow-100 text-yellow-700',
+
+                                                    'Level 2'
+                                                        => 'bg-blue-100 text-blue-700',
 
                                                     default
                                                         => 'bg-emerald-100 text-emerald-700',
@@ -814,9 +678,9 @@
                                             @endphp
 
                                             <span
-                                                class="inline-flex px-2.5 py-1 rounded-lg text-xs font-semibold {{ $severityClass }}"
+                                                class="inline-flex px-2.5 py-1 rounded-lg text-xs font-semibold {{ $levelClass }}"
                                             >
-                                                {{ $testing->severity }}
+                                                {{ $testing->level }}
                                             </span>
 
                                         </td>
@@ -898,7 +762,7 @@
                                                     'kelompok' => request('kelompok'),
                                                     'search' => request('search'),
                                                     'pt' => request('pt'),
-                                                    'severity' => request('severity'),
+                                                    'level' => request('level'),
                                                     'priority' => request('priority'),
                                                 ]) }}"
                                                 class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white text-sm font-medium transition"
@@ -993,7 +857,7 @@
                                 'search',
                                 'kelompok',
                                 'pt',
-                                'severity',
+                                'level',
                                 'priority'
                             ]))
 
@@ -1001,7 +865,7 @@
 
                             @else
 
-                                Belum ada laporan testing dari siswa yang masuk ke sistem.
+                                Belum ada laporan testing dari tester yang masuk ke sistem.
 
                             @endif
 
@@ -1012,7 +876,7 @@
                             'search',
                             'kelompok',
                             'pt',
-                            'severity',
+                            'level',
                             'priority'
                         ]))
 
@@ -1040,7 +904,7 @@
 
             <div class="mt-8 text-center">
 
-                <p class="text-xs text-slate-400">
+                <p class="text-[10px] text-slate-400">
                     Sistem Informasi Laporan PKL • 2026
                 </p>
 

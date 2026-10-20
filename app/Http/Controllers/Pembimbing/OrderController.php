@@ -1,0 +1,301 @@
+<?php
+
+namespace App\Http\Controllers\Pembimbing;
+
+use App\Http\Controllers\Controller;
+use App\Models\Modul;
+use App\Models\Order;
+use App\Models\OrderComment;
+use App\Models\SaranPerbaikan;
+use App\Models\Testing;
+use App\Models\TestingCompany;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class OrderController extends Controller
+{
+    private const LEVELS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
+
+    private const PRIORITIES = ['Low', 'Medium', 'High'];
+
+    public function index(Request $request): View
+    {
+        $jenis = $request->query('jenis', 'bug');
+
+        if (! in_array($jenis, ['bug', 'saran'], true)) {
+            $jenis = 'bug';
+        }
+
+        $cari = $request->input('cari', '');
+        $statusFilter = $request->input('status', '');
+        $companyFilter = $request->input('company', '');
+
+        $orders = null;
+        $saran = null;
+
+        if ($jenis === 'saran') {
+            $saran = SaranPerbaikan::query()
+                ->with(['user', 'reviewer', 'catatanPembimbing.pembimbing'])
+                ->when($cari !== '', function ($query) use ($cari) {
+                    $query->where(function ($subQuery) use ($cari) {
+                        $subQuery->where('pt', 'like', "%{$cari}%")
+                            ->orWhere('fitur', 'like', "%{$cari}%")
+                            ->orWhere('temuan', 'like', "%{$cari}%")
+                            ->orWhere('saran', 'like', "%{$cari}%")
+                            ->orWhereHas('user', function ($userQuery) use ($cari) {
+                                $userQuery->where('name', 'like', "%{$cari}%");
+                            });
+                    });
+                })
+                ->when($statusFilter !== '', function ($query) use ($statusFilter) {
+                    $query->where('status', $statusFilter);
+                })
+                ->latest()
+                ->paginate(10)
+                ->withQueryString();
+        } else {
+            $query = Order::query()
+                ->with(['testingCompany', 'programmer', 'creator'])
+                ->latest('id');
+
+            if ($statusFilter !== '') {
+                $query->where('status', $statusFilter);
+            }
+
+            if ($companyFilter !== '') {
+                $query->where('testing_company_id', $companyFilter);
+            }
+
+            if ($cari !== '') {
+                $query->where(function ($subQuery) use ($cari) {
+                    $subQuery->where('no_order', 'like', "%{$cari}%")
+                        ->orWhere('modul', 'like', "%{$cari}%")
+                        ->orWhere('feature', 'like', "%{$cari}%")
+                        ->orWhere('laporan_testing', 'like', "%{$cari}%");
+                });
+            }
+
+            $orders = $query->paginate(10)->withQueryString();
+        }
+
+        return view('pembimbing.orders.index', [
+            'jenis' => $jenis,
+            'orders' => $orders,
+            'saran' => $saran,
+            'companies' => TestingCompany::orderBy('nama_pt')->get(),
+            'statusFilter' => $statusFilter,
+            'companyFilter' => $companyFilter,
+            'cari' => $cari,
+        ]);
+    }
+
+    /**
+     * Form order. Jika diakses dari tombol approve temuan, data ikut terisi.
+     */
+    public function create(Request $request): View|RedirectResponse
+    {
+        $testing = null;
+
+        if ($request->filled('testing')) {
+            $testing = Testing::query()
+                ->with(['testingCompany', 'user'])
+                ->findOrFail($request->integer('testing'));
+
+            abort_unless(
+                $testing->user !== null && $testing->user->role === 'siswa',
+                404
+            );
+
+            if ($testing->order) {
+                return redirect()
+                    ->route('pembimbing.orders.show', $testing->order)
+                    ->with('error', 'Temuan ini sudah memiliki order.');
+            }
+        }
+
+        return view('pembimbing.orders.create', [
+            'testing' => $testing,
+            'companies' => TestingCompany::orderBy('nama_pt')->get(),
+            'programmers' => $this->programmers(),
+            'moduls' => Modul::orderBy('nama')->pluck('nama'),
+            'levels' => self::LEVELS,
+            'priorities' => self::PRIORITIES,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateOrder($request);
+
+        if (! empty($validated['testing_id'])) {
+            $existingOrder = Order::query()
+                ->where('testing_id', $validated['testing_id'])
+                ->first();
+
+            if ($existingOrder) {
+                return redirect()
+                    ->route('pembimbing.orders.show', $existingOrder)
+                    ->with('error', 'Temuan ini sudah memiliki order.');
+            }
+        }
+
+        $order = DB::transaction(function () use ($validated) {
+            $company = TestingCompany::findOrFail($validated['testing_company_id']);
+
+            $order = Order::create([
+                'no_order' => Order::generateNoOrder($company->id, $company->singkatan),
+                'testing_id' => $validated['testing_id'] ?? null,
+                'testing_company_id' => $company->id,
+                'created_by' => Auth::id(),
+                'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
+                'modul' => $validated['modul'],
+                'feature' => $validated['feature'],
+                'laporan_testing' => $validated['laporan_testing'],
+                'level' => $validated['level'],
+                'priority' => $validated['priority'],
+                'status' => Order::STATUS_ONGOING,
+                'weekly_meeting_status' => Order::WEEKLY_NOT_DISCUSSED,
+                'deadline' => $validated['deadline'] ?? null,
+                'approved_at' => now(),
+            ]);
+
+            if (! empty($validated['testing_id'])) {
+                Testing::query()
+                    ->whereKey($validated['testing_id'])
+                    ->update([
+                        'approval_status' => Testing::APPROVAL_APPROVED,
+                        'approved_by' => Auth::id(),
+                        'approved_at' => now(),
+                    ]);
+            }
+
+            return $order;
+        });
+
+        return redirect()
+            ->route('pembimbing.orders.show', $order)
+            ->with('success', 'Order '.$order->no_order.' berhasil dibuat.');
+    }
+
+    public function show(Order $order): View
+    {
+        $order->load([
+            'testingCompany',
+            'programmer',
+            'creator',
+            'testing.user',
+            'comments.user',
+            'progressLogs.user',
+            'weeklyMeetings',
+        ]);
+
+        return view('orders.show', [
+            'order' => $order,
+            'backRoute' => route('pembimbing.orders.index'),
+            'forumRoute' => route('pembimbing.orders.forum.store', $order),
+            'statusRoute' => null,
+            'editRoute' => route('pembimbing.orders.edit', $order),
+            'canAttach' => true,
+        ]);
+    }
+
+    public function edit(Order $order): View
+    {
+        return view('pembimbing.orders.edit', [
+            'order' => $order,
+            'companies' => TestingCompany::orderBy('nama_pt')->get(),
+            'programmers' => $this->programmers(),
+            'moduls' => Modul::orderBy('nama')->pluck('nama'),
+            'levels' => self::LEVELS,
+            'priorities' => self::PRIORITIES,
+        ]);
+    }
+
+    public function update(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $this->validateOrder($request);
+
+        $order->update([
+            'testing_company_id' => $validated['testing_company_id'],
+            'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
+            'modul' => $validated['modul'],
+            'feature' => $validated['feature'],
+            'laporan_testing' => $validated['laporan_testing'],
+            'level' => $validated['level'],
+            'priority' => $validated['priority'],
+            'deadline' => $validated['deadline'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('pembimbing.orders.show', $order)
+            ->with('success', 'Order berhasil diperbarui.');
+    }
+
+    /**
+     * Kirim pesan forum (PM juga dapat melampirkan foto / video).
+     */
+    public function storeComment(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'max:2000'],
+            'attachment' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp,gif,mp4,webm,mov',
+                'max:20480',
+            ],
+        ]);
+
+        $attachment = null;
+
+        if ($request->hasFile('attachment')) {
+            $attachment = $request->file('attachment')
+                ->store('order-forum', 'public');
+        }
+
+        OrderComment::create([
+            'order_id' => $order->id,
+            'user_id' => Auth::id(),
+            'body' => $validated['body'],
+            'attachment' => $attachment,
+        ]);
+
+        return redirect()
+            ->route('pembimbing.orders.show', $order)
+            ->with('success', 'Pesan forum berhasil dikirim.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateOrder(Request $request): array
+    {
+        return $request->validate([
+            'testing_id' => ['nullable', 'integer', 'exists:testings,id'],
+            'testing_company_id' => ['required', 'exists:testing_companies,id'],
+            'assigned_programmer_id' => [
+                'nullable',
+                Rule::exists('users', 'id')->where('role', 'programmer'),
+            ],
+            'modul' => ['required', 'string', 'max:255'],
+            'feature' => ['required', 'string', 'max:255'],
+            'laporan_testing' => ['required', 'string'],
+            'level' => ['required', Rule::in(self::LEVELS)],
+            'priority' => ['required', Rule::in(self::PRIORITIES)],
+            'deadline' => ['nullable', 'date'],
+        ]);
+    }
+
+    private function programmers()
+    {
+        return User::query()
+            ->where('role', 'programmer')
+            ->orderBy('name')
+            ->get();
+    }
+}

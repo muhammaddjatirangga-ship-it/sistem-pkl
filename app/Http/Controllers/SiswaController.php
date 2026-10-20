@@ -41,11 +41,11 @@ class SiswaController extends Controller
         // Laporan + Saran + Bug / Testing
         $totalAktivitas = $totalLaporan + $totalSaran + $totalBug;
 
-        // 5 laporan terbaru dari kelompok
+        // 3 laporan terbaru dari kelompok (ringkas, sisanya lewat "Lihat Semua")
         $laporanTerbaru = (clone $laporan)
             ->latest('tanggal')
             ->latest('id')
-            ->take(5)
+            ->take(3)
             ->get();
 
         return view('dashboard.siswa', compact(

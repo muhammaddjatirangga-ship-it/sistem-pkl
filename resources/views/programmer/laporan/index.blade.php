@@ -1,0 +1,616 @@
+@extends('layouts.workflow')
+
+@section('title', 'Laporan Harian')
+
+@php $active = 'laporan'; @endphp
+
+@push('styles')
+    <style>
+        .lh-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        /* tab bar */
+        .lh-tabbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px 0;
+            border-bottom: 1px solid #dee2e6;
+            background: #fff;
+        }
+
+        .lh-tabs {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lh-tab {
+            display: inline-block;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #1d4f91;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-bottom: 1px solid #fff;
+            border-radius: 3px 3px 0 0;
+            margin-bottom: -1px;
+            font-weight: 500;
+        }
+
+        .lh-select,
+        .lh-input {
+            font-size: 12px;
+            color: #1f2937;
+            background: #fff;
+            border: 1px solid #8c939d;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .lh-select {
+            height: 26px;
+            min-width: 56px;
+            cursor: pointer;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            padding: 0 26px 0 8px;
+            background-color: #fff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 11px;
+        }
+
+        .lh-select:hover {
+            border-color: #1769e0;
+        }
+
+        .lh-input {
+            height: 26px;
+            padding: 0 8px;
+            border-color: #d9dde3;
+            width: 190px;
+        }
+
+        .lh-select:focus,
+        .lh-input:focus {
+            border-color: #1769e0;
+            box-shadow: 0 0 0 3px rgba(23, 105, 224, .15);
+        }
+
+        /* toolbar show / bulan / search */
+        .lh-body {
+            padding: 10px 12px 8px;
+        }
+
+        .lh-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 12px;
+            margin-bottom: 10px;
+            background: #f3f4f6;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .lh-toolbar label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lh-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lh-reset {
+            margin-left: 8px;
+            font-size: 11.5px;
+            color: #1769e0;
+            text-decoration: none;
+        }
+
+        .lh-reset:hover {
+            text-decoration: underline;
+        }
+
+        /* tabel */
+        .lh-wrap {
+            overflow-x: auto;
+        }
+
+        .lh-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            line-height: 1.35;
+            color: #444;
+        }
+
+        .lh-table th,
+        .lh-table td {
+            border: 1px solid #e5e7eb;
+            padding: 4px 8px;
+            vertical-align: middle;
+        }
+
+        .lh-table thead th {
+            background: #fff;
+            color: #1e3a5f;
+            font-weight: 700;
+            text-align: left;
+            font-size: 11.5px;
+            padding: 5px 8px;
+        }
+
+        .lh-sortable {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .lh-sortable:hover {
+            background: #f8fafc;
+        }
+
+        .lh-sort {
+            float: right;
+            margin-left: 8px;
+            color: #a3a9b3;
+            font-size: 10px;
+            letter-spacing: -1px;
+            font-weight: 400;
+        }
+
+        .lh-sortable.asc .lh-sort,
+        .lh-sortable.desc .lh-sort {
+            color: #1769e0;
+        }
+
+        .lh-table tbody tr:nth-child(even) {
+            background: #f4f5f7;
+        }
+
+        .lh-table tbody tr:hover {
+            background: #eaf2fd;
+        }
+
+        .lh-table td.lh-no {
+            color: #1d6fe0;
+            width: 40px;
+        }
+
+        .lh-table td.lh-date {
+            white-space: nowrap;
+            width: 84px;
+        }
+
+        .lh-table td.lh-judul {
+            font-weight: 600;
+            color: #1f2937;
+            word-break: break-word;
+            min-width: 140px;
+        }
+
+        .lh-table td.lh-isi {
+            word-break: break-word;
+            min-width: 200px;
+        }
+
+        /* footer */
+        .lh-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 2px 2px;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .lh-pager {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .lh-pg {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 28px;
+            padding: 0 11px;
+            border: 1px solid #e5e7eb;
+            border-radius: 999px;
+            background: #fff;
+            color: #6b7280;
+            font-size: 12px;
+            text-decoration: none;
+            transition: all .15s;
+        }
+
+        .lh-pg.num {
+            padding: 0;
+            width: 28px;
+        }
+
+        a.lh-pg:hover {
+            background: #eff6ff;
+            color: #1769e0;
+            border-color: #bfdbfe;
+        }
+
+        .lh-pg.on {
+            background: #0d6efd;
+            border-color: #0d6efd;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .lh-pg.off {
+            color: #c4c9d1;
+            cursor: not-allowed;
+        }
+
+        .lh-dots {
+            padding: 0 3px;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 640px) {
+            .lh-input {
+                width: 150px;
+            }
+        }
+    </style>
+@endpush
+
+@section('content')
+    {{-- HERO --}}
+    <div
+        class="relative overflow-hidden mb-3 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
+
+        <span class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10"></span>
+        <span class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5"></span>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="max-w-2xl">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
+                    <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
+
+                    Aktivitas PKL
+                </div>
+
+                <h1 class="text-lg sm:text-xl font-bold">
+                    Laporan Harian
+                </h1>
+
+                <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
+                    Pantau laporan kegiatan harian siswa selama PKL.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    {{-- Form tunggal untuk Show, Bulan, Kelompok, dan Search --}}
+    <form id="lh-form" method="GET" action="{{ route('programmer.laporan.index') }}"></form>
+
+    <div class="lh-card">
+
+        {{-- TAB BAR --}}
+        <div class="lh-tabbar">
+            <div class="lh-tabs">
+                <span class="lh-tab">Daftar Laporan</span>
+            </div>
+        </div>
+
+        <div class="lh-body">
+
+            {{-- TOOLBAR: Show entries + Bulan + Kelompok + Search --}}
+            <div class="lh-toolbar">
+
+                <div class="lh-left">
+                    <label>
+                        Show
+                        <select name="show" form="lh-form" class="lh-select" onchange="this.form.submit()">
+                            @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
+                                <option value="{{ $opsi }}" {{ $perPage === $opsi ? 'selected' : '' }}>{{ $opsi }}
+                                </option>
+                            @endforeach
+                        </select>
+                        data
+                    </label>
+
+                    <label>
+                        Bulan
+                        <select name="bulan" form="lh-form" class="lh-select" onchange="this.form.submit()">
+                            <option value="">Semua Bulan</option>
+                            @foreach (['07' => 'Juli', '08' => 'Agustus', '09' => 'September', '10' => 'Oktober'] as $kode => $nama)
+                                <option value="{{ $kode }}" {{ (string) $bulanFilter === $kode ? 'selected' : '' }}>
+                                    {{ $nama }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </label>
+
+                    <label>
+                        Kelompok
+                        <select name="kelompok" form="lh-form" class="lh-select" onchange="this.form.submit()">
+                            <option value="">Semua Kelompok</option>
+                            @foreach (['Kelompok 1', 'Kelompok 2'] as $kelompok)
+                                <option value="{{ $kelompok }}" {{ $kelompokFilter === $kelompok ? 'selected' : '' }}>
+                                    {{ $kelompok }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </label>
+                </div>
+
+                <label>
+                    Search:
+                    <input type="text" id="lh-search" name="search" form="lh-form" autocomplete="off"
+                        value="{{ $search }}" placeholder="Judul atau kegiatan..." class="lh-input">
+
+                    @if (request()->hasAny(['search', 'cari', 'bulan', 'kelompok']))
+                        <a href="{{ route('programmer.laporan.index') }}" class="lh-reset">Reset</a>
+                    @endif
+                </label>
+
+            </div>
+
+            @if ($laporans->count() > 0)
+
+                {{-- TABEL --}}
+                <div class="lh-wrap">
+                    <table class="lh-table" id="lh-table">
+
+                        <thead>
+                            <tr>
+                                <th class="lh-sortable" data-type="num" style="width:48px">No <span
+                                        class="lh-sort">&uarr;&darr;</span></th>
+                                <th class="lh-sortable" data-type="text">Tanggal <span
+                                        class="lh-sort">&uarr;&darr;</span></th>
+                                <th class="lh-sortable" data-type="text">Siswa <span class="lh-sort">&uarr;&darr;</span>
+                                </th>
+                                <th class="lh-sortable" data-type="text">Kelompok <span
+                                        class="lh-sort">&uarr;&darr;</span></th>
+                                <th class="lh-sortable" data-type="text">Hal yang Dilakukan <span
+                                        class="lh-sort">&uarr;&darr;</span></th>
+                                <th class="lh-sortable" data-type="text">Penjelasan <span
+                                        class="lh-sort">&uarr;&darr;</span></th>
+                                <th class="lh-sortable" data-type="text">Catatan PM <span
+                                        class="lh-sort">&uarr;&darr;</span></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach ($laporans as $index => $laporan)
+                                <tr>
+                                    <td class="lh-no" data-sort="{{ $laporans->firstItem() + $index }}">
+                                        {{ $laporans->firstItem() + $index }}
+                                    </td>
+
+                                    <td class="lh-date"
+                                        data-sort="{{ \Carbon\Carbon::parse($laporan->tanggal)->format('Y-m-d') }}">
+                                        {{ \Carbon\Carbon::parse($laporan->tanggal)->format('d/m/Y') }}
+                                    </td>
+
+                                    <td>{{ $laporan->user->name ?? '-' }}</td>
+
+                                    <td>{{ $laporan->user->kelompok ?? '-' }}</td>
+
+                                    <td class="lh-judul">{{ $laporan->judul }}</td>
+
+                                    <td class="lh-isi">{{ $laporan->kegiatan }}</td>
+
+                                    <td>
+                                        @php
+                                            $catatanTerbaru = $laporan->catatanPembimbing->sortByDesc('updated_at')->first();
+                                        @endphp
+
+                                        @if ($catatanTerbaru)
+                                            <div class="max-w-[220px] whitespace-normal break-words line-clamp-3"
+                                                title="{{ $catatanTerbaru->catatan }}">
+                                                {{ $catatanTerbaru->catatan }}
+                                            </div>
+                                        @else
+                                            <span style="color:#9ca3af">-</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+
+                    </table>
+                </div>
+
+                {{-- FOOTER: info + pagination --}}
+                @php
+                    $halaman = $laporans->currentPage();
+                    $terakhir = $laporans->lastPage();
+                    $awal = max(1, $halaman - 2);
+                    $akhir = min($terakhir, $halaman + 2);
+                @endphp
+
+                <div class="lh-foot">
+
+                    <p>
+                        Menampilkan
+                        <strong>{{ $laporans->firstItem() }}</strong>
+                        sampai
+                        <strong>{{ $laporans->lastItem() }}</strong>
+                        dari
+                        <strong>{{ $laporans->total() }}</strong>
+                        laporan
+                    </p>
+
+                    @if ($laporans->hasPages())
+                        <nav class="lh-pager" aria-label="Pagination">
+
+                            @if ($laporans->onFirstPage())
+                                <span class="lh-pg off">Previous</span>
+                            @else
+                                <a href="{{ $laporans->previousPageUrl() }}" class="lh-pg">Previous</a>
+                            @endif
+
+                            @if ($awal > 1)
+                                <a href="{{ $laporans->url(1) }}" class="lh-pg num">1</a>
+                                @if ($awal > 2)
+                                    <span class="lh-dots">&hellip;</span>
+                                @endif
+                            @endif
+
+                            @for ($p = $awal; $p <= $akhir; $p++)
+                                @if ($p === $halaman)
+                                    <span class="lh-pg num on">{{ $p }}</span>
+                                @else
+                                    <a href="{{ $laporans->url($p) }}" class="lh-pg num">{{ $p }}</a>
+                                @endif
+                            @endfor
+
+                            @if ($akhir < $terakhir)
+                                @if ($akhir < $terakhir - 1)
+                                    <span class="lh-dots">&hellip;</span>
+                                @endif
+                                <a href="{{ $laporans->url($terakhir) }}" class="lh-pg num">{{ $terakhir }}</a>
+                            @endif
+
+                            @if ($laporans->hasMorePages())
+                                <a href="{{ $laporans->nextPageUrl() }}" class="lh-pg">Next</a>
+                            @else
+                                <span class="lh-pg off">Next</span>
+                            @endif
+
+                        </nav>
+                    @endif
+
+                </div>
+
+            @else
+                {{-- EMPTY STATE --}}
+                <div class="px-6 py-16">
+                    <div class="max-w-md mx-auto text-center">
+
+                        <div class="relative w-24 h-24 mx-auto mb-6">
+                            <div class="absolute inset-0 bg-blue-50 rounded-3xl rotate-6"></div>
+                            <div
+                                class="relative w-full h-full bg-white border border-blue-100 rounded-3xl shadow-sm flex items-center justify-center text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
+                                    <path stroke-linecap="round" d="M9 8h6M9 12h6M9 16h4" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <h4 class="text-xl font-bold text-slate-800">Belum ada laporan</h4>
+
+                        <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                            @if (request()->hasAny(['search', 'cari', 'bulan', 'kelompok']))
+                                Tidak ada laporan yang sesuai dengan filter yang dipilih.
+                            @else
+                                Belum ada kegiatan PKL yang tercatat oleh siswa.
+                            @endif
+                        </p>
+
+                        @if (request()->hasAny(['search', 'cari', 'bulan', 'kelompok']))
+                            <a href="{{ route('programmer.laporan.index') }}"
+                                class="inline-flex items-center justify-center gap-2 mt-6 px-5 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
+                                Reset Filter
+                            </a>
+                        @endif
+
+                    </div>
+                </div>
+
+            @endif
+
+        </div>
+
+    </div>
+
+    {{-- Search otomatis: cari sendiri 0,4 detik setelah berhenti mengetik (tanpa Enter) --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const input = document.getElementById('lh-search');
+            const form = document.getElementById('lh-form');
+
+            if (!input || !form) return;
+
+            let timer;
+
+            input.addEventListener('input', function() {
+                clearTimeout(timer);
+
+                timer = setTimeout(function() {
+                    form.submit();
+                }, 400);
+            });
+
+            form.addEventListener('submit', function() {
+                clearTimeout(timer);
+            });
+        });
+    </script>
+
+    {{-- Urutkan baris di halaman yang sedang tampil (klik judul kolom) --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var table = document.getElementById('lh-table');
+            if (!table) return;
+
+            var tbody = table.querySelector('tbody');
+
+            table.querySelectorAll('thead th.lh-sortable').forEach(function(th, colIndex) {
+                th.addEventListener('click', function() {
+                    var arah = th.classList.contains('asc') ? 'desc' : 'asc';
+
+                    table.querySelectorAll('thead th.lh-sortable').forEach(function(x) {
+                        x.classList.remove('asc', 'desc');
+                    });
+                    th.classList.add(arah);
+
+                    var numerik = th.getAttribute('data-type') === 'num';
+                    var baris = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+
+                    function nilai(tr) {
+                        var td = tr.children[colIndex];
+                        var v = td.getAttribute('data-sort');
+                        if (v === null) v = td.textContent.trim();
+                        return numerik ? parseFloat(v) : v.toLowerCase();
+                    }
+
+                    baris.sort(function(a, b) {
+                        var x = nilai(a),
+                            y = nilai(b);
+                        var hasil = numerik ? x - y : x.localeCompare(y, 'id');
+                        return arah === 'asc' ? hasil : -hasil;
+                    });
+
+                    baris.forEach(function(tr) {
+                        tbody.appendChild(tr);
+                    });
+                });
+            });
+        });
+    </script>
+@endsection

@@ -9,51 +9,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 
 class SaranPerbaikanController extends Controller
 {
-    /**
-     * Menampilkan seluruh saran perbaikan dari siswa.
-     * Semua akun pembimbing punya akses yang sama (melihat semua saran).
-     */
-    public function index(Request $request): View
-    {
-        $saran = SaranPerbaikan::with(['user', 'reviewer', 'catatanPembimbing.pembimbing'])
-            ->when($request->filled('kelompok'), function ($query) use ($request) {
-                $kelompok = $request->input('kelompok');
-
-                $query->whereHas('user', function ($q) use ($kelompok) {
-                    $q->where('kelompok', $kelompok);
-                });
-            })
-            ->when($request->filled('status'), function ($query) use ($request) {
-                $query->where('status', $request->input('status'));
-            })
-            ->when($request->filled('cari'), function ($query) use ($request) {
-                $keyword = $request->input('cari');
-
-                $query->where(function ($q) use ($keyword) {
-                    $q->where('pt', 'like', "%{$keyword}%")
-                        ->orWhere('fitur', 'like', "%{$keyword}%")
-                        ->orWhere('temuan', 'like', "%{$keyword}%")
-                        ->orWhereHas('user', function ($q2) use ($keyword) {
-                            $q2->where('name', 'like', "%{$keyword}%");
-                        });
-                });
-            })
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('pembimbing.saran.index', [
-            'saran' => $saran,
-            'cari' => $request->input('cari'),
-            'kelompokFilter' => $request->input('kelompok'),
-            'statusFilter' => $request->input('status'),
-        ]);
-    }
-
     /**
      * Mengubah status saran dan/atau menambahkan catatan pertama pembimbing.
      *

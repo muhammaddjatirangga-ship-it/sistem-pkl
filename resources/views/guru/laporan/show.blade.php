@@ -287,7 +287,7 @@
                             </h1>
 
                             <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-2xl">
-                                Lihat informasi dan aktivitas PKL siswa Kelompok 1 dan Kelompok 2.
+                                Lihat informasi dan aktivitas PKL tester Kelompok 1 dan Kelompok 2.
                             </p>
                         </div>
 
@@ -313,7 +313,7 @@
                             </h3>
 
                             <p class="text-sm text-slate-500 mt-1">
-                                Dibuat oleh: {{ $laporan->user->name ?? 'Siswa' }}
+                                Dibuat oleh: {{ $laporan->user->name ?? 'Tester' }}
                             </p>
                         </div>
 

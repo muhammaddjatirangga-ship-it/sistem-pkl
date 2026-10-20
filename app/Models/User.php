@@ -6,10 +6,11 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'username', 'email', 'password', 'role', 'kelompok'])]
+#[Fillable(['name', 'username', 'password', 'role', 'kelompok'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -17,8 +18,6 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -26,5 +25,31 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    public function ordersCreated(): HasMany
+    {
+        return $this->hasMany(Order::class, 'created_by');
+    }
+
+    public function ordersAssigned(): HasMany
+    {
+        return $this->hasMany(Order::class, 'assigned_programmer_id');
+    }
+
+    public function orderComments(): HasMany
+    {
+        return $this->hasMany(OrderComment::class);
+    }
+
+    public function roleLabel(): string
+    {
+        return match ($this->role) {
+            'pembimbing' => 'PM',
+            'programmer' => 'Programmer',
+            'guru' => 'Guru',
+            'admin' => 'Admin',
+            default => 'Tester',
+        };
     }
 }

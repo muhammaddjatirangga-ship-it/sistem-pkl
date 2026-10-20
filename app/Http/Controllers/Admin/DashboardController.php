@@ -25,8 +25,9 @@ class DashboardController extends Controller
 
         $totalPembimbing = User::where('role', 'pembimbing')->count();
 
-        $totalGuru = User::where('role', 'guru')->count();
+        $totalProgrammer = User::where('role', 'programmer')->count();
 
+        $totalGuru = User::where('role', 'guru')->count();
 
         // ==========================================
         // TOTAL SEMUA USER NON-ADMIN
@@ -35,9 +36,9 @@ class DashboardController extends Controller
         $totalUser = User::whereIn('role', [
             'siswa',
             'pembimbing',
-            'guru'
+            'programmer',
+            'guru',
         ])->count();
-
 
         // ==========================================
         // USER TERBARU
@@ -46,12 +47,12 @@ class DashboardController extends Controller
         $userTerbaru = User::whereIn('role', [
             'siswa',
             'pembimbing',
-            'guru'
+            'programmer',
+            'guru',
         ])
             ->latest()
             ->take(5)
             ->get();
-
 
         // ==========================================
         // RETURN DASHBOARD
@@ -63,6 +64,7 @@ class DashboardController extends Controller
             'kelompok1',
             'kelompok2',
             'totalPembimbing',
+            'totalProgrammer',
             'totalGuru',
             'userTerbaru'
         ));

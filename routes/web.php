@@ -1,19 +1,28 @@
 
 <?php
 
-use App\Http\Controllers\Guru\LaporanController as GuruLaporanController;
-use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
-use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
-use App\Http\Controllers\Pembimbing\TestingController as PembimbingTestingController;
-use App\Http\Controllers\Pembimbing\LaporanController as PembimbingLaporanController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
+use App\Http\Controllers\Guru\LaporanController as GuruLaporanController;
 use App\Http\Controllers\LaporanController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\TestingController;
-use App\Http\Controllers\SiswaController;
-use App\Http\Controllers\Siswa\SaranPerbaikanController;
+use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
+use App\Http\Controllers\Pembimbing\LaporanController as PembimbingLaporanController;
+use App\Http\Controllers\Pembimbing\ModulController as PembimbingModulController;
+use App\Http\Controllers\Pembimbing\OrderController as PembimbingOrderController;
 use App\Http\Controllers\Pembimbing\SaranPerbaikanController as PembimbingSaranPerbaikanController;
+use App\Http\Controllers\Pembimbing\TemuanController as PembimbingTemuanController;
+use App\Http\Controllers\Pembimbing\TestingController as PembimbingTestingController;
+use App\Http\Controllers\Pembimbing\WeeklyMeetingController as PembimbingWeeklyMeetingController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Programmer\DashboardController as ProgrammerDashboardController;
+use App\Http\Controllers\Programmer\LaporanController as ProgrammerLaporanController;
+use App\Http\Controllers\Programmer\OrderController as ProgrammerOrderController;
+use App\Http\Controllers\Programmer\WeeklyMeetingController as ProgrammerWeeklyMeetingController;
+use App\Http\Controllers\Siswa\OrderController as SiswaOrderController;
+use App\Http\Controllers\Siswa\SaranPerbaikanController;
+use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\TestingController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +36,7 @@ Route::get('/dashboard', function () {
     return match ($role) {
         'siswa' => redirect()->route('siswa.dashboard'),
         'pembimbing' => redirect()->route('pembimbing.dashboard'),
+        'programmer' => redirect()->route('programmer.dashboard'),
         'guru' => redirect()->route('guru.dashboard'),
         'admin' => redirect()->route('admin.dashboard'),
         default => abort(403, 'Role tidak dikenali.'),
@@ -98,6 +108,13 @@ Route::middleware('auth')->group(function () {
         Route::delete('/siswa/testing/{testing}', [TestingController::class, 'destroy'])
             ->name('siswa.testing.destroy');
 
+        // ORDER (HANYA BACA + FORUM UNTUK TESTER PELAPOR)
+        Route::get('/siswa/orders/{order}', [SiswaOrderController::class, 'show'])
+            ->name('siswa.orders.show');
+
+        Route::post('/siswa/orders/{order}/forum', [SiswaOrderController::class, 'storeComment'])
+            ->name('siswa.orders.forum.store');
+
         // SARAN PERBAIKAN
         Route::get('/siswa/saran', [SaranPerbaikanController::class, 'index'])
             ->name('siswa.saran.index');
@@ -117,7 +134,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/siswa/saran/{saran}', [SaranPerbaikanController::class, 'destroy'])
             ->name('siswa.saran.destroy');
     });
-
 
     // =====================================================
     // PEMBIMBING
@@ -159,10 +175,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/pembimbing/testing/{testing}/catatan/{comment}', [PembimbingTestingController::class, 'destroyCatatan'])
             ->name('pembimbing.testing.catatan.destroy');
 
-        // SARAN PERBAIKAN PEMBIMBING
-        Route::get('/pembimbing/saran', [PembimbingSaranPerbaikanController::class, 'index'])
-            ->name('pembimbing.saran.index');
-
+        // SARAN PERBAIKAN PEMBIMBING (review dilakukan dari halaman Bug / Request)
         Route::put('/pembimbing/saran/{saran}/status', [PembimbingSaranPerbaikanController::class, 'updateStatus'])
             ->name('pembimbing.saran.updateStatus');
 
@@ -171,8 +184,90 @@ Route::middleware('auth')->group(function () {
 
         Route::delete('/pembimbing/saran/{saran}/catatan', [PembimbingSaranPerbaikanController::class, 'deleteCatatan'])
             ->name('pembimbing.saran.catatan.delete');
+
+        // TEMUAN TESTER (APPROVAL MENJADI ORDER)
+        Route::get('/pembimbing/temuan', [PembimbingTemuanController::class, 'index'])
+            ->name('pembimbing.temuan.index');
+
+        Route::post('/pembimbing/temuan/{testing}/approve', [PembimbingTemuanController::class, 'approve'])
+            ->name('pembimbing.temuan.approve');
+
+        Route::post('/pembimbing/temuan/{testing}/reject', [PembimbingTemuanController::class, 'reject'])
+            ->name('pembimbing.temuan.reject');
+
+        Route::post('/pembimbing/temuan/{testing}/reopen', [PembimbingTemuanController::class, 'reopen'])
+            ->name('pembimbing.temuan.reopen');
+
+        // BUG / REQUEST (ORDER)
+        Route::get('/pembimbing/orders', [PembimbingOrderController::class, 'index'])
+            ->name('pembimbing.orders.index');
+
+        Route::get('/pembimbing/orders/create', [PembimbingOrderController::class, 'create'])
+            ->name('pembimbing.orders.create');
+
+        Route::post('/pembimbing/orders', [PembimbingOrderController::class, 'store'])
+            ->name('pembimbing.orders.store');
+
+        Route::post('/pembimbing/orders/{order}/forum', [PembimbingOrderController::class, 'storeComment'])
+            ->name('pembimbing.orders.forum.store');
+
+        Route::get('/pembimbing/orders/{order}', [PembimbingOrderController::class, 'show'])
+            ->name('pembimbing.orders.show');
+
+        Route::get('/pembimbing/orders/{order}/edit', [PembimbingOrderController::class, 'edit'])
+            ->name('pembimbing.orders.edit');
+
+        Route::put('/pembimbing/orders/{order}', [PembimbingOrderController::class, 'update'])
+            ->name('pembimbing.orders.update');
+
+        // WEEKLY MEETING
+        Route::get('/pembimbing/weekly-meeting', [PembimbingWeeklyMeetingController::class, 'index'])
+            ->name('pembimbing.weekly.index');
+
+        Route::post('/pembimbing/weekly-meeting/refresh', [PembimbingWeeklyMeetingController::class, 'refresh'])
+            ->name('pembimbing.weekly.refresh');
+
+        Route::post('/pembimbing/weekly-meeting/{weeklyMeeting}/orders/{order}/discuss', [PembimbingWeeklyMeetingController::class, 'discuss'])
+            ->name('pembimbing.weekly.discuss');
+
+        Route::post('/pembimbing/weekly-meeting/{weeklyMeeting}/orders/{order}/follow-up', [PembimbingWeeklyMeetingController::class, 'followUp'])
+            ->name('pembimbing.weekly.follow-up');
+
+        // MASTER MODUL
+        Route::post('/pembimbing/modul', [PembimbingModulController::class, 'store'])
+            ->name('pembimbing.modul.store');
     });
 
+    // =====================================================
+    // PROGRAMMER
+    // =====================================================
+
+    Route::middleware('role:programmer')
+        ->prefix('programmer')
+        ->name('programmer.')
+        ->group(function () {
+
+            Route::get('/dashboard', [ProgrammerDashboardController::class, 'index'])
+                ->name('dashboard');
+
+            Route::get('/laporan', [ProgrammerLaporanController::class, 'index'])
+                ->name('laporan.index');
+
+            Route::get('/orders', [ProgrammerOrderController::class, 'index'])
+                ->name('orders.index');
+
+            Route::post('/orders/{order}/status', [ProgrammerOrderController::class, 'updateStatus'])
+                ->name('orders.status');
+
+            Route::post('/orders/{order}/forum', [ProgrammerOrderController::class, 'storeComment'])
+                ->name('orders.forum.store');
+
+            Route::get('/orders/{order}', [ProgrammerOrderController::class, 'show'])
+                ->name('orders.show');
+
+            Route::get('/weekly-meeting', [ProgrammerWeeklyMeetingController::class, 'index'])
+                ->name('weekly.index');
+        });
 
     // =====================================================
     // GURU
@@ -183,7 +278,7 @@ Route::middleware('auth')->group(function () {
         // Dashboard Guru
         Route::get('/guru/dashboard', [
             GuruDashboardController::class,
-            'index'
+            'index',
         ])->name('guru.dashboard');
 
         // LAPORAN HARIAN GURU
@@ -193,7 +288,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/guru/laporan/{laporan}', [GuruLaporanController::class, 'show'])
             ->name('guru.laporan.show');
     });
-
 
     // =====================================================
     // ADMIN
@@ -228,7 +322,6 @@ Route::middleware('auth')->group(function () {
                 ->name('user.destroy');
         });
 
-
     // =====================================================
     // PROFILE
     // =====================================================
@@ -243,4 +336,4 @@ Route::middleware('auth')->group(function () {
         ->name('profile.destroy');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
