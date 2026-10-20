@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Modul;
 use App\Models\SaranPerbaikan;
 use App\Models\Testing;
 use App\Models\TestingCompany;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -126,11 +128,36 @@ class TestingController extends Controller
         $selectedCompanyId = $selectedCompany?->id
             ?? $request->query('company');
 
+        // Master modul untuk saran pengisian pada form.
+        $moduls = Modul::orderBy('nama')->pluck('nama');
+
         return view('testing.create', compact(
             'companies',
             'selectedCompany',
-            'selectedCompanyId'
+            'selectedCompanyId',
+            'moduls'
         ));
+    }
+
+    /**
+     * Tambah master modul baru dari form Buat Bug / Request tester.
+     */
+    public function storeModul(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255', 'unique:moduls,nama'],
+        ], [
+            'nama.required' => 'Nama modul wajib diisi.',
+            'nama.unique' => 'Modul dengan nama tersebut sudah ada.',
+        ]);
+
+        Modul::create($validated);
+
+        return redirect()
+            ->route('siswa.testing.create', array_filter([
+                'company' => $request->input('company'),
+            ]))
+            ->with('success', 'Modul baru berhasil ditambahkan.');
     }
 
     /**

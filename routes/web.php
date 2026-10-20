@@ -84,6 +84,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/siswa/testing/company', [TestingController::class, 'storeCompany'])
             ->name('siswa.testing.company.store');
 
+        Route::post('/siswa/testing/modul', [TestingController::class, 'storeModul'])
+            ->name('siswa.testing.modul.store');
+
         Route::put('/siswa/testing/company/{company}', [TestingController::class, 'updateCompany'])
             ->name('siswa.testing.company.update');
 
