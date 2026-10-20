@@ -206,11 +206,6 @@
         .sp-s-dibahas { background: #14b8a6; }
         .sp-s-belum { background: #94a3b8; }
 
-        .sp-update { display: flex; align-items: center; gap: 4px; }
-        .sp-update select { height: 26px; padding: 0 4px; font-size: 10.5px; color: #1f2937; background: #fff; border: 1px solid #d9dde3; border-radius: 6px; cursor: pointer; outline: none; }
-        .sp-update select:focus { border-color: #1769e0; box-shadow: 0 0 0 3px rgba(23, 105, 224, .15); }
-        .sp-update button { height: 26px; padding: 0 9px; border: 0; border-radius: 6px; background: #1769e0; color: #fff; font-size: 10.5px; font-weight: 600; cursor: pointer; transition: background .15s; }
-        .sp-update button:hover { background: #0f55bd; }
 
     </style>
 @endonce

@@ -31,7 +31,7 @@
 
             <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
                 {{ $jenis === 'bug'
-                    ? 'Daftar order yang di-assign kepada kamu. Ubah status di kolom Update, buka detail order beserta forum diskusinya di kolom Aksi.'
+                    ? 'Daftar order yang di-assign kepada kamu. Progres pengerjaan tampil di tabel, ubah progres dari halaman detail order di kolom Aksi.'
                     : 'Daftar saran / request dari Tester. Untuk order pengerjaan, pilih tab Bug / Request.' }}
             </p>
 
@@ -111,9 +111,8 @@
                                 <th>Level</th>
                                 <th>Priority</th>
                                 <th>Deadline</th>
-                                <th>Status</th>
+                                <th>Progres</th>
                                 <th>Weekly Meeting</th>
-                                <th>Update</th>
                                 <th style="text-align:right">Aksi</th>
                             </tr>
                         </thead>
@@ -175,25 +174,7 @@
                                             class="sp-status {{ $weeklyClass }}">{{ $order->weeklyStatusLabel() }}</span>
                                     </td>
 
-                                    {{-- KOLOM UPDATE: khusus ubah status, tanpa tombol forum --}}
-                                    <td>
-                                        <form action="{{ route('programmer.orders.status', $order) }}" method="POST"
-                                            class="sp-update">
-                                            @csrf
-
-                                            <select name="status">
-                                                @foreach (['ongoing' => 'Ongoing', 'dev' => 'Done – To Dev', 'live' => 'Done – To Live'] as $value => $label)
-                                                    <option value="{{ $value }}" @selected($order->status === $value)>
-                                                        {{ $label }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-
-                                            <button type="submit">Update</button>
-                                        </form>
-                                    </td>
-
-                                    {{-- KOLOM AKSI: Detail order (forum sudah ada di halaman detail) --}}
+                                    {{-- KOLOM AKSI: detail order (ubah progres ada di halaman detail) --}}
                                     <td class="sp-aksi">
                                         <div class="sp-aksi-wrap">
                                             <a href="{{ route('programmer.orders.show', $order) }}" class="sp-btn sp-view"

@@ -582,10 +582,8 @@ test('programmer punya kontrol update status, forum, dan upload di halaman order
     $response = $this->actingAs($programmer)
         ->get(route('programmer.orders.index'))
         ->assertOk()
-        ->assertSee('name="status"', false)
-        ->assertSee('Update');
+        ->assertSee('Progres');
 
-    // Kolom Update hanya berisi form status, tidak digabung dengan tombol forum.
     $dom = new DOMDocument;
 
     libxml_use_internal_errors(true);
@@ -593,19 +591,17 @@ test('programmer punya kontrol update status, forum, dan upload di halaman order
     libxml_clear_errors();
 
     $xpath = new DOMXPath($dom);
-    $updateForms = $xpath->query('//form[contains(@action, "/status")][.//select[@name="status"]]');
 
-    expect($updateForms->length)->toBe(1);
+    // Tabel hanya menampilkan progres: tidak ada kolom / form update di dalam tabel.
+    expect($xpath->query('//table//th[normalize-space()="Update"]')->length)->toBe(0)
+        ->and($xpath->query('//table//form[contains(@action, "/status")]')->length)->toBe(0)
+        ->and($xpath->query('//form[contains(@action, "/status")]')->length)->toBe(0);
 
-    $cellUpdate = $xpath->query('ancestor::td', $updateForms->item(0))->item(0);
-
-    expect($cellUpdate)->not->toBeNull()
-        ->and($cellUpdate->getElementsByTagName('a')->length)->toBe(0);
-
-    // Kolom Aksi hanya memuat satu tombol karena detail dan forum ada di halaman yang sama.
+    // Kolom Aksi hanya berisi tautan detail; ubah progres dilakukan di halaman detail.
     $cellAksi = $xpath->query('//td[contains(@class, "sp-aksi")][.//a]')->item(0);
 
     expect($cellAksi)->not->toBeNull()
+        ->and($cellAksi->getElementsByTagName('button')->length)->toBe(0)
         ->and($cellAksi->getElementsByTagName('a')->length)->toBe(1)
         ->and($cellAksi->getElementsByTagName('a')->item(0)->getAttribute('href'))
         ->toBe(route('programmer.orders.show', $order));
