@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Carbon;
 
 class WeeklyMeeting extends Model
 {
@@ -15,15 +14,14 @@ class WeeklyMeeting extends Model
     use HasFactory;
 
     protected $fillable = [
-        'week_start',
-        'week_end',
+        'agenda_date',
+        'programmer_id',
         'created_by',
         'notes',
     ];
 
     protected $casts = [
-        'week_start' => 'date',
-        'week_end' => 'date',
+        'agenda_date' => 'date:Y-m-d',
     ];
 
     public function orders(): BelongsToMany
@@ -33,39 +31,44 @@ class WeeklyMeeting extends Model
             ->withTimestamps();
     }
 
+    public function programmer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'programmer_id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
     /**
-     * Ambil / buat meeting untuk minggu berjalan (Senin - Minggu).
+     * Agenda milik satu programmer pada satu tanggal.
      */
-    public static function currentWeek(?int $createdBy = null): self
+    public static function findFor(?int $programmerId, string $agendaDate): ?self
     {
-        $start = Carbon::now()->startOfWeek(Carbon::MONDAY);
-
-        return static::query()->firstOrCreate(
-            ['week_start' => $start->toDateString()],
-            [
-                'week_end' => $start->copy()->endOfWeek(Carbon::SUNDAY)->toDateString(),
-                'created_by' => $createdBy,
-            ]
-        );
+        return static::query()
+            ->whereDate('agenda_date', $agendaDate)
+            ->where('programmer_id', $programmerId)
+            ->first();
     }
 
     /**
-     * Tarik otomatis semua order yang masih ongoing ke meeting ini.
+     * Tarik otomatis order ongoing programmer agenda ini yang belum terdaftar.
      *
-     * Order yang baru masuk meeting selalu mulai dari status
-     * "Belum Dibahas", sehingga status ikut ter-reset di minggu baru.
+     * Order yang baru masuk agenda selalu mulai dari status
+     * "Belum Dibahas", sehingga status ikut ter-reset di agenda baru.
      */
     public function syncOngoingOrders(): int
     {
+        if ($this->programmer_id === null) {
+            return 0;
+        }
+
         $this->syncWeeklyStatuses();
 
         $orders = Order::query()
             ->where('status', Order::STATUS_ONGOING)
+            ->where('assigned_programmer_id', $this->programmer_id)
             ->whereDoesntHave('weeklyMeetings', function ($query) {
                 $query->where('weekly_meetings.id', $this->id);
             })
@@ -85,7 +88,7 @@ class WeeklyMeeting extends Model
     }
 
     /**
-     * Samakan status mingguan pada order dengan status pertemuan minggu ini.
+     * Samakan status mingguan pada order dengan status pertemuan agenda ini.
      */
     private function syncWeeklyStatuses(): void
     {
@@ -97,7 +100,7 @@ class WeeklyMeeting extends Model
     }
 
     /**
-     * Ubah status satu order pada meeting ini.
+     * Ubah status satu order pada agenda ini.
      */
     public function markOrder(Order $order, string $status): void
     {

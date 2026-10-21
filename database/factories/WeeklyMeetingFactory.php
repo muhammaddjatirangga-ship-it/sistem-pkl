@@ -17,11 +17,9 @@ class WeeklyMeetingFactory extends Factory
      */
     public function definition(): array
     {
-        $start = Carbon::now()->startOfWeek(Carbon::MONDAY);
-
         return [
-            'week_start' => $start->toDateString(),
-            'week_end' => $start->copy()->endOfWeek(Carbon::SUNDAY)->toDateString(),
+            'agenda_date' => Carbon::now()->toDateString(),
+            'programmer_id' => User::factory()->programmer(),
             'created_by' => User::factory()->pembimbing(),
             'notes' => null,
         ];

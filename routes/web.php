@@ -228,12 +228,15 @@ Route::middleware('auth')->group(function () {
         Route::put('/pembimbing/orders/{order}', [PembimbingOrderController::class, 'update'])
             ->name('pembimbing.orders.update');
 
-        // WEEKLY MEETING
+        // WEEKLY MEETING (AGENDA PER TANGGAL & PROGRAMMER)
         Route::get('/pembimbing/weekly-meeting', [PembimbingWeeklyMeetingController::class, 'index'])
             ->name('pembimbing.weekly.index');
 
-        Route::post('/pembimbing/weekly-meeting/refresh', [PembimbingWeeklyMeetingController::class, 'refresh'])
-            ->name('pembimbing.weekly.refresh');
+        Route::get('/pembimbing/weekly-meeting/create', [PembimbingWeeklyMeetingController::class, 'create'])
+            ->name('pembimbing.weekly.create');
+
+        Route::post('/pembimbing/weekly-meeting', [PembimbingWeeklyMeetingController::class, 'store'])
+            ->name('pembimbing.weekly.store');
 
         Route::post('/pembimbing/weekly-meeting/{weeklyMeeting}/orders/{order}/discuss', [PembimbingWeeklyMeetingController::class, 'discuss'])
             ->name('pembimbing.weekly.discuss');

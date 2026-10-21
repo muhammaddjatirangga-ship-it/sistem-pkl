@@ -2,7 +2,21 @@
 
 @section('title', 'Weekly Meeting')
 
-@php $active = 'weekly'; @endphp
+@push('styles')
+    <x-bug-request-styles />
+@endpush
+
+@php
+    $active = 'weekly';
+
+    $formatTanggal = fn (?string $tanggal) => $tanggal
+        ? \Illuminate\Support\Carbon::parse($tanggal)->locale('id')->translatedFormat('d F Y')
+        : '-';
+
+    $programmerTerpilih = $programmers->firstWhere('id', $selectedProgrammerId);
+
+    $totalOrder = $totalOrder ?? 0;
+@endphp
 
 @section('content')
     <div
@@ -17,47 +31,87 @@
                 <div
                     class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
                     <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
-                    Agenda Mingguan
+                    Agenda Meeting
                 </div>
 
                 <h1 class="text-lg sm:text-xl font-bold">Weekly Meeting</h1>
 
                 <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
-                    Pekan {{ $meeting->week_start->format('d/m/Y') }} - {{ $meeting->week_end->format('d/m/Y') }}
+                    @if ($selectedDate)
+                        Agenda {{ $formatTanggal($selectedDate) }}
+                        @if ($meeting?->programmer)
+                            &middot; {{ $meeting->programmer->name }}
+                        @endif
+                    @else
+                        Belum ada agenda meeting yang dibuat.
+                    @endif
                 </p>
             </div>
 
-            @if ($refreshRoute)
-                <form action="{{ $refreshRoute }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        class="inline-flex items-center justify-center rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 transition">
-                        Tarik Order Ongoing
-                    </button>
-                </form>
+            @if ($createRoute)
+                <a href="{{ route($createRoute) }}"
+                    class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 transition">
+                    <span class="text-sm leading-none">+</span>
+                    Buat Agenda Baru
+                </a>
             @endif
 
         </div>
     </div>
 
-    <div class="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-800">
-        Order dengan status <strong>Ongoing</strong> otomatis ditarik ke weekly meeting minggu ini
-        dengan status awal <strong>Belum Dibahas</strong>. Status akan ter-reset otomatis pada
-        minggu baru, lalu berubah menjadi <strong>Sudah Dibahas</strong> atau
-        <strong>Perlu Tindak Lanjut</strong> sesuai hasil meeting.
-    </div>
-
-    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+    {{-- KARTU TABEL --}}
+    <div class="sp-card">
+        <div class="sp-head">
             <div>
-                <h3 class="text-sm font-bold text-slate-900">Agenda Meeting</h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">Total {{ $meeting->orders->count() }} order</p>
+                <div class="sp-head-title">
+                    Agenda Meeting
+                    <span class="sp-head-count">{{ $totalOrder }}</span>
+                </div>
+
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                    @if ($meeting)
+                        {{ $formatTanggal($selectedDate) }}
+                        &middot; {{ $meeting->programmer->name ?? '-' }}
+                        &middot; Total {{ $totalOrder }} order
+                    @else
+                        Pilih tanggal agenda dan programmer untuk menampilkan order.
+                    @endif
+                </p>
             </div>
         </div>
 
-        @if ($meeting->orders->count() > 0)
+        {{-- FILTER: tanggal agenda dan programmer, posisi seperti filter di tabel Bug --}}
+        @if ($agendaDates->isNotEmpty())
+            <form method="GET" action="{{ url()->current() }}" class="sp-filter">
+                <span class="text-[12px] font-semibold text-slate-500">Tanggal agenda</span>
+
+                <select id="tanggal" name="tanggal" class="sp-select" style="min-width: 220px"
+                    onchange="this.form.submit()">
+                    @foreach ($agendaDates as $tanggal)
+                        <option value="{{ $tanggal }}" @selected($tanggal === $selectedDate)>
+                            {{ $formatTanggal($tanggal) }}
+                        </option>
+                    @endforeach
+                </select>
+
+                @if ($programmers->isNotEmpty())
+                    <span class="text-[12px] font-semibold text-slate-500">Programmer</span>
+
+                    <select id="programmer" name="programmer" class="sp-select" style="min-width: 220px"
+                        onchange="this.form.submit()">
+                        @foreach ($programmers as $programmer)
+                            <option value="{{ $programmer->id }}" @selected($programmer->id === $selectedProgrammerId)>
+                                {{ $programmer->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                @endif
+            </form>
+        @endif
+
+        @if ($meeting && $totalOrder > 0)
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[1000px] text-left">
+                <table class="w-full min-w-[1050px] text-left">
                     <thead class="bg-slate-50 border-b border-slate-200">
                         <tr>
                             @foreach (['No Order', 'PT', 'Modul', 'Feature', 'Level', 'Priority', 'Programmer', 'Status Order', 'Status Meeting', 'Aksi'] as $heading)
@@ -69,7 +123,7 @@
                     </thead>
 
                     <tbody class="divide-y divide-slate-100">
-                        @foreach ($meeting->orders as $order)
+                        @foreach ($orders as $order)
                             <tr class="hover:bg-slate-50 transition-colors">
                                 <td class="px-3 py-2.5 text-[11px] font-semibold text-blue-700 whitespace-nowrap">
                                     {{ $order->no_order }}
@@ -83,13 +137,15 @@
                                 <td class="px-3 py-2.5 text-[11px] text-slate-700">{{ $order->feature }}</td>
 
                                 <td class="px-3 py-2.5">
-                                    <span class="inline-flex px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                                    <span
+                                        class="inline-flex px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">
                                         {{ $order->level }}
                                     </span>
                                 </td>
 
                                 <td class="px-3 py-2.5">
-                                    <span class="inline-flex px-2 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-semibold">
+                                    <span
+                                        class="inline-flex px-2 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-semibold">
                                         {{ $order->priority }}
                                     </span>
                                 </td>
@@ -127,23 +183,30 @@
                                 </td>
 
                                 <td class="px-3 py-2.5">
-                                    <div class="flex items-center gap-1.5">
-                                        @php
-                                            $detailRoute = auth()->user()->role === 'programmer'
-                                                ? 'programmer.orders.show'
-                                                : 'pembimbing.orders.show';
-                                        @endphp
+                                    @php
+                                        $detailRoute = auth()->user()->role === 'programmer'
+                                            ? 'programmer.orders.show'
+                                            : 'pembimbing.orders.show';
+                                    @endphp
 
-                                        <a href="{{ route($detailRoute, $order) }}"
-                                            class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-blue-600 text-[10px] font-semibold hover:bg-blue-50">
-                                            Detail
+                                    <div class="flex items-center gap-1.5 whitespace-nowrap">
+                                        <a href="{{ route($detailRoute, $order) }}" title="Detail order"
+                                            aria-label="Detail order"
+                                            class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            </svg>
                                         </a>
 
                                         @if ($canMarkDiscussed && $order->pivot->status !== \App\Models\Order::WEEKLY_DISCUSSED)
                                             <form action="{{ route($markRoute, [$meeting, $order]) }}" method="POST">
                                                 @csrf
                                                 <button type="submit"
-                                                    class="px-2.5 py-1.5 rounded-lg bg-teal-600 text-white text-[10px] font-semibold hover:bg-teal-700">
+                                                    class="rounded-lg bg-teal-600 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-teal-700 transition">
                                                     Tandai Dibahas
                                                 </button>
                                             </form>
@@ -153,7 +216,7 @@
                                             <form action="{{ route($followUpRoute, [$meeting, $order]) }}" method="POST">
                                                 @csrf
                                                 <button type="submit"
-                                                    class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-[10px] font-semibold hover:bg-amber-600">
+                                                    class="rounded-lg bg-amber-500 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-amber-600 transition">
                                                     Tindak Lanjut
                                                 </button>
                                             </form>
@@ -162,35 +225,48 @@
                                 </td>
                             </tr>
                         @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @else
+                    </tbody>                    </table>
+                </div>
+
+                <x-compact-pager :paginator="$orders" noun="order" />
+
+            @else
             <div class="px-5 py-10 text-center">
-                <h4 class="text-sm font-bold text-slate-700">Belum ada order di meeting ini</h4>
+                <h4 class="text-sm font-bold text-slate-700">
+                    @if (! $meeting && $agendaDates->isEmpty())
+                        Belum ada agenda meeting
+                    @elseif (! $meeting)
+                        Agenda belum dibuat
+                    @else
+                        Belum ada order di agenda ini
+                    @endif
+                </h4>
+
                 <p class="text-[11px] text-slate-400 mt-1">
-                    Order ongoing akan otomatis ditarik ke weekly meeting.
+                    @if (! $meeting && $agendaDates->isEmpty())
+                        @if ($createRoute)
+                            Buat agenda baru untuk tanggal dan programmer tertentu agar order ongoing bisa dibahas.
+                        @else
+                            PM belum membuat agenda meeting untukmu.
+                        @endif
+                    @elseif (! $meeting)
+                        Belum ada agenda pada {{ $formatTanggal($selectedDate) }}@if ($programmerTerpilih) untuk {{ $programmerTerpilih->name }}@endif.
+                        @if ($createRoute)
+                            Klik tombol Buat Agenda Baru untuk membuatnya.
+                        @endif
+                    @else
+                        Order ongoing milik programmer ini akan otomatis masuk ke agenda.
+                    @endif
                 </p>
+
+                @if ($createRoute && ! $meeting)
+                    <a href="{{ route($createRoute) }}"
+                        class="mt-3 inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition">
+                        <span class="text-sm leading-none">+</span>
+                        Buat Agenda Baru
+                    </a>
+                @endif
             </div>
         @endif
     </div>
-
-    @if ($history->isNotEmpty())
-        <div class="bg-white border border-slate-200 rounded-xl shadow-sm mt-4 overflow-hidden">
-            <div class="px-4 py-3 border-b border-slate-200">
-                <h3 class="text-sm font-bold text-slate-900">Riwayat Weekly Meeting</h3>
-            </div>
-
-            <ul class="divide-y divide-slate-100">
-                @foreach ($history as $item)
-                    <li class="px-4 py-2.5 flex items-center justify-between gap-2 text-sm">
-                        <span class="text-slate-700">
-                            {{ $item->week_start->format('d/m/Y') }} - {{ $item->week_end->format('d/m/Y') }}
-                        </span>
-                        <span class="text-[11px] text-slate-500">{{ $item->orders_count }} order</span>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 @endsection

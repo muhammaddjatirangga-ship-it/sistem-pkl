@@ -16,7 +16,9 @@ class DashboardController extends Controller
             ->where('assigned_programmer_id', Auth::id());
 
         $meeting = WeeklyMeeting::query()
-            ->whereDate('week_start', now()->startOfWeek()->toDateString())
+            ->where('programmer_id', Auth::id())
+            ->latest('agenda_date')
+            ->latest('id')
             ->first();
 
         $meetingOrders = $meeting

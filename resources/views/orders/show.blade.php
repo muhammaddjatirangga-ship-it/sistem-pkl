@@ -231,11 +231,13 @@
             <div class="px-4 py-3 text-sm text-slate-600">
                 @if ($order->weeklyMeetings->isNotEmpty())
                     <ul class="space-y-1.5">
-                        @foreach ($order->weeklyMeetings->sortByDesc('week_start') as $meeting)
+                        @foreach ($order->weeklyMeetings->sortByDesc('agenda_date') as $meeting)
                             <li class="flex items-center justify-between gap-2">
                                 <span>
-                                    {{ $meeting->week_start->format('d/m/Y') }} -
-                                    {{ $meeting->week_end->format('d/m/Y') }}
+                                    {{ $meeting->agenda_date->format('d/m/Y') }}
+                                    @if ($meeting->programmer)
+                                        &middot; {{ $meeting->programmer->name }}
+                                    @endif
                                 </span>
 
                                 @php
