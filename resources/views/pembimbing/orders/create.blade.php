@@ -1,6 +1,6 @@
 @extends('layouts.workflow')
 
-@section('title', 'Buat Order')
+@section('title', $order ? 'Lihat Order' : 'Buat Order')
 
 @php $active = 'orders'; @endphp
 
@@ -10,13 +10,24 @@
             <a href="{{ route('pembimbing.orders.index') }}"
                 class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke daftar order</a>
 
-            <h1 class="text-xl font-bold text-slate-900 mt-2">Buat Order</h1>
-            <p class="text-sm text-slate-500 mt-1">
-                Nomor order dibuat otomatis dengan format <strong>SINGKATANPT-TANGGAL-URUTAN</strong>.
-            </p>
+            <h1 class="text-xl font-bold text-slate-900 mt-2">{{ $order ? 'Lihat Order' : 'Buat Order' }}</h1>
+            @if ($order)
+                <p class="text-sm text-slate-500 mt-1">Nomor order: <strong>{{ $order->no_order }}</strong></p>
+            @else
+                <p class="text-sm text-slate-500 mt-1">
+                    Nomor order dibuat otomatis dengan format <strong>SINGKATANPT-TANGGAL-URUTAN</strong>.
+                </p>
+            @endif
         </div>
 
-        @if ($testing)
+        @if ($order)
+            <div class="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                Menampilkan data order <strong>{{ $order->no_order }}</strong>
+                dari temuan <strong>{{ $testing?->tester_name ?? '-' }}</strong>
+                ({{ $testing?->testingCompany->nama_pt ?? $order->testingCompany->nama_pt ?? '-' }}).
+                Silakan sesuaikan lalu simpan perubahan.
+            </div>
+        @elseif ($testing)
             <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                 Order dibuat dari temuan <strong>{{ $testing->tester_name }}</strong>
                 ({{ $testing->testingCompany->nama_pt ?? '-' }}).
@@ -24,11 +35,13 @@
             </div>
         @endif
 
-        <form action="{{ route('pembimbing.orders.store') }}" method="POST"
-            class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-5">
+        <form action="{{ $order ? route('pembimbing.orders.update', $order) : route('pembimbing.orders.store') }}"
+            method="POST" class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-5">
             @csrf
 
-            @if ($testing)
+            @if ($order)
+                @method('PUT')
+            @elseif ($testing)
                 <input type="hidden" name="testing_id" value="{{ $testing->id }}">
             @endif
 
@@ -43,7 +56,7 @@
                         <option value="">Pilih PT</option>
                         @foreach ($companies as $company)
                             <option value="{{ $company->id }}"
-                                {{ (string) old('testing_company_id', $testing->testing_company_id ?? '') === (string) $company->id ? 'selected' : '' }}>
+                                {{ (string) old('testing_company_id', $order?->testing_company_id ?? $testing->testing_company_id ?? '') === (string) $company->id ? 'selected' : '' }}>
                                 {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
                             </option>
                         @endforeach
@@ -64,7 +77,7 @@
                         <option value="">Belum di-assign</option>
                         @foreach ($programmers as $programmer)
                             <option value="{{ $programmer->id }}"
-                                {{ (string) old('assigned_programmer_id') === (string) $programmer->id ? 'selected' : '' }}>
+                                {{ (string) old('assigned_programmer_id', $order?->assigned_programmer_id) === (string) $programmer->id ? 'selected' : '' }}>
                                 {{ $programmer->name }}
                             </option>
                         @endforeach
@@ -79,7 +92,7 @@
                     <label for="modul" class="block text-sm font-semibold text-slate-700 mb-1.5">Modul</label>
 
                     <input type="text" id="modul" name="modul" list="daftar-modul" required
-                        value="{{ old('modul', $testing->modul ?? '') }}" placeholder="Contoh: Document BC"
+                        value="{{ old('modul', $order?->modul ?? $testing->modul ?? '') }}" placeholder="Contoh: Document BC"
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
 
                     <datalist id="daftar-modul">
@@ -104,7 +117,7 @@
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
                         @foreach ($features as $feature)
                             <option value="{{ $feature }}"
-                                {{ old('feature', $testing->feature ?? '') === $feature ? 'selected' : '' }}>
+                                {{ old('feature', $order?->feature ?? $testing->feature ?? '') === $feature ? 'selected' : '' }}>
                                 {{ $feature }}
                             </option>
                         @endforeach
@@ -123,7 +136,7 @@
                         <option value="">Pilih Level</option>
                         @foreach ($levels as $level)
                             <option value="{{ $level }}"
-                                {{ old('level', $testing->level ?? '') === $level ? 'selected' : '' }}>
+                                {{ old('level', $order?->level ?? $testing->level ?? '') === $level ? 'selected' : '' }}>
                                 {{ $level }}
                             </option>
                         @endforeach
@@ -142,7 +155,7 @@
                         <option value="">Pilih Priority</option>
                         @foreach ($priorities as $priority)
                             <option value="{{ $priority }}"
-                                {{ old('priority', $testing->priority ?? '') === $priority ? 'selected' : '' }}>
+                                {{ old('priority', $order?->priority ?? $testing->priority ?? '') === $priority ? 'selected' : '' }}>
                                 {{ $priority }}
                             </option>
                         @endforeach
@@ -159,7 +172,7 @@
                     </label>
 
                     <textarea id="laporan_testing" name="laporan_testing" rows="5" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">{{ old('laporan_testing', $testing->laporan_testing ?? '') }}</textarea>
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">{{ old('laporan_testing', $order?->laporan_testing ?? $testing->laporan_testing ?? '') }}</textarea>
 
                     @error('laporan_testing')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -172,7 +185,7 @@
                     </label>
 
                     <input type="date" id="deadline" name="deadline"
-                        value="{{ old('deadline', now()->addWeek()->format('Y-m-d')) }}"
+                        value="{{ old('deadline', $order?->deadline?->format('Y-m-d') ?? now()->addWeek()->format('Y-m-d')) }}"
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
 
                     @error('deadline')
@@ -182,14 +195,14 @@
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">
-                <a href="{{ $testing ? route('pembimbing.temuan.index') : route('pembimbing.orders.index') }}"
+                <a href="{{ $order ? route('pembimbing.orders.index') : ($testing ? route('pembimbing.temuan.index') : route('pembimbing.orders.index')) }}"
                     class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold text-center hover:bg-slate-50">
-                    Batal
+                    {{ $order ? 'Kembali' : 'Batal' }}
                 </a>
 
                 <button type="submit"
                     class="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
-                    Simpan Order
+                    {{ $order ? 'Simpan Perubahan' : 'Simpan Order' }}
                 </button>
             </div>
         </form>

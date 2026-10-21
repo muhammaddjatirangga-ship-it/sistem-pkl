@@ -186,6 +186,57 @@ test('PM dapat approve temuan lalu membuat order dengan nomor otomatis', functio
         ->and($order->status)->toBe(Order::STATUS_ONGOING);
 });
 
+test('tombol Lihat Order di halaman temuan membuka form order berisi data order', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+    $company = TestingCompany::factory()->create(['singkatan' => 'MIU']);
+    $testing = buatTemuan($siswa, $company);
+
+    $order = Order::factory()->create([
+        'no_order' => 'MIU PKL 1',
+        'testing_id' => $testing->id,
+        'testing_company_id' => $company->id,
+        'created_by' => $pm->id,
+        'modul' => 'Document BC',
+        'feature' => 'Button Submit',
+        'laporan_testing' => 'Tombol submit tidak merespons.',
+    ]);
+
+    // Tombol Lihat Order mengarah ke form order (bukan halaman detail).
+    $this->actingAs($pm)
+        ->get(route('pembimbing.temuan.index'))
+        ->assertOk()
+        ->assertSee(route('pembimbing.orders.create', ['testing' => $testing->id]), false);
+
+    // Form order terbuka dan otomatis menarik data order yang sudah ada.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.create', ['testing' => $testing->id]))
+        ->assertOk()
+        ->assertSee('Lihat Order')
+        ->assertSee('MIU PKL 1')
+        ->assertSee('Tombol submit tidak merespons.')
+        // Form menyimpan perubahan ke order yang sama, bukan membuat order baru.
+        ->assertSee(route('pembimbing.orders.update', $order), false);
+
+    $this->actingAs($pm)
+        ->from(route('pembimbing.temuan.index'))
+        ->put(route('pembimbing.orders.update', $order), [
+            'testing_company_id' => $company->id,
+            'assigned_programmer_id' => null,
+            'modul' => 'Document BC',
+            'feature' => 'Button Submit',
+            'laporan_testing' => 'Tombol submit sudah diperbaiki.',
+            'level' => 'Level 3',
+            'priority' => 'High',
+            'deadline' => now()->addWeek()->toDateString(),
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    expect(Order::count())->toBe(1)
+        ->and($order->fresh()->laporan_testing)->toBe('Tombol submit sudah diperbaiki.')
+        ->and($order->fresh()->level)->toBe('Level 3');
+});
+
 test('nomor order berurutan per PT dengan format SINGKATAN PKL n', function () {
     $company = TestingCompany::factory()->create(['singkatan' => 'TSI']);
 

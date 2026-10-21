@@ -97,10 +97,13 @@ class OrderController extends Controller
 
     /**
      * Form order. Jika diakses dari tombol approve temuan, data ikut terisi.
+     * Jika temuan sudah memiliki order, form menarik data order tersebut
+     * dan disimpan sebagai pembaruan, bukan order baru.
      */
-    public function create(Request $request): View|RedirectResponse
+    public function create(Request $request): View
     {
         $testing = null;
+        $order = null;
 
         if ($request->filled('testing')) {
             $testing = Testing::query()
@@ -112,19 +115,16 @@ class OrderController extends Controller
                 404
             );
 
-            if ($testing->order) {
-                return redirect()
-                    ->route('pembimbing.orders.show', $testing->order)
-                    ->with('error', 'Temuan ini sudah memiliki order.');
-            }
+            $order = $testing->order;
         }
 
         return view('pembimbing.orders.create', [
             'testing' => $testing,
+            'order' => $order,
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'programmers' => $this->programmers(),
             'moduls' => Modul::orderBy('nama')->pluck('nama'),
-            'features' => $this->featureNames($testing?->feature),
+            'features' => $this->featureNames($order?->feature ?? $testing?->feature),
             'levels' => self::LEVELS,
             'priorities' => self::PRIORITIES,
         ]);

@@ -135,7 +135,7 @@
 
                                 <td class="px-3 py-2.5">
                                     @if ($testing->order)
-                                        <a href="{{ route('pembimbing.orders.show', $testing->order) }}"
+                                        <a href="{{ route('pembimbing.orders.create', ['testing' => $testing->id]) }}"
                                             class="inline-flex px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[10px] font-semibold hover:bg-slate-900">
                                             Lihat Order
                                         </a>
