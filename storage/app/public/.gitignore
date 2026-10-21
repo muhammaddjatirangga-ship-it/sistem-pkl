@@ -1,2 +1,3 @@
-*
+# Isi disk public (bukti testing & dokumentasi) ikut di-commit supaya
+# foto tetap tampil di mesin lain setelah clone/pull.
 !.gitignore
