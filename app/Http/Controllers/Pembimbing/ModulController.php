@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 class ModulController extends Controller
 {
     /**
-     * Tambah master modul baru dari halaman laporan testing.
+     * Tambah master modul baru dari halaman laporan testing / buat order.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -24,5 +24,17 @@ class ModulController extends Controller
         Modul::create($validated);
 
         return back()->with('success', 'Modul baru berhasil ditambahkan.');
+    }
+
+    /**
+     * Hapus master modul dari halaman buat order.
+     */
+    public function destroy(Modul $modul): RedirectResponse
+    {
+        $namaModul = $modul->nama;
+
+        $modul->delete();
+
+        return back()->with('success', 'Modul "'.$namaModul.'" berhasil dihapus.');
     }
 }

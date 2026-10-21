@@ -248,6 +248,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/pembimbing/modul', [PembimbingModulController::class, 'store'])
             ->name('pembimbing.modul.store');
 
+        Route::delete('/pembimbing/modul/{modul}', [PembimbingModulController::class, 'destroy'])
+            ->name('pembimbing.modul.destroy');
+
         // MASTER FEATURE
         Route::get('/pembimbing/features/print', [PembimbingFeatureController::class, 'print'])
             ->name('pembimbing.features.print');

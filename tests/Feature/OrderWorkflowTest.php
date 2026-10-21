@@ -63,6 +63,39 @@ test('PM dapat menambahkan modul dari halaman laporan testing', function () {
     expect(Modul::where('nama', 'Modul Testing')->exists())->toBeTrue();
 });
 
+test('PM dapat menambah dan menghapus modul dari halaman buat order', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $modul = Modul::factory()->create(['nama' => 'Modul Order']);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.create'))
+        ->assertOk()
+        ->assertSee('Tambah Modul')
+        ->assertSee('id="modul-options"', false)
+        ->assertSee('id="modul-search"', false)
+        ->assertSee('#modul-options li[hidden]', false)
+        ->assertSee('form-tambah-modul', false)
+        ->assertSee('form-hapus-modul-'.$modul->id, false)
+        ->assertSee('Modul Order')
+        ->assertDontSee('Modul baru bisa ditambahkan dari halaman Temuan Tester.');
+
+    $this->actingAs($pm)
+        ->from(route('pembimbing.orders.create'))
+        ->post(route('pembimbing.modul.store'), ['nama' => 'Modul Baru Order'])
+        ->assertRedirect(route('pembimbing.orders.create'))
+        ->assertSessionHas('success');
+
+    expect(Modul::where('nama', 'Modul Baru Order')->exists())->toBeTrue();
+
+    $this->actingAs($pm)
+        ->from(route('pembimbing.orders.create'))
+        ->delete(route('pembimbing.modul.destroy', $modul))
+        ->assertRedirect(route('pembimbing.orders.create'))
+        ->assertSessionHas('success');
+
+    expect(Modul::where('nama', 'Modul Order')->exists())->toBeFalse();
+});
+
 test('admin dapat membuat akun programmer', function () {
     $admin = User::factory()->admin()->create();
 

@@ -123,7 +123,7 @@ class OrderController extends Controller
             'order' => $order,
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'programmers' => $this->programmers(),
-            'moduls' => Modul::orderBy('nama')->pluck('nama'),
+            'moduls' => Modul::orderBy('nama')->get(),
             'features' => Feature::namaOptions($order?->feature ?? $testing?->feature),
             'levels' => self::LEVELS,
             'priorities' => self::PRIORITIES,
