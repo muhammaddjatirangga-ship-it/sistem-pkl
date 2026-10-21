@@ -252,9 +252,16 @@
                                     Feature
                                 </label>
 
-                                <input type="text" id="feature" name="feature"
-                                    value="{{ old('feature', $testing->feature) }}" required
+                                <select id="feature" name="feature" required
                                     class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+
+                                    @foreach ($features as $feature)
+                                        <option value="{{ $feature }}"
+                                            {{ old('feature', $testing->feature) === $feature ? 'selected' : '' }}>
+                                            {{ $feature }}
+                                        </option>
+                                    @endforeach
+                                </select>
 
                                 @error('feature')
                                     <p class="text-sm text-red-600 mt-1">{{ $message }}</p>

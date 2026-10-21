@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Feature;
 use App\Models\Modul;
 use App\Models\SaranPerbaikan;
 use App\Models\Testing;
@@ -131,11 +132,15 @@ class TestingController extends Controller
         // Master modul sebagai saran pengisian dan daftar yang bisa dihapus.
         $moduls = Modul::orderBy('nama')->get();
 
+        // Pilihan feature mengikuti master feature milik PM.
+        $features = Feature::namaOptions();
+
         return view('testing.create', compact(
             'companies',
             'selectedCompany',
             'selectedCompanyId',
-            'moduls'
+            'moduls',
+            'features'
         ));
     }
 
@@ -268,9 +273,14 @@ class TestingController extends Controller
 
         $companies = TestingCompany::orderBy('nama_pt')->get();
 
+        // Pilihan feature mengikuti master feature milik PM,
+        // ditambah feature lama agar tidak hilang saat edit.
+        $features = Feature::namaOptions($testing->feature);
+
         return view('testing.edit', compact(
             'testing',
-            'companies'
+            'companies',
+            'features'
         ));
     }
 

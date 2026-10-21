@@ -124,7 +124,7 @@ class OrderController extends Controller
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'programmers' => $this->programmers(),
             'moduls' => Modul::orderBy('nama')->pluck('nama'),
-            'features' => $this->featureNames($order?->feature ?? $testing?->feature),
+            'features' => Feature::namaOptions($order?->feature ?? $testing?->feature),
             'levels' => self::LEVELS,
             'priorities' => self::PRIORITIES,
         ]);
@@ -213,7 +213,7 @@ class OrderController extends Controller
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'programmers' => $this->programmers(),
             'moduls' => Modul::orderBy('nama')->pluck('nama'),
-            'features' => $this->featureNames($order->feature),
+            'features' => Feature::namaOptions($order->feature),
             'levels' => self::LEVELS,
             'priorities' => self::PRIORITIES,
         ]);
@@ -292,28 +292,6 @@ class OrderController extends Controller
             'priority' => ['required', Rule::in(self::PRIORITIES)],
             'deadline' => ['nullable', 'date'],
         ]);
-    }
-
-    /**
-     * Nama feature dari master ditambah nilai yang sedang dipakai order/temuan.
-     * Jika tabel features kosong, pakai daftar bawaan agar dropdown tidak kosong.
-     */
-    private function featureNames(?string $current = null)
-    {
-        $names = Feature::query()
-            ->orderBy('urutan')
-            ->orderBy('id')
-            ->pluck('nama');
-
-        if ($names->isEmpty()) {
-            $names = collect(Feature::DEFAULT_NAMES);
-        }
-
-        if ($current !== null && $current !== '' && ! $names->contains($current)) {
-            $names->push($current);
-        }
-
-        return $names;
     }
 
     private function programmers()

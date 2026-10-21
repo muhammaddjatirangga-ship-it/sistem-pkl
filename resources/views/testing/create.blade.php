@@ -497,8 +497,17 @@
                     <div class="form-group">
                         <label for="feature">Feature</label>
 
-                        <input type="text" name="feature" id="feature" value="{{ old('feature') }}"
-                            placeholder="Contoh: Button" required>
+                        <select name="feature" id="feature" required>
+                            @foreach ($features as $feature)
+                                <option value="{{ $feature }}" {{ old('feature') === $feature ? 'selected' : '' }}>
+                                    {{ $feature }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        <small class="help-text">
+                            Pilihan feature mengikuti master feature milik PM.
+                        </small>
 
                         @error('feature')
                             <div class="error">{{ $message }}</div>
