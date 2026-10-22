@@ -258,7 +258,6 @@ class TestingController extends Controller
         $testing->load([
             'testingCompany',
             'user',
-            'comments.user',
             'order',
         ]);
 
