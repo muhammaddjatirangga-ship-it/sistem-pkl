@@ -201,9 +201,12 @@
         .sp-s-ongoing { background: #f59e0b; }
         .sp-s-dev { background: #3b82f6; }
         .sp-s-live { background: #10b981; }
-        .sp-s-done { background: #64748b; }
-        .sp-s-terjadwal { background: #6366f1; }
-        .sp-s-dibahas { background: #14b8a6; }
+        .sp-s-on-progress { background: #0ea5e9; }
+        .sp-s-done { background: #10b981; }
+        .sp-s-bug { background: #e11d48; }
+        .sp-s-overdue { background: #dc2626; }
+        .sp-s-qc-reject { background: #f97316; }
+        .sp-s-on-qc { background: #8b5cf6; }
         .sp-s-belum { background: #94a3b8; }
 
 

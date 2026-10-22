@@ -52,9 +52,8 @@ class WeeklyMeetingController extends Controller
             'selectedDate' => $selectedDate,
             'selectedProgrammerId' => Auth::id(),
             'createRoute' => null,
-            'canMarkDiscussed' => false,
-            'markRoute' => null,
-            'followUpRoute' => null,
+            'canUpdateStatus' => false,
+            'statusRoute' => null,
         ]);
     }
 }

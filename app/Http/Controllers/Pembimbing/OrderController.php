@@ -7,6 +7,7 @@ use App\Models\Feature;
 use App\Models\Modul;
 use App\Models\Order;
 use App\Models\OrderComment;
+use App\Models\OrderProgressLog;
 use App\Models\SaranPerbaikan;
 use App\Models\Testing;
 use App\Models\TestingCompany;
@@ -23,6 +24,12 @@ class OrderController extends Controller
     private const LEVELS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
 
     private const PRIORITIES = ['Low', 'Medium', 'High'];
+
+    private const STATUSES = [
+        Order::STATUS_ONGOING,
+        Order::STATUS_DEV,
+        Order::STATUS_LIVE,
+    ];
 
     public function index(Request $request): View
     {
@@ -200,7 +207,7 @@ class OrderController extends Controller
             'order' => $order,
             'backRoute' => route('pembimbing.orders.index'),
             'forumRoute' => route('pembimbing.orders.forum.store', $order),
-            'statusRoute' => null,
+            'statusRoute' => route('pembimbing.orders.status', $order),
             'editRoute' => route('pembimbing.orders.edit', $order),
             'canAttach' => true,
         ]);
@@ -240,6 +247,52 @@ class OrderController extends Controller
         return redirect()
             ->route('pembimbing.orders.show', $order)
             ->with('success', 'Order berhasil diperbarui.');
+    }
+
+    /**
+     * Update progress order: Ongoing / Done – To Dev / Done – To Live.
+     *
+     * Dipakai PM dari halaman detail order (termasuk aksi Weekly Meeting),
+     * sama seperti programmer memperbarui progres order miliknya.
+     */
+    public function updateStatus(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', Rule::in(self::STATUSES)],
+            'catatan' => ['nullable', 'string', 'max:2000'],
+            'bukti' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp,gif,mp4,webm,mov',
+                'max:20480',
+            ],
+        ]);
+
+        $attachment = null;
+
+        if ($request->hasFile('bukti')) {
+            $attachment = $request->file('bukti')
+                ->store('order-progress', 'public');
+        }
+
+        $order->update([
+            'status' => $validated['status'],
+            'finished_at' => in_array($validated['status'], [Order::STATUS_DEV, Order::STATUS_LIVE], true)
+                ? now()
+                : null,
+        ]);
+
+        OrderProgressLog::create([
+            'order_id' => $order->id,
+            'user_id' => Auth::id(),
+            'status' => $validated['status'],
+            'catatan' => trim((string) ($validated['catatan'] ?? '')) ?: null,
+            'attachment' => $attachment,
+        ]);
+
+        return redirect()
+            ->route('pembimbing.orders.show', $order)
+            ->with('success', 'Status order berhasil diperbarui.');
     }
 
     /**

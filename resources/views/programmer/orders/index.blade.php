@@ -134,11 +134,7 @@
                                         default => 'sp-s-ongoing',
                                     };
 
-                                    $weeklyClass = match ($order->weekly_meeting_status) {
-                                        'sudah_dibahas' => 'sp-s-dibahas',
-                                        'perlu_tindak_lanjut' => 'sp-s-revisi',
-                                        default => 'sp-s-belum',
-                                    };
+                                    $weeklyClass = $order->weeklyStatusCssClass();
 
                                     $priorityClass = match ($order->priority) {
                                         'High' => 'sp-chip-rose',

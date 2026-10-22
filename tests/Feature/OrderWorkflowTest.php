@@ -454,6 +454,51 @@ test('programmer dapat update status order dan mengunggah bukti foto', function 
     $disk->assertExists($progress->attachment);
 });
 
+test('PM dapat update progress order dari detail order weekly meeting', function () {
+    $disk = Storage::fake('public');
+
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    // Detail order dari aksi Weekly Meeting menampilkan form update progress.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Update Progress')
+        ->assertSee('Done – To Dev')
+        ->assertSee('Done – To Live')
+        ->assertSee('name="status"', false);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'status' => Order::STATUS_DEV,
+            'catatan' => 'Sudah masuk development.',
+            'bukti' => UploadedFile::fake()->image('progress.png'),
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $order->refresh();
+    $progress = $order->progressLogs()->first();
+
+    expect($order->status)->toBe(Order::STATUS_DEV)
+        ->and($order->finished_at)->not->toBeNull()
+        ->and($progress)->not->toBeNull()
+        ->and($progress->user_id)->toBe($pm->id)
+        ->and($progress->attachment)->not->toBeNull()
+        ->and($order->comments()->count())->toBe(0);
+
+    $disk->assertExists($progress->attachment);
+});
+
 test('programmer tidak dapat mengubah order milik programmer lain', function () {
     $programmer = User::factory()->programmer()->create();
     $programmerLain = User::factory()->programmer()->create();
@@ -536,7 +581,9 @@ test('PM membuat agenda per tanggal dan programmer lalu order ongoing otomatis m
         ->assertOk()
         ->assertSee($orderOngoing->no_order)
         ->assertSee('Belum Dibahas')
-        ->assertSee('Tandai Dibahas')
+        ->assertSee('Pilih Status')
+        ->assertSee('On Progress')
+        ->assertSee('On Qc')
         ->assertDontSee('Progres pembahasan')
         ->assertSee('aria-label="Detail order"', false)
         ->assertDontSee('Catatan Progres')
@@ -576,7 +623,7 @@ test('satu programmer tidak boleh punya dua agenda di tanggal yang sama', functi
     expect(WeeklyMeeting::count())->toBe(2);
 });
 
-test('order dapat ditandai sudah dibahas', function () {
+test('PM dapat mengubah status weekly meeting lewat dropdown', function () {
     $pm = User::factory()->pembimbing()->create();
     $programmer = User::factory()->programmer()->create();
     $order = Order::factory()->create([
@@ -592,23 +639,22 @@ test('order dapat ditandai sudah dibahas', function () {
     $agenda = WeeklyMeeting::firstOrFail();
 
     $this->actingAs($pm)
-        ->post(route('pembimbing.weekly.discuss', [$agenda, $order]))
+        ->post(route('pembimbing.weekly.status', [$agenda, $order]), ['status' => Order::WEEKLY_ON_PROGRESS])
         ->assertRedirect(route('pembimbing.weekly.index', [
             'tanggal' => '2026-10-19',
             'programmer' => $programmer->id,
         ]));
 
-    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DISCUSSED)
-        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_DISCUSSED);
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_ON_PROGRESS)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_ON_PROGRESS);
 
     $this->actingAs($pm)
         ->get(route('pembimbing.weekly.index', ['tanggal' => '2026-10-19', 'programmer' => $programmer->id]))
         ->assertOk()
-        ->assertSee('Sudah Dibahas')
-        ->assertSee('Tindak Lanjut');
+        ->assertSee('On Progress');
 });
 
-test('order dapat ditandai perlu tindak lanjut', function () {
+test('status weekly meeting tampil di kolom weekly meeting tabel bug request PM', function () {
     $pm = User::factory()->pembimbing()->create();
     $programmer = User::factory()->programmer()->create();
     $order = Order::factory()->create([
@@ -624,20 +670,36 @@ test('order dapat ditandai perlu tindak lanjut', function () {
     $agenda = WeeklyMeeting::firstOrFail();
 
     $this->actingAs($pm)
-        ->post(route('pembimbing.weekly.follow-up', [$agenda, $order]))
-        ->assertRedirect(route('pembimbing.weekly.index', [
-            'tanggal' => '2026-10-19',
-            'programmer' => $programmer->id,
-        ]));
+        ->post(route('pembimbing.weekly.status', [$agenda, $order]), ['status' => Order::WEEKLY_QC_REJECT]);
 
-    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_FOLLOW_UP)
-        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_FOLLOW_UP);
-
-    // Tindak lanjut ikut dihitung sebagai order yang sudah dibahas.
     $this->actingAs($pm)
-        ->get(route('pembimbing.weekly.index', ['tanggal' => '2026-10-19', 'programmer' => $programmer->id]))
+        ->get(route('pembimbing.orders.index', ['jenis' => 'bug']))
         ->assertOk()
-        ->assertSee('Perlu Tindak Lanjut');
+        ->assertSee($order->no_order)
+        ->assertSee('Weekly Meeting')
+        ->assertSee('Qc Reject');
+});
+
+test('status weekly meeting di luar pilihan ditolak', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    $agenda = WeeklyMeeting::firstOrFail();
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.weekly.status', [$agenda, $order]), ['status' => 'status_ngawur'])
+        ->assertSessionHasErrors('status');
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_NOT_DISCUSSED);
 });
 
 test('agenda di tanggal lain berdiri sendiri dan mulai dari Belum Dibahas', function () {
@@ -656,9 +718,9 @@ test('agenda di tanggal lain berdiri sendiri dan mulai dari Belum Dibahas', func
     $agendaLama = WeeklyMeeting::firstOrFail();
 
     $this->actingAs($pm)
-        ->post(route('pembimbing.weekly.discuss', [$agendaLama, $order]));
+        ->post(route('pembimbing.weekly.status', [$agendaLama, $order]), ['status' => Order::WEEKLY_DONE]);
 
-    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DISCUSSED);
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DONE);
 
     $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
         'agenda_date' => '2026-10-26',
@@ -738,7 +800,7 @@ test('programmer hanya melihat agenda miliknya tanpa tombol buat agenda', functi
         ->assertSee($order->no_order)
         ->assertDontSee($orderLain->no_order)
         ->assertDontSee('Buat Agenda Baru')
-        ->assertDontSee('Tandai Dibahas');
+        ->assertDontSee('Pilih Status');
 
     // Tanggal agenda milik programmer lain tidak bisa dibuka.
     $this->actingAs($programmer)

@@ -124,6 +124,10 @@
 
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($orders as $order)
+                            @php
+                                $pivotStatus = $order->pivot->status;
+                            @endphp
+
                             <tr class="hover:bg-slate-50 transition-colors">
                                 <td class="px-3 py-2.5 text-[11px] font-semibold text-blue-700 whitespace-nowrap">
                                     {{ $order->no_order }}
@@ -162,23 +166,9 @@
                                 </td>
 
                                 <td class="px-3 py-2.5">
-                                    @php
-                                        $meetingStatusLabel = match ($order->pivot->status) {
-                                            \App\Models\Order::WEEKLY_DISCUSSED => 'Sudah Dibahas',
-                                            \App\Models\Order::WEEKLY_FOLLOW_UP => 'Perlu Tindak Lanjut',
-                                            default => 'Belum Dibahas',
-                                        };
-
-                                        $meetingStatusClass = match ($order->pivot->status) {
-                                            \App\Models\Order::WEEKLY_DISCUSSED => 'bg-teal-100 text-teal-700',
-                                            \App\Models\Order::WEEKLY_FOLLOW_UP => 'bg-amber-100 text-amber-700',
-                                            default => 'bg-indigo-100 text-indigo-700',
-                                        };
-                                    @endphp
-
                                     <span
-                                        class="inline-flex whitespace-nowrap px-2 py-1 rounded-full text-[10px] font-semibold {{ $meetingStatusClass }}">
-                                        {{ $meetingStatusLabel }}
+                                        class="inline-flex whitespace-nowrap px-2 py-1 rounded-full text-[10px] font-semibold {{ \App\Models\Order::weeklyStatusBadgeClassFor($pivotStatus) }}">
+                                        {{ \App\Models\Order::weeklyStatusLabelFor($pivotStatus) }}
                                     </span>
                                 </td>
 
@@ -202,23 +192,31 @@
                                             </svg>
                                         </a>
 
-                                        @if ($canMarkDiscussed && $order->pivot->status !== \App\Models\Order::WEEKLY_DISCUSSED)
-                                            <form action="{{ route($markRoute, [$meeting, $order]) }}" method="POST">
+                                        @if ($canUpdateStatus && $statusRoute)
+                                            <form action="{{ route($statusRoute, [$meeting, $order]) }}" method="POST"
+                                                class="m-0">
                                                 @csrf
-                                                <button type="submit"
-                                                    class="rounded-lg bg-teal-600 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-teal-700 transition">
-                                                    Tandai Dibahas
-                                                </button>
-                                            </form>
-                                        @endif
 
-                                        @if ($canMarkDiscussed && $followUpRoute && $order->pivot->status !== \App\Models\Order::WEEKLY_FOLLOW_UP)
-                                            <form action="{{ route($followUpRoute, [$meeting, $order]) }}" method="POST">
-                                                @csrf
-                                                <button type="submit"
-                                                    class="rounded-lg bg-amber-500 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-amber-600 transition">
-                                                    Tindak Lanjut
-                                                </button>
+                                                <select name="status" class="sp-select" style="min-width: 128px"
+                                                    aria-label="Ubah status weekly meeting" onchange="this.form.submit()">
+                                                    <option value="" disabled
+                                                        @selected(! array_key_exists($pivotStatus, \App\Models\Order::weeklyStatusOptions()))>
+                                                        Pilih Status
+                                                    </option>
+
+                                                    @foreach (\App\Models\Order::weeklyStatusOptions() as $value => $label)
+                                                        <option value="{{ $value }}" @selected($pivotStatus === $value)>
+                                                            {{ $label }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+
+                                                <noscript>
+                                                    <button type="submit"
+                                                        class="rounded-lg bg-blue-600 px-2.5 py-1.5 text-[10px] font-semibold text-white">
+                                                        Simpan
+                                                    </button>
+                                                </noscript>
                                             </form>
                                         @endif
                                     </div>

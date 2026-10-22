@@ -22,9 +22,17 @@ class Order extends Model
 
     public const WEEKLY_NOT_DISCUSSED = 'belum_dibahas';
 
-    public const WEEKLY_DISCUSSED = 'sudah_dibahas';
+    public const WEEKLY_ON_PROGRESS = 'on_progress';
 
-    public const WEEKLY_FOLLOW_UP = 'perlu_tindak_lanjut';
+    public const WEEKLY_DONE = 'done';
+
+    public const WEEKLY_BUG = 'bug';
+
+    public const WEEKLY_OVERDUE = 'overdue';
+
+    public const WEEKLY_QC_REJECT = 'qc_reject';
+
+    public const WEEKLY_ON_QC = 'on_qc';
 
     protected $attributes = [
         'status' => self::STATUS_ONGOING,
@@ -137,21 +145,69 @@ class Order extends Model
         return in_array($this->status, [self::STATUS_DEV, self::STATUS_LIVE], true);
     }
 
+    /**
+     * Status weekly meeting yang dapat dipilih PM pada agenda.
+     *
+     * @return array<string, string>
+     */
+    public static function weeklyStatusOptions(): array
+    {
+        return [
+            self::WEEKLY_ON_PROGRESS => 'On Progress',
+            self::WEEKLY_DONE => 'Done',
+            self::WEEKLY_BUG => 'Bug',
+            self::WEEKLY_OVERDUE => 'Overdue',
+            self::WEEKLY_QC_REJECT => 'Qc Reject',
+            self::WEEKLY_ON_QC => 'On Qc',
+        ];
+    }
+
+    public static function weeklyStatusLabelFor(?string $status): string
+    {
+        return self::weeklyStatusOptions()[$status ?? ''] ?? 'Belum Dibahas';
+    }
+
+    public static function weeklyStatusBadgeClassFor(?string $status): string
+    {
+        return match ($status) {
+            self::WEEKLY_ON_PROGRESS => 'bg-sky-100 text-sky-700',
+            self::WEEKLY_DONE => 'bg-emerald-100 text-emerald-700',
+            self::WEEKLY_BUG => 'bg-rose-100 text-rose-700',
+            self::WEEKLY_OVERDUE => 'bg-red-100 text-red-700',
+            self::WEEKLY_QC_REJECT => 'bg-orange-100 text-orange-700',
+            self::WEEKLY_ON_QC => 'bg-violet-100 text-violet-700',
+            default => 'bg-indigo-100 text-indigo-700',
+        };
+    }
+
+    /**
+     * Kelas chip status weekly meeting untuk tabel bergaya sp-*.
+     */
+    public static function weeklyStatusCssClassFor(?string $status): string
+    {
+        return match ($status) {
+            self::WEEKLY_ON_PROGRESS => 'sp-s-on-progress',
+            self::WEEKLY_DONE => 'sp-s-done',
+            self::WEEKLY_BUG => 'sp-s-bug',
+            self::WEEKLY_OVERDUE => 'sp-s-overdue',
+            self::WEEKLY_QC_REJECT => 'sp-s-qc-reject',
+            self::WEEKLY_ON_QC => 'sp-s-on-qc',
+            default => 'sp-s-belum',
+        };
+    }
+
     public function weeklyStatusLabel(): string
     {
-        return match ($this->weekly_meeting_status) {
-            self::WEEKLY_DISCUSSED => 'Sudah Dibahas',
-            self::WEEKLY_FOLLOW_UP => 'Perlu Tindak Lanjut',
-            default => 'Belum Dibahas',
-        };
+        return self::weeklyStatusLabelFor($this->weekly_meeting_status);
     }
 
     public function weeklyStatusBadgeClass(): string
     {
-        return match ($this->weekly_meeting_status) {
-            self::WEEKLY_DISCUSSED => 'bg-teal-100 text-teal-700',
-            self::WEEKLY_FOLLOW_UP => 'bg-amber-100 text-amber-700',
-            default => 'bg-indigo-100 text-indigo-700',
-        };
+        return self::weeklyStatusBadgeClassFor($this->weekly_meeting_status);
+    }
+
+    public function weeklyStatusCssClass(): string
+    {
+        return self::weeklyStatusCssClassFor($this->weekly_meeting_status);
     }
 }

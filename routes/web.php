@@ -219,6 +219,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/pembimbing/orders/{order}/forum', [PembimbingOrderController::class, 'storeComment'])
             ->name('pembimbing.orders.forum.store');
 
+        Route::post('/pembimbing/orders/{order}/status', [PembimbingOrderController::class, 'updateStatus'])
+            ->name('pembimbing.orders.status');
+
         Route::get('/pembimbing/orders/{order}', [PembimbingOrderController::class, 'show'])
             ->name('pembimbing.orders.show');
 
@@ -238,11 +241,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/pembimbing/weekly-meeting', [PembimbingWeeklyMeetingController::class, 'store'])
             ->name('pembimbing.weekly.store');
 
-        Route::post('/pembimbing/weekly-meeting/{weeklyMeeting}/orders/{order}/discuss', [PembimbingWeeklyMeetingController::class, 'discuss'])
-            ->name('pembimbing.weekly.discuss');
-
-        Route::post('/pembimbing/weekly-meeting/{weeklyMeeting}/orders/{order}/follow-up', [PembimbingWeeklyMeetingController::class, 'followUp'])
-            ->name('pembimbing.weekly.follow-up');
+        Route::post('/pembimbing/weekly-meeting/{weeklyMeeting}/orders/{order}/status', [PembimbingWeeklyMeetingController::class, 'updateStatus'])
+            ->name('pembimbing.weekly.status');
 
         // MASTER MODUL
         Route::post('/pembimbing/modul', [PembimbingModulController::class, 'store'])

@@ -240,23 +240,9 @@
                                     @endif
                                 </span>
 
-                                @php
-                                    $pivotLabel = match ($meeting->pivot->status) {
-                                        \App\Models\Order::WEEKLY_DISCUSSED => 'Sudah Dibahas',
-                                        \App\Models\Order::WEEKLY_FOLLOW_UP => 'Perlu Tindak Lanjut',
-                                        default => 'Belum Dibahas',
-                                    };
-
-                                    $pivotClass = match ($meeting->pivot->status) {
-                                        \App\Models\Order::WEEKLY_DISCUSSED => 'bg-teal-100 text-teal-700',
-                                        \App\Models\Order::WEEKLY_FOLLOW_UP => 'bg-amber-100 text-amber-700',
-                                        default => 'bg-indigo-100 text-indigo-700',
-                                    };
-                                @endphp
-
                                 <span
-                                    class="inline-flex px-2 py-1 rounded-full text-[10px] font-semibold {{ $pivotClass }}">
-                                    {{ $pivotLabel }}
+                                    class="inline-flex px-2 py-1 rounded-full text-[10px] font-semibold {{ \App\Models\Order::weeklyStatusBadgeClassFor($meeting->pivot->status) }}">
+                                    {{ \App\Models\Order::weeklyStatusLabelFor($meeting->pivot->status) }}
                                 </span>
                             </li>
                         @endforeach

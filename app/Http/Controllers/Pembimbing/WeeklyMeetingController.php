@@ -81,9 +81,8 @@ class WeeklyMeetingController extends Controller
             'selectedDate' => $selectedDate,
             'selectedProgrammerId' => $selectedProgrammerId,
             'createRoute' => 'pembimbing.weekly.create',
-            'canMarkDiscussed' => true,
-            'markRoute' => 'pembimbing.weekly.discuss',
-            'followUpRoute' => 'pembimbing.weekly.follow-up',
+            'canUpdateStatus' => true,
+            'statusRoute' => 'pembimbing.weekly.status',
         ]);
     }
 
@@ -145,43 +144,29 @@ class WeeklyMeetingController extends Controller
     }
 
     /**
-     * Tandai satu order sudah dibahas pada agenda ini.
+     * Simpan status weekly meeting satu order pada agenda.
      */
-    public function discuss(WeeklyMeeting $weeklyMeeting, Order $order): RedirectResponse
+    public function updateStatus(Request $request, WeeklyMeeting $weeklyMeeting, Order $order): RedirectResponse
     {
-        return $this->markOrder($weeklyMeeting, $order, Order::WEEKLY_DISCUSSED, 'Order ditandai sudah dibahas.');
-    }
+        $validated = $request->validate([
+            'status' => ['required', 'string', Rule::in(array_keys(Order::weeklyStatusOptions()))],
+        ], [
+            'status.in' => 'Status weekly meeting tidak valid.',
+        ]);
 
-    /**
-     * Tandai order butuh keputusan lanjutan pada agenda ini.
-     */
-    public function followUp(WeeklyMeeting $weeklyMeeting, Order $order): RedirectResponse
-    {
-        return $this->markOrder($weeklyMeeting, $order, Order::WEEKLY_FOLLOW_UP, 'Order ditandai perlu tindak lanjut.');
-    }
-
-    /**
-     * Simpan status meeting satu order pada agenda.
-     */
-    private function markOrder(
-        WeeklyMeeting $weeklyMeeting,
-        Order $order,
-        string $status,
-        string $message
-    ): RedirectResponse {
         $terdaftar = $weeklyMeeting->orders()
             ->where('orders.id', $order->id)
             ->exists();
 
         abort_unless($terdaftar, 404);
 
-        $weeklyMeeting->markOrder($order, $status);
+        $weeklyMeeting->markOrder($order, $validated['status']);
 
         return redirect()
             ->route('pembimbing.weekly.index', [
                 'tanggal' => $weeklyMeeting->agenda_date->toDateString(),
                 'programmer' => $weeklyMeeting->programmer_id,
             ])
-            ->with('success', $message);
+            ->with('success', 'Status weekly meeting diubah menjadi '.Order::weeklyStatusLabelFor($validated['status']).'.');
     }
 }
