@@ -64,6 +64,32 @@ class Testing extends Model
             ->latest();
     }
 
+    /**
+     * Lampiran bukti berupa gambar (diunggah tester saat membuat temuan).
+     */
+    public function buktiIsImage(): bool
+    {
+        return $this->bukti !== null
+            && in_array(
+                strtolower(pathinfo($this->bukti, PATHINFO_EXTENSION)),
+                ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+                true
+            );
+    }
+
+    /**
+     * Lampiran bukti berupa video (diunggah tester saat membuat temuan).
+     */
+    public function buktiIsVideo(): bool
+    {
+        return $this->bukti !== null
+            && in_array(
+                strtolower(pathinfo($this->bukti, PATHINFO_EXTENSION)),
+                ['mp4', 'webm', 'mov'],
+                true
+            );
+    }
+
     public function approvalStatusLabel(): string
     {
         return match ($this->approval_status) {

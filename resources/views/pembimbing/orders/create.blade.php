@@ -45,7 +45,8 @@
 
         <form id="form-order"
             action="{{ $order ? route('pembimbing.orders.update', $order) : route('pembimbing.orders.store') }}"
-            method="POST" class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-5">
+            method="POST" enctype="multipart/form-data"
+            class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-5">
             @csrf
 
             @if ($order)
@@ -269,34 +270,50 @@
                     @enderror
                 </div>
 
-                @if ($testing)
-                    {{-- DATA TESTER: posisi sama seperti form tester, hanya tampilan. --}}
-                    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label for="tester_name_display" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Nama Tester (terkunci)
-                            </label>
+                {{-- BUKTI & NAMA PM: posisi sama seperti form tester. --}}
+                <div class="md:col-span-2">
+                    <label for="bukti" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Bukti
+                    </label>
 
-                            <input type="text" id="tester_name_display" value="{{ $testing->tester_name ?: '-' }}"
-                                readonly
-                                class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+                    <input type="file" id="bukti" name="bukti"
+                        accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.webm"
+                        class="block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
 
-                            <p class="text-[11px] text-slate-500 mt-1">Terisi otomatis dari temuan tester.</p>
-                        </div>
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        Screenshot atau video MP4. Maksimal 20 MB.
+                    </p>
 
-                        <div>
-                            <label for="date_found_display" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Date Found
-                            </label>
+                    @error('bukti')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
 
-                            <input type="text" id="date_found_display"
-                                value="{{ $testing->date_found?->format('d/m/Y') ?? '-' }}" readonly
-                                class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+                <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="pm_name_display" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Nama PM (terkunci)
+                        </label>
 
-                            <p class="text-[11px] text-slate-500 mt-1">Tanggal temuan dicatat tester.</p>
-                        </div>
+                        <input type="text" id="pm_name_display" value="{{ auth()->user()->name }}" readonly
+                            class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+
+                        <p class="text-[11px] text-slate-500 mt-1">Terisi otomatis dari akun PM yang login.</p>
                     </div>
-                @endif
+
+                    <div>
+                        <label for="date_found_display" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Date Found
+                        </label>
+
+                        <input type="text" id="date_found_display"
+                            value="{{ ($testing?->date_found ?? now())->format('d/m/Y') }}" readonly
+                            class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+
+                        <p class="text-[11px] text-slate-500 mt-1">Tanggal temuan dicatat tester.</p>
+                    </div>
+                </div>
+
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">

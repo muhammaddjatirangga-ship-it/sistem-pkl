@@ -231,6 +231,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/pembimbing/orders/{order}', [PembimbingOrderController::class, 'update'])
             ->name('pembimbing.orders.update');
 
+        Route::delete('/pembimbing/orders/{order}', [PembimbingOrderController::class, 'destroy'])
+            ->name('pembimbing.orders.destroy');
+
         // WEEKLY MEETING (AGENDA PER TANGGAL & PROGRAMMER)
         Route::get('/pembimbing/weekly-meeting', [PembimbingWeeklyMeetingController::class, 'index'])
             ->name('pembimbing.weekly.index');

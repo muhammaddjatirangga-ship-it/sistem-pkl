@@ -4,6 +4,8 @@ use App\Models\CatatanSaran;
 use App\Models\Laporan;
 use App\Models\Modul;
 use App\Models\Order;
+use App\Models\OrderComment;
+use App\Models\OrderProgressLog;
 use App\Models\SaranPerbaikan;
 use App\Models\Testing;
 use App\Models\TestingCompany;
@@ -292,8 +294,8 @@ test('tabel temuan tester menampilkan tombol lihat bukti', function () {
         ->assertSee('id="evidenceModal"', false);
 });
 
-test('form lihat order dari temuan menampilkan data tester terkunci seperti form tester', function () {
-    $pm = User::factory()->pembimbing()->create();
+test('form lihat order dari temuan menampilkan nama PM terkunci dan kolom bukti seperti form tester', function () {
+    $pm = User::factory()->pembimbing()->create(['name' => 'PM Terkunci']);
     $siswa = User::factory()->create(['name' => 'Tester Terkunci']);
     $company = TestingCompany::factory()->create(['singkatan' => 'MIU']);
 
@@ -314,22 +316,180 @@ test('form lihat order dari temuan menampilkan data tester terkunci seperti form
         ->get(route('pembimbing.orders.create', ['testing' => $testing->id]))
         ->assertOk()
         ->assertSee('Lihat Order')
-        ->assertSee('Nama Tester')
-        ->assertSee('Tester Terkunci')
+        // Nama PM terkunci sesuai role pembuat order.
+        ->assertSee('Nama PM')
+        ->assertSee('PM Terkunci')
+        ->assertDontSee('Nama Tester')
         ->assertSee('Date Found')
         ->assertSee('15/10/2026')
-        ->assertSee('id="tester_name_display"', false)
+        ->assertSee('id="pm_name_display"', false)
         ->assertSee('id="date_found_display"', false)
-        // Bukti hanya tampil di tabel temuan, bukan di form Lihat Order.
+        // Form order menyediakan input bukti seperti form tester.
+        ->assertSee('name="bukti"', false)
+        // Bukti temuan tetap hanya tampil di tabel temuan, bukan di form Lihat Order.
         ->assertDontSee('Lihat Bukti')
         ->assertDontSee('id="evidenceModal"', false)
-        // Data tester hanya tampilan, tidak ikut disubmit/menimpa tabel testings.
+        // Data PM hanya tampilan, tidak ikut disubmit.
         ->assertDontSee('name="tester_name"', false)
         ->assertDontSee('name="date_found"', false);
 });
 
-test('form edit order dari menu bug request tampil sama seperti form lihat order', function () {
+test('PM dapat mengunggah bukti saat membuat order lalu tampil di detail order', function () {
+    $disk = Storage::fake('public');
+
     $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+    $company = TestingCompany::factory()->create(['singkatan' => 'MIU']);
+    $testing = buatTemuan($siswa, $company);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.store'), [
+            'testing_id' => $testing->id,
+            'testing_company_id' => $company->id,
+            'assigned_programmer_id' => null,
+            'modul' => 'Document BC',
+            'feature' => 'Button Submit',
+            'laporan_testing' => 'Tombol submit tidak merespons.',
+            'bukti' => UploadedFile::fake()->image('bukti-order.png', 120, 120),
+            'level' => 'Level 2',
+            'priority' => 'Medium',
+            'deadline' => now()->addWeek()->toDateString(),
+        ])
+        ->assertRedirect();
+
+    $order = Order::firstOrFail();
+
+    expect($order->bukti)->toStartWith('order-bukti/');
+
+    $disk->assertExists($order->bukti);
+
+    // Bukti tampil di halaman detail order (aksi Detail pada tabel Bug / Request PM).
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Bukti')
+        ->assertSee(Storage::disk('public')->url($order->bukti), false);
+
+    // Unggah ulang menggantikan bukti lama, bukan menumpuk.
+    $this->actingAs($pm)
+        ->put(route('pembimbing.orders.update', $order), [
+            'testing_company_id' => $company->id,
+            'assigned_programmer_id' => null,
+            'modul' => 'Document BC',
+            'feature' => 'Button Submit',
+            'laporan_testing' => 'Tombol submit tidak merespons.',
+            'bukti' => UploadedFile::fake()->create('bukti-order-baru.mp4', 2048, 'video/mp4'),
+            'level' => 'Level 2',
+            'priority' => 'Medium',
+            'deadline' => now()->addWeek()->toDateString(),
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $buktiLama = $order->bukti;
+
+    expect($order->fresh()->bukti)->toStartWith('order-bukti/')
+        ->and($order->fresh()->bukti)->not->toBe($buktiLama);
+
+    $disk->assertMissing($buktiLama);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee(Storage::disk('public')->url($order->fresh()->bukti), false);
+});
+
+test('bukti temuan dari tester tampil di detail order', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+    $company = TestingCompany::factory()->create(['singkatan' => 'MIU']);
+
+    $testing = buatTemuan($siswa, $company);
+    $testing->update(['bukti' => 'bukti-testing/bukti-temuan.png']);
+
+    $order = Order::factory()->create([
+        'testing_id' => $testing->id,
+        'testing_company_id' => $company->id,
+        'created_by' => $pm->id,
+    ]);
+
+    // Bukti dari temuan tester ikut tampil di detail order, terpisah dari bukti PM.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Bukti Tester')
+        ->assertSee(Storage::disk('public')->url('bukti-testing/bukti-temuan.png'), false);
+
+    // Order manual tanpa temuan tidak menampilkan blok bukti tester.
+    $orderManual = Order::factory()->create([
+        'testing_id' => null,
+        'testing_company_id' => $company->id,
+        'created_by' => $pm->id,
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $orderManual))
+        ->assertOk()
+        ->assertDontSee('Bukti Tester');
+});
+
+test('PM dapat menghapus order dari tabel Bug / Request beserta lampirannya', function () {
+    $disk = Storage::fake('public');
+
+    $pm = User::factory()->pembimbing()->create();
+    $company = TestingCompany::factory()->create();
+
+    $order = Order::factory()->create([
+        'testing_company_id' => $company->id,
+        'created_by' => $pm->id,
+        'bukti' => 'order-bukti/bukti.png',
+    ]);
+
+    $disk->put('order-bukti/bukti.png', 'isi');
+    $disk->put('order-forum/lampiran.png', 'isi');
+    $disk->put('order-progress/progres.png', 'isi');
+
+    $order->comments()->create([
+        'user_id' => $pm->id,
+        'body' => 'Diskusi dengan lampiran.',
+        'attachment' => 'order-forum/lampiran.png',
+    ]);
+
+    $order->progressLogs()->create([
+        'user_id' => $pm->id,
+        'status' => Order::STATUS_COMMIT,
+        'catatan' => 'Sudah commit dan push.',
+        'attachment' => 'order-progress/progres.png',
+    ]);
+
+    // Kolom aksi tabel Bug / Request menyediakan form hapus dengan konfirmasi.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.index'))
+        ->assertOk()
+        ->assertSee(route('pembimbing.orders.destroy', $order), false)
+        ->assertSee('name="_method"', false);
+
+    $this->actingAs($pm)
+        ->delete(route('pembimbing.orders.destroy', $order))
+        ->assertRedirect(route('pembimbing.orders.index'))
+        ->assertSessionHas('success');
+
+    expect(Order::count())->toBe(0)
+        ->and(OrderComment::count())->toBe(0)
+        ->and(OrderProgressLog::count())->toBe(0);
+
+    $disk->assertMissing('order-bukti/bukti.png')
+        ->assertMissing('order-forum/lampiran.png')
+        ->assertMissing('order-progress/progres.png');
+
+    // Baris order hilang dari tabel (form hapus ikut lenyap).
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.index'))
+        ->assertOk()
+        ->assertDontSee(route('pembimbing.orders.destroy', $order), false);
+});
+
+test('form edit order dari menu bug request tampil sama seperti form lihat order', function () {
+    $pm = User::factory()->pembimbing()->create(['name' => 'PM Edit']);
     $siswa = User::factory()->create(['name' => 'Tester Edit']);
     $company = TestingCompany::factory()->create(['singkatan' => 'MIU']);
     $modul = Modul::factory()->create(['nama' => 'Modul Edit']);
@@ -345,7 +505,7 @@ test('form edit order dari menu bug request tampil sama seperti form lihat order
     ]);
 
     // Mirip form Lihat Order: lebar kartu, banner info, dropdown modul custom,
-    // dan data tester terkunci di bagian bawah form.
+    // input bukti, dan nama PM terkunci di bagian bawah form.
     $this->actingAs($pm)
         ->get(route('pembimbing.orders.edit', $order))
         ->assertOk()
@@ -353,20 +513,22 @@ test('form edit order dari menu bug request tampil sama seperti form lihat order
         ->assertSee('max-w-3xl', false)
         ->assertSee('Menampilkan data order')
         ->assertSee('Tester Edit')
+        ->assertSee('PM Edit')
         ->assertSee('id="modul-options"', false)
         ->assertSee('id="modul-search"', false)
         ->assertSee('Tambah Modul')
         ->assertSee('form-hapus-modul-'.$modul->id, false)
-        ->assertSee('id="tester_name_display"', false)
+        ->assertSee('name="bukti"', false)
+        ->assertSee('id="pm_name_display"', false)
         ->assertSee('id="date_found_display"', false)
         ->assertSee('15/10/2026')
         // Input text + datalist modul lama sudah diganti dropdown custom.
         ->assertDontSee('list="daftar-modul"', false)
-        // Data tester hanya tampilan, tidak ikut disubmit.
+        // Data PM hanya tampilan, tidak ikut disubmit.
         ->assertDontSee('name="tester_name"', false)
         ->assertDontSee('name="date_found"', false);
 
-    // Order manual tanpa temuan tidak menampilkan data tester.
+    // Order manual tanpa temuan tetap menampilkan nama PM terkunci.
     $orderManual = Order::factory()->create([
         'testing_id' => null,
         'testing_company_id' => $company->id,
@@ -376,19 +538,24 @@ test('form edit order dari menu bug request tampil sama seperti form lihat order
     $this->actingAs($pm)
         ->get(route('pembimbing.orders.edit', $orderManual))
         ->assertOk()
-        ->assertDontSee('id="tester_name_display"', false)
-        ->assertDontSee('id="date_found_display"', false);
+        ->assertSee('id="pm_name_display"', false)
+        ->assertSee('PM Edit');
 });
 
-test('form buat order manual tidak menampilkan data tester', function () {
-    $pm = User::factory()->pembimbing()->create();
+test('form buat order manual menampilkan nama PM terkunci dan kolom bukti', function () {
+    $pm = User::factory()->pembimbing()->create(['name' => 'PM Manual']);
 
     $this->actingAs($pm)
         ->get(route('pembimbing.orders.create'))
         ->assertOk()
         ->assertSee('Buat Order')
+        ->assertSee('Nama PM')
+        ->assertSee('PM Manual')
+        ->assertSee('Date Found')
+        ->assertSee('name="bukti"', false)
+        // Tidak ada field milik tester di form order.
         ->assertDontSee('Nama Tester')
-        ->assertDontSee('Date Found');
+        ->assertDontSee('name="tester_name"', false);
 });
 
 test('tabel bug request tester memakai modal bukti bersama', function () {

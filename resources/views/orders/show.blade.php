@@ -110,6 +110,61 @@
                 <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Penjelasan</p>
                 <div class="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2.5 text-sm text-slate-700 whitespace-pre-line">{{ $order->laporan_testing }}</div>
             </div>
+
+            @if ($order->bukti)
+                <div class="px-4 pb-4">
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Bukti</p>
+
+                    <div>
+                        @if ($order->buktiIsImage())
+                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}"
+                                target="_blank" rel="noopener">
+                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}"
+                                    alt="Bukti order"
+                                    class="max-h-64 rounded-lg border border-slate-200">
+                            </a>
+                        @elseif ($order->buktiIsVideo())
+                            <video controls class="max-h-64 rounded-lg border border-slate-200 bg-black">
+                                <source src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}">
+                            </video>
+                        @else
+                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}"
+                                target="_blank" rel="noopener"
+                                class="text-xs font-semibold text-blue-600 hover:text-blue-800">
+                                Lihat bukti
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
+            {{-- BUKTI DARI TEMUAN TESTER --}}
+            @if ($order->testing?->bukti)
+                <div class="px-4 pb-4">
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Bukti Tester</p>
+
+                    <div>
+                        @if ($order->testing->buktiIsImage())
+                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->testing->bukti) }}"
+                                target="_blank" rel="noopener">
+                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->testing->bukti) }}"
+                                    alt="Bukti tester"
+                                    class="max-h-64 rounded-lg border border-slate-200">
+                            </a>
+                        @elseif ($order->testing->buktiIsVideo())
+                            <video controls class="max-h-64 rounded-lg border border-slate-200 bg-black">
+                                <source src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->testing->bukti) }}">
+                            </video>
+                        @else
+                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->testing->bukti) }}"
+                                target="_blank" rel="noopener"
+                                class="text-xs font-semibold text-blue-600 hover:text-blue-800">
+                                Lihat bukti tester
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- UPDATE PROGRESS (TERPISAH DARI FORUM) --}}

@@ -16,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -153,7 +154,7 @@ class OrderController extends Controller
             }
         }
 
-        $order = DB::transaction(function () use ($validated) {
+        $order = DB::transaction(function () use ($validated, $request) {
             $company = TestingCompany::findOrFail($validated['testing_company_id']);
 
             $order = Order::create([
@@ -165,6 +166,7 @@ class OrderController extends Controller
                 'modul' => $validated['modul'],
                 'feature' => $validated['feature'],
                 'laporan_testing' => $validated['laporan_testing'],
+                'bukti' => $this->simpanBukti($request),
                 'level' => $validated['level'],
                 'priority' => $validated['priority'],
                 'status' => Order::STATUS_ONGOING,
@@ -233,12 +235,17 @@ class OrderController extends Controller
     {
         $validated = $this->validateOrder($request);
 
+        if ($request->hasFile('bukti') && $order->bukti) {
+            Storage::disk('public')->delete($order->bukti);
+        }
+
         $order->update([
             'testing_company_id' => $validated['testing_company_id'],
             'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
             'modul' => $validated['modul'],
             'feature' => $validated['feature'],
             'laporan_testing' => $validated['laporan_testing'],
+            'bukti' => $this->simpanBukti($request) ?? $order->bukti,
             'level' => $validated['level'],
             'priority' => $validated['priority'],
             'deadline' => $validated['deadline'] ?? null,
@@ -247,6 +254,25 @@ class OrderController extends Controller
         return redirect()
             ->route('pembimbing.orders.show', $order)
             ->with('success', 'Order berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus order beserta lampiran bukti, forum, dan riwayat progresnya.
+     */
+    public function destroy(Order $order): RedirectResponse
+    {
+        $lampiran = $order->comments()->pluck('attachment')
+            ->concat($order->progressLogs()->pluck('attachment'))
+            ->concat([$order->bukti])
+            ->filter();
+
+        $order->delete();
+
+        Storage::disk('public')->delete($lampiran->all());
+
+        return redirect()
+            ->route('pembimbing.orders.index')
+            ->with('success', 'Order '.$order->no_order.' berhasil dihapus.');
     }
 
     /**
@@ -344,10 +370,29 @@ class OrderController extends Controller
             'modul' => ['required', 'string', 'max:255'],
             'feature' => ['required', 'string', 'max:255'],
             'laporan_testing' => ['required', 'string'],
+            'bukti' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp,gif,mp4,webm,mov',
+                'max:20480',
+            ],
             'level' => ['required', Rule::in(self::LEVELS)],
             'priority' => ['required', Rule::in(self::PRIORITIES)],
             'deadline' => ['nullable', 'date'],
         ]);
+    }
+
+    /**
+     * Simpan lampiran bukti yang diunggah PM ke disk public.
+     */
+    private function simpanBukti(Request $request): ?string
+    {
+        if (! $request->hasFile('bukti')) {
+            return null;
+        }
+
+        return $request->file('bukti')
+            ->store('order-bukti', 'public');
     }
 
     private function programmers()

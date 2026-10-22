@@ -50,6 +50,7 @@ class Order extends Model
         'modul',
         'feature',
         'laporan_testing',
+        'bukti',
         'level',
         'priority',
         'status',
@@ -139,6 +140,32 @@ class Order extends Model
             self::STATUS_LIVE => 'bg-emerald-100 text-emerald-700',
             default => 'bg-amber-100 text-amber-700',
         };
+    }
+
+    /**
+     * Lampiran bukti berupa gambar (diunggah PM saat membuat order).
+     */
+    public function buktiIsImage(): bool
+    {
+        return $this->bukti !== null
+            && in_array(
+                strtolower(pathinfo($this->bukti, PATHINFO_EXTENSION)),
+                ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+                true
+            );
+    }
+
+    /**
+     * Lampiran bukti berupa video (diunggah PM saat membuat order).
+     */
+    public function buktiIsVideo(): bool
+    {
+        return $this->bukti !== null
+            && in_array(
+                strtolower(pathinfo($this->bukti, PATHINFO_EXTENSION)),
+                ['mp4', 'webm', 'mov'],
+                true
+            );
     }
 
     /**
