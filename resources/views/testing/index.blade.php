@@ -7,6 +7,8 @@
     <title>Bug / Request | Sistem Informasi PKL</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <x-bug-request-styles />
+
     <style>
         @keyframes pageFade {
             from {
@@ -301,65 +303,60 @@
                 <x-jenis-filter active="bug" />
 
                 {{-- PILIH PERUSAHAAN --}}
-                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-5">
+                <div class="bg-white border border-slate-200 rounded-xl shadow-sm mb-3 px-4 py-3">
 
-                    <div class="px-5 py-4 border-b border-slate-200">
-                        <h3 class="text-base font-bold text-slate-900">Pilih Perusahaan</h3>
-                        <p class="text-xs text-slate-500 mt-1">
-                            Pilih perusahaan untuk melihat daftar bug dan request yang tercatat.
-                        </p>
-                    </div>
+                    <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
 
-                    <div class="p-4">
-                        <div class="flex flex-col xl:flex-row xl:items-center gap-3">
+                        <div class="lg:w-44 shrink-0">
+                            <h3 class="text-sm font-bold text-slate-900 leading-tight">Pilih Perusahaan</h3>
+                        </div>
 
-                            <form action="{{ route('siswa.testing.index') }}" method="GET" class="flex-1 min-w-0">
-                                <select name="company" onchange="this.form.submit()"
-                                    class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 py-2.5 text-sm">
+                        <form action="{{ route('siswa.testing.index') }}" method="GET" class="flex-1 min-w-0">
+                            <select name="company" onchange="this.form.submit()"
+                                class="w-full h-9 rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 px-2.5 text-xs">
 
-                                    <option value="">Pilih PT</option>
+                                <option value="">Pilih PT</option>
 
-                                    @foreach ($companies as $company)
-                                        <option value="{{ $company->id }}"
-                                            {{ $selectedCompany && $selectedCompany->id == $company->id ? 'selected' : '' }}>
-                                            {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </form>
+                                @foreach ($companies as $company)
+                                    <option value="{{ $company->id }}"
+                                        {{ $selectedCompany && $selectedCompany->id == $company->id ? 'selected' : '' }}>
+                                        {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </form>
 
-                            <div class="flex flex-wrap gap-2">
+                        <div class="flex flex-wrap gap-2 shrink-0">
 
-                                {{-- TAMBAH PT --}}
-                                <button type="button" onclick="openAddCompanyModal()"
-                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition">
-                                    <span class="text-lg leading-none">+</span>
-                                    Tambah PT
-                                </button>
+                            {{-- TAMBAH PT --}}
+                            <button type="button" onclick="openAddCompanyModal()"
+                                class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">
+                                <span class="text-base leading-none">+</span>
+                                Tambah PT
+                            </button>
 
-                                {{-- EDIT PT --}}
-                                <button type="button" onclick="openEditCompanyModal()"
-                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-700 text-sm font-semibold hover:bg-amber-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                                    {{ $selectedCompany ? '' : 'disabled' }}>
-                                    Edit PT
-                                </button>
+                            {{-- EDIT PT --}}
+                            <button type="button" onclick="openEditCompanyModal()"
+                                class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                                {{ $selectedCompany ? '' : 'disabled' }}>
+                                Edit PT
+                            </button>
 
-                                {{-- HAPUS PT --}}
-                                @if ($selectedCompany)
-                                    <form action="{{ route('siswa.testing.company.destroy', $selectedCompany->id) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Yakin ingin menghapus PT {{ $selectedCompany->nama_pt }}? PT yang masih memiliki laporan tidak dapat dihapus.')">
+                            {{-- HAPUS PT --}}
+                            @if ($selectedCompany)
+                                <form action="{{ route('siswa.testing.company.destroy', $selectedCompany->id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Yakin ingin menghapus PT {{ $selectedCompany->nama_pt }}? PT yang masih memiliki laporan tidak dapat dihapus.')">
 
-                                        @csrf
-                                        @method('DELETE')
+                                    @csrf
+                                    @method('DELETE')
 
-                                        <button type="submit"
-                                            class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm font-semibold hover:bg-red-100 transition">
-                                            Hapus PT
-                                        </button>
-                                    </form>
-                                @endif
-                            </div>
+                                    <button type="submit"
+                                        class="inline-flex items-center justify-center h-9 px-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-100 transition">
+                                        Hapus PT
+                                    </button>
+                                </form>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -370,23 +367,23 @@
                     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
 
                         <div
-                            class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            class="px-4 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
 
                             <div class="min-w-0">
-                                <h3 class="text-base font-bold text-slate-900">
+                                <h3 class="text-sm font-bold text-slate-900">
                                     Daftar Bug / Request
                                 </h3>
 
-                                <p class="text-xs text-slate-500 mt-1">
+                                <p class="text-[11px] text-slate-500 mt-0.5">
                                     {{ $selectedCompany->nama_pt }}
                                     ({{ strtoupper($selectedCompany->singkatan) }})
                                 </p>
                             </div>
 
                             <a href="{{ route('siswa.testing.create', ['company' => $selectedCompany->id]) }}"
-                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition">
+                                class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">
 
-                                <span class="text-lg leading-none">+</span>
+                                <span class="text-base leading-none">+</span>
                                 Buat Bug / Request
                             </a>
                         </div>
@@ -394,26 +391,26 @@
                         @if ($testings->count() > 0)
 
                             <div class="overflow-x-auto">
-                                <table class="w-full min-w-[1050px] table-fixed text-left">
+                                <table class="w-full min-w-[960px] table-fixed text-left">
 
                                     <colgroup>
-                                        <col style="width:45px">
-                                        <col style="width:105px">
-                                        <col style="width:130px">
-                                        <col style="width:220px">
-                                        <col style="width:90px">
-                                        <col style="width:90px">
+                                        <col style="width:36px">
                                         <col style="width:95px">
-                                        <col style="width:130px">
-                                        <col style="width:100px">
-                                        <col style="width:125px">
+                                        <col style="width:115px">
+                                        <col style="width:185px">
+                                        <col style="width:70px">
+                                        <col style="width:75px">
+                                        <col style="width:80px">
+                                        <col style="width:110px">
+                                        <col style="width:85px">
+                                        <col style="width:109px">
                                     </colgroup>
 
                                     <thead class="bg-slate-50">
                                         <tr>
                                             @foreach (['No', 'Modul', 'Feature', 'Penjelasan', 'Level', 'Priority', 'Bukti', 'Tester Name', 'Date Found', 'Aksi'] as $heading)
                                                 <th
-                                                    class="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                                                    class="px-2 py-2 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500 whitespace-nowrap">
                                                     {{ $heading }}
                                                 </th>
                                             @endforeach
@@ -425,27 +422,27 @@
                                         @foreach ($testings as $testing)
                                             <tr class="hover:bg-slate-50 transition-colors">
 
-                                                <td class="px-3 py-3 text-xs font-semibold text-slate-600">
-                                                    {{ $loop->iteration }}
+                                                <td class="px-2 py-2 text-[11px] font-semibold text-slate-600">
+                                                    {{ $testings->firstItem() + $loop->index }}
                                                 </td>
 
-                                                <td class="px-3 py-3 text-xs text-slate-700 break-words">
+                                                <td class="px-2 py-2 text-[11px] text-slate-700 break-words">
                                                     {{ $testing->modul }}
                                                 </td>
 
-                                                <td class="px-3 py-3 text-xs text-slate-700 break-words">
+                                                <td class="px-2 py-2 text-[11px] text-slate-700 break-words">
                                                     {{ $testing->feature }}
                                                 </td>
 
-                                                <td class="px-3 py-3 text-xs text-slate-600">
-                                                    <div class="max-w-[220px] whitespace-normal break-words line-clamp-3"
+                                                <td class="px-2 py-2 text-[11px] text-slate-600">
+                                                    <div class="whitespace-normal break-words line-clamp-2"
                                                         title="{{ $testing->laporan_testing }}">
                                                         {{ $testing->laporan_testing }}
                                                     </div>
                                                 </td>
 
                                                 {{-- LEVEL --}}
-                                                <td class="px-3 py-3">
+                                                <td class="px-2 py-2">
                                                     @php
                                                         $levelClass = match ($testing->level) {
                                                             'Low' => 'bg-slate-100 text-slate-600',
@@ -457,13 +454,13 @@
                                                     @endphp
 
                                                     <span
-                                                        class="inline-flex px-2 py-1 rounded-full text-[10px] font-semibold {{ $levelClass }}">
+                                                        class="inline-flex px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold whitespace-nowrap {{ $levelClass }}">
                                                         {{ $testing->level ?: '-' }}
                                                     </span>
                                                 </td>
 
                                                 {{-- PRIORITY --}}
-                                                <td class="px-3 py-3">
+                                                <td class="px-2 py-2">
                                                     @php
                                                         $priorityClass = match ($testing->priority) {
                                                             'Low' => 'bg-slate-100 text-slate-600',
@@ -474,13 +471,13 @@
                                                     @endphp
 
                                                     <span
-                                                        class="inline-flex px-2 py-1 rounded-full text-[10px] font-semibold {{ $priorityClass }}">
+                                                        class="inline-flex px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold whitespace-nowrap {{ $priorityClass }}">
                                                         {{ $testing->priority ?: '-' }}
                                                     </span>
                                                 </td>
 
                                                 {{-- BUKTI --}}
-                                                <td class="px-3 py-3">
+                                                <td class="px-2 py-2">
                                                     @if ($testing->bukti)
                                                         @php
                                                             $buktiUrl = asset('storage/'.$testing->bukti);
@@ -488,34 +485,34 @@
 
                                                         <button type="button"
                                                             data-evidence-url="{{ $buktiUrl }}"
-                                                            class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">
+                                                            class="js-view-evidence text-[11px] font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">
                                                             Lihat Bukti
                                                         </button>
                                                     @else
-                                                        <span class="text-xs text-slate-400">Tidak ada</span>
+                                                        <span class="text-[11px] text-slate-400">Tidak ada</span>
                                                     @endif
                                                 </td>
 
                                                 {{-- TESTER NAME --}}
-                                                <td class="px-3 py-3 text-xs text-slate-700 break-words">
+                                                <td class="px-2 py-2 text-[11px] text-slate-700 break-words">
                                                     {{ $testing->tester_name ?: '-' }}
                                                 </td>
 
                                                 {{-- DATE FOUND --}}
-                                                <td class="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
+                                                <td class="px-2 py-2 text-[11px] text-slate-700 whitespace-nowrap">
                                                     {{ $testing->date_found?->format('d/m/Y') ?? '-' }}
                                                 </td>
 
                                                 {{-- AKSI --}}
-                                                <td class="px-3 py-3">
-                                                    <div class="flex items-center gap-1.5">
+                                                <td class="px-2 py-2">
+                                                    <div class="flex items-center gap-1">
 
                                                         {{-- DETAIL --}}
                                                         <a href="{{ route('siswa.testing.show', $testing->id) }}"
                                                             title="Lihat detail"
-                                                            class="w-8 h-8 shrink-0 rounded-lg border border-slate-200 text-blue-600 flex items-center justify-center hover:bg-blue-50 transition">
+                                                            class="w-7 h-7 shrink-0 rounded-lg border border-slate-200 text-blue-600 flex items-center justify-center hover:bg-blue-50 transition">
 
-                                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
                                                                 stroke="currentColor" stroke-width="1.8">
                                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                                     d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
@@ -526,9 +523,9 @@
                                                         {{-- EDIT --}}
                                                         <a href="{{ route('siswa.testing.edit', $testing->id) }}"
                                                             title="Edit"
-                                                            class="w-8 h-8 shrink-0 rounded-lg border border-slate-200 text-amber-600 flex items-center justify-center hover:bg-amber-50 transition">
+                                                            class="w-7 h-7 shrink-0 rounded-lg border border-slate-200 text-amber-600 flex items-center justify-center hover:bg-amber-50 transition">
 
-                                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
                                                                 stroke="currentColor" stroke-width="1.8">
                                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                                     d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z" />
@@ -545,9 +542,9 @@
                                                             @method('DELETE')
 
                                                             <button type="submit" title="Hapus"
-                                                                class="w-8 h-8 shrink-0 rounded-lg border border-slate-200 text-red-600 flex items-center justify-center hover:bg-red-50 transition">
+                                                                class="w-7 h-7 shrink-0 rounded-lg border border-slate-200 text-red-600 flex items-center justify-center hover:bg-red-50 transition">
 
-                                                                <svg class="w-4 h-4" fill="none"
+                                                                <svg class="w-3.5 h-3.5" fill="none"
                                                                     viewBox="0 0 24 24" stroke="currentColor"
                                                                     stroke-width="1.8">
                                                                     <path stroke-linecap="round"
@@ -565,9 +562,7 @@
                                 </table>
                             </div>
 
-                            <div class="px-4 py-3 border-t border-slate-100 text-xs text-slate-500">
-                                Total {{ $testings->count() }} Bug / Request
-                            </div>
+                            <x-compact-pager :paginator="$testings" noun="Bug / Request" />
                         @else
                             {{-- DATA KOSONG --}}
                             <div class="px-5 py-10 text-center">

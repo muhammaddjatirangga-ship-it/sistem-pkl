@@ -69,7 +69,8 @@ class TestingController extends Controller
                         $query->where('kelompok', $kelompok);
                     })
                     ->orderBy('id')
-                    ->get();
+                    ->paginate(10)
+                    ->withQueryString();
             }
         }
 

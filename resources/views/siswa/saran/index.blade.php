@@ -438,70 +438,8 @@
                         </div>
 
 
-                        {{-- FOOTER: keterangan jumlah + paginasi --}}
-                        @php
-                            $halamanSekarang = $saran->currentPage();
-                            $halamanTerakhir = $saran->lastPage();
-
-                            if ($halamanTerakhir <= 7) {
-                                $daftarHalaman = range(1, $halamanTerakhir);
-                            } else {
-                                $daftarHalaman = [1];
-                                $mulai = max(2, $halamanSekarang - 1);
-                                $akhir = min($halamanTerakhir - 1, $halamanSekarang + 1);
-
-                                if ($mulai > 2) {
-                                    $daftarHalaman[] = '...';
-                                }
-
-                                for ($i = $mulai; $i <= $akhir; $i++) {
-                                    $daftarHalaman[] = $i;
-                                }
-
-                                if ($akhir < $halamanTerakhir - 1) {
-                                    $daftarHalaman[] = '...';
-                                }
-
-                                $daftarHalaman[] = $halamanTerakhir;
-                            }
-                        @endphp
-
-                        <div class="sp-foot">
-
-                            <div>
-                                Menampilkan <b>{{ $saran->firstItem() }}</b> sampai <b>{{ $saran->lastItem() }}</b>
-                                dari <b>{{ $saran->total() }}</b> saran
-                            </div>
-
-                            @if ($saran->hasPages())
-                                <div class="sp-pager">
-
-                                    @if ($saran->onFirstPage())
-                                        <span class="sp-pg off">Previous</span>
-                                    @else
-                                        <a href="{{ $saran->previousPageUrl() }}" class="sp-pg">Previous</a>
-                                    @endif
-
-                                    @foreach ($daftarHalaman as $halaman)
-                                        @if ($halaman === '...')
-                                            <span class="sp-pg dots">&hellip;</span>
-                                        @elseif ($halaman === $halamanSekarang)
-                                            <span class="sp-pg num on">{{ $halaman }}</span>
-                                        @else
-                                            <a href="{{ $saran->url($halaman) }}" class="sp-pg num">{{ $halaman }}</a>
-                                        @endif
-                                    @endforeach
-
-                                    @if ($saran->hasMorePages())
-                                        <a href="{{ $saran->nextPageUrl() }}" class="sp-pg">Next</a>
-                                    @else
-                                        <span class="sp-pg off">Next</span>
-                                    @endif
-
-                                </div>
-                            @endif
-
-                        </div>
+                        {{-- FOOTER: keterangan jumlah + paginasi (sama seperti tabel Bug / Request) --}}
+                        <x-compact-pager :paginator="$saran" noun="saran" />
 
                     @else
 
