@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Programmer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\WeeklyMeeting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,15 +34,19 @@ class WeeklyMeetingController extends Controller
                 ->first()
             : null;
 
+        // Tabel agenda hanya menampilkan order yang masih ongoing.
         $orders = $meeting !== null
             ? $meeting->orders()
+                ->where('orders.status', Order::STATUS_ONGOING)
                 ->with(['testingCompany', 'programmer', 'creator'])
                 ->orderBy('id')
                 ->paginate(10)
                 ->withQueryString()
             : collect();
 
-        $totalOrder = $meeting?->orders()->count() ?? 0;
+        $totalOrder = $meeting?->orders()
+            ->where('orders.status', Order::STATUS_ONGOING)
+            ->count() ?? 0;
 
         return view('weekly-meetings.index', [
             'meeting' => $meeting,

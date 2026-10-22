@@ -1351,12 +1351,11 @@ test('Done Commit & Push ikut memperbarui Bug / Request dan weekly meeting progr
         ->assertSee('Done Commit & Push')
         ->assertSee(Order::weeklyStatusLabelFor(Order::WEEKLY_DONE));
 
-    // Halaman weekly meeting programmer ikut memuat order yang sudah di-push.
+    // Halaman weekly meeting menyembunyikan order yang sudah selesai (bukan ongoing).
     $this->actingAs($programmer)
         ->get(route('programmer.weekly.index'))
         ->assertOk()
-        ->assertSee($order->no_order)
-        ->assertSee(Order::weeklyStatusLabelFor(Order::WEEKLY_DONE));
+        ->assertDontSee($order->no_order);
 
     // Buka kembali ke ongoing mengembalikan status meeting ke On Progress.
     $this->actingAs($programmer)
@@ -1367,6 +1366,50 @@ test('Done Commit & Push ikut memperbarui Bug / Request dan weekly meeting progr
 
     expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_ON_PROGRESS)
         ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_ON_PROGRESS);
+
+    // Order yang kembali ongoing muncul lagi di agenda dengan status On Progress.
+    $this->actingAs($programmer)
+        ->get(route('programmer.weekly.index'))
+        ->assertOk()
+        ->assertSee($order->no_order)
+        ->assertSee(Order::weeklyStatusLabelFor(Order::WEEKLY_ON_PROGRESS));
+});
+
+test('menu weekly meeting hanya menampilkan order berstatus ongoing', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+
+    $orderOngoing = Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $orderSelesai = Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    // Kedua order masuk agenda selama masih ongoing, lalu satu selesai.
+    $orderSelesai->update(['status' => Order::STATUS_DEV]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.weekly.index', ['tanggal' => '2026-10-19', 'programmer' => $programmer->id]))
+        ->assertOk()
+        ->assertSee($orderOngoing->no_order)
+        ->assertDontSee($orderSelesai->no_order)
+        ->assertSee('Total 1 order');
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.weekly.index', ['tanggal' => '2026-10-19']))
+        ->assertOk()
+        ->assertSee($orderOngoing->no_order)
+        ->assertDontSee($orderSelesai->no_order)
+        ->assertSee('Total 1 order');
 });
 
 test('programmer tidak dapat menandai order Done – To Live', function () {

@@ -62,9 +62,13 @@ class WeeklyMeetingController extends Controller
             if ($meeting !== null) {
                 $meeting->syncOngoingOrders();
 
-                $totalOrder = $meeting->orders()->count();
+                // Tabel agenda hanya menampilkan order yang masih ongoing.
+                $totalOrder = $meeting->orders()
+                    ->where('orders.status', Order::STATUS_ONGOING)
+                    ->count();
 
                 $orders = $meeting->orders()
+                    ->where('orders.status', Order::STATUS_ONGOING)
                     ->with(['testingCompany', 'programmer', 'creator'])
                     ->orderBy('id')
                     ->paginate(10)
