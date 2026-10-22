@@ -156,10 +156,12 @@ test('tester pelapor dapat membuka order dan forum, tester lain tidak', function
         'created_by' => $pm->id,
     ]);
 
+    // Halaman detail bug/request tidak lagi menyediakan tombol ke order & forum.
     $this->actingAs($siswa)
         ->get(route('siswa.testing.show', $testing))
         ->assertOk()
-        ->assertSee('Lihat Order', false);
+        ->assertDontSee('Lihat Order', false)
+        ->assertDontSee('Edit Testing', false);
 
     $this->actingAs($siswa)
         ->get(route('siswa.orders.show', $order))
