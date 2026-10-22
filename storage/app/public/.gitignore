@@ -1,3 +1,6 @@
-# Isi disk public (bukti testing & dokumentasi) ikut di-commit supaya
-# foto tetap tampil di mesin lain setelah clone/pull.
+# Upload baru (foto/video bukti testing, dokumentasi, progress order) disimpan
+# di disk lokal server dan langsung tampil lewat symlink public/storage, jadi
+# tidak perlu di-push ke GitHub. File yang sudah terlanjur ke-track dibiarkan
+# tetap ter-track supaya tidak terhapus di mesin lain saat pull.
+*
 !.gitignore
