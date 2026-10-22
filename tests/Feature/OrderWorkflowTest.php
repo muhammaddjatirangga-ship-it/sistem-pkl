@@ -871,6 +871,17 @@ test('sidebar programmer menampilkan ikon pada tombol keluar', function () {
         ->assertSee('M10 17l5-5-5-5', false);
 });
 
+test('aksi cepat dashboard admin menyediakan role programmer', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('Aksi Cepat')
+        ->assertSee('value="programmer"', false)
+        ->assertSee('Programmer');
+});
+
 test('semua halaman admin memakai sidebar yang sama', function () {
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create();

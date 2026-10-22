@@ -960,6 +960,10 @@
                             PM
                         </option>
 
+                        <option value="programmer">
+                            Programmer
+                        </option>
+
                         <option value="guru">
                             Guru
                         </option>
