@@ -208,11 +208,14 @@ class OrderController extends Controller
 
     public function edit(Order $order): View
     {
+        $order->load('testing.testingCompany');
+
         return view('pembimbing.orders.edit', [
             'order' => $order,
+            'testing' => $order->testing,
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'programmers' => $this->programmers(),
-            'moduls' => Modul::orderBy('nama')->pluck('nama'),
+            'moduls' => Modul::orderBy('nama')->get(),
             'features' => Feature::namaOptions($order->feature),
             'levels' => self::LEVELS,
             'priorities' => self::PRIORITIES,

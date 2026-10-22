@@ -4,8 +4,16 @@
 
 @php $active = 'orders'; @endphp
 
+@push('styles')
+    <style>
+        #modul-options li[hidden] {
+            display: none;
+        }
+    </style>
+@endpush
+
 @section('content')
-    <div class="max-w-4xl mx-auto">
+    <div class="max-w-3xl mx-auto">
         <div class="mb-4">
             <a href="{{ route('pembimbing.orders.show', $order) }}"
                 class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke detail order</a>
@@ -14,7 +22,14 @@
             <p class="text-sm text-slate-500 mt-1">Nomor order: <strong>{{ $order->no_order }}</strong></p>
         </div>
 
-        <form action="{{ route('pembimbing.orders.update', $order) }}" method="POST"
+        <div class="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+            Menampilkan data order <strong>{{ $order->no_order }}</strong>
+            dari temuan <strong>{{ $testing?->tester_name ?? '-' }}</strong>
+            ({{ $testing?->testingCompany->nama_pt ?? $order->testingCompany->nama_pt ?? '-' }}).
+            Silakan sesuaikan lalu simpan perubahan.
+        </div>
+
+        <form id="form-order" action="{{ route('pembimbing.orders.update', $order) }}" method="POST"
             class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-5">
             @csrf
             @method('PUT')
@@ -27,6 +42,7 @@
 
                     <select id="testing_company_id" name="testing_company_id" required
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="">Pilih PT</option>
                         @foreach ($companies as $company)
                             <option value="{{ $company->id }}"
                                 {{ (string) old('testing_company_id', $order->testing_company_id) === (string) $company->id ? 'selected' : '' }}>
@@ -62,17 +78,88 @@
                 </div>
 
                 <div>
-                    <label for="modul" class="block text-sm font-semibold text-slate-700 mb-1.5">Modul</label>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label for="modul" class="block text-sm font-semibold text-slate-700">Modul</label>
 
-                    <input type="text" id="modul" name="modul" list="daftar-modul" required
-                        value="{{ old('modul', $order->modul) }}"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <button type="button" id="btn-tambah-modul" aria-controls="modul-add"
+                            aria-expanded="{{ $errors->has('nama') ? 'true' : 'false' }}"
+                            class="text-xs font-semibold text-blue-600 hover:text-blue-800">
+                            + Tambah Modul
+                        </button>
+                    </div>
 
-                    <datalist id="daftar-modul">
-                        @foreach ($moduls as $modul)
-                            <option value="{{ $modul }}"></option>
-                        @endforeach
-                    </datalist>
+                    {{-- Form tambah modul dipisah dari form order (atribut form) agar tidak bersarang. --}}
+                    <div id="modul-add"
+                        class="mb-2 items-center gap-2 rounded-lg border border-dashed border-blue-200 bg-blue-50/60 p-2 {{ $errors->has('nama') ? 'flex' : 'hidden' }}">
+                        <input type="text" name="nama" form="form-tambah-modul" value="{{ old('nama') }}"
+                            placeholder="Nama modul baru" required
+                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
+
+                        <button type="submit" form="form-tambah-modul"
+                            class="whitespace-nowrap rounded-lg border border-blue-200 bg-blue-100 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-200">
+                            Simpan
+                        </button>
+                    </div>
+
+                    @error('nama')
+                        <p class="text-xs text-red-600 mb-1.5">{{ $message }}</p>
+                    @enderror
+
+                    <div id="modul-select" class="relative">
+                        <input type="hidden" name="modul" id="modul"
+                            value="{{ old('modul', $order->modul) }}">
+
+                        <button type="button" id="btn-modul" aria-haspopup="listbox" aria-expanded="false"
+                            aria-controls="modul-options"
+                            class="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-left text-sm focus:border-blue-500 focus:ring-blue-500">
+                            <span id="modul-label"
+                                class="{{ old('modul', $order->modul) ? 'text-slate-900' : 'text-slate-400' }}">
+                                {{ old('modul', $order->modul) ?: 'Pilih modul' }}
+                            </span>
+
+                            <span class="text-[10px] text-slate-500">&#9662;</span>
+                        </button>
+
+                        <div id="modul-options" hidden
+                            class="absolute z-20 mt-1.5 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                            <input type="text" id="modul-search" placeholder="Cari modul..." autocomplete="off"
+                                aria-label="Cari modul"
+                                class="w-full border-0 border-b border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:ring-0">
+
+                            <ul role="listbox" aria-label="Daftar modul" class="max-h-56 overflow-y-auto py-1">
+                                @forelse ($moduls as $modul)
+                                    {{-- Utility display sengaja tidak dipasang di <li> agar atribut
+                                         hidden (dipakai saat pencarian) tetap menyembunyikan baris. --}}
+                                    <li>
+                                        <div class="flex items-center gap-2 px-1 py-0.5">
+                                            <button type="button" role="option" data-modul="{{ $modul->nama }}"
+                                                class="modul-option flex-1 rounded-md px-2 py-1.5 text-left text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700">
+                                                {{ $modul->nama }}
+                                            </button>
+
+                                            <button type="submit" form="form-hapus-modul-{{ $modul->id }}"
+                                                onclick="return confirm('Hapus modul {{ addslashes($modul->nama) }}?')"
+                                                class="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100">
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </li>
+                                @empty
+                                    <li class="px-3 py-2 text-sm text-slate-500">
+                                        Belum ada modul. Tambahkan modul baru terlebih dahulu.
+                                    </li>
+                                @endforelse
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-red-600 mt-1" id="modul-client-error" hidden>
+                        Modul wajib dipilih.
+                    </p>
+
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        Pilih modul dari daftar, atau tambahkan modul baru.
+                    </p>
 
                     @error('modul')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -102,6 +189,7 @@
 
                     <select id="level" name="level" required
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="">Pilih Level</option>
                         @foreach ($levels as $level)
                             <option value="{{ $level }}"
                                 {{ old('level', $order->level) === $level ? 'selected' : '' }}>
@@ -120,6 +208,7 @@
 
                     <select id="priority" name="priority" required
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="">Pilih Priority</option>
                         @foreach ($priorities as $priority)
                             <option value="{{ $priority }}"
                                 {{ old('priority', $order->priority) === $priority ? 'selected' : '' }}>
@@ -159,12 +248,41 @@
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+
+                @if ($testing)
+                    {{-- DATA TESTER: posisi sama seperti form Lihat Order, hanya tampilan. --}}
+                    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="tester_name_display" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Nama Tester (terkunci)
+                            </label>
+
+                            <input type="text" id="tester_name_display" value="{{ $testing->tester_name ?: '-' }}"
+                                readonly
+                                class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+
+                            <p class="text-[11px] text-slate-500 mt-1">Terisi otomatis dari temuan tester.</p>
+                        </div>
+
+                        <div>
+                            <label for="date_found_display" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Date Found
+                            </label>
+
+                            <input type="text" id="date_found_display"
+                                value="{{ $testing->date_found?->format('d/m/Y') ?? '-' }}" readonly
+                                class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+
+                            <p class="text-[11px] text-slate-500 mt-1">Tanggal temuan dicatat tester.</p>
+                        </div>
+                    </div>
+                @endif
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">
                 <a href="{{ route('pembimbing.orders.show', $order) }}"
                     class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold text-center hover:bg-slate-50">
-                    Batal
+                    Kembali
                 </a>
 
                 <button type="submit"
@@ -173,5 +291,131 @@
                 </button>
             </div>
         </form>
+
+        {{-- Form tambah modul baru, di luar form order. --}}
+        <form id="form-tambah-modul" action="{{ route('pembimbing.modul.store') }}" method="POST" hidden>
+            @csrf
+        </form>
+
+        {{-- Form hapus modul, di luar form order. --}}
+        @foreach ($moduls as $modul)
+            <form id="form-hapus-modul-{{ $modul->id }}" action="{{ route('pembimbing.modul.destroy', $modul) }}"
+                method="POST" hidden>
+                @csrf
+                @method('DELETE')
+            </form>
+        @endforeach
     </div>
+
+    <script>
+        const btnTambahModul = document.getElementById('btn-tambah-modul');
+        const formTambahModul = document.getElementById('modul-add');
+
+        function setFormTambahModulTerbuka(terbuka) {
+            formTambahModul?.classList.toggle('hidden', !terbuka);
+            formTambahModul?.classList.toggle('flex', terbuka);
+            btnTambahModul?.setAttribute('aria-expanded', String(terbuka));
+        }
+
+        btnTambahModul?.addEventListener('click', function() {
+            const terbuka = formTambahModul.classList.contains('hidden');
+
+            setFormTambahModulTerbuka(terbuka);
+
+            if (terbuka) {
+                formTambahModul.querySelector('input[name="nama"]')?.focus();
+            }
+        });
+
+        const modulSelect = document.getElementById('modul-select');
+        const btnModul = document.getElementById('btn-modul');
+        const modulOptions = document.getElementById('modul-options');
+        const modulInput = document.getElementById('modul');
+        const modulLabel = document.getElementById('modul-label');
+        const modulSearch = document.getElementById('modul-search');
+        const modulError = document.getElementById('modul-client-error');
+
+        function bukaDaftarModul() {
+            if (!modulOptions) {
+                return;
+            }
+
+            modulOptions.removeAttribute('hidden');
+            btnModul.setAttribute('aria-expanded', 'true');
+            modulSearch?.focus();
+        }
+
+        function tutupDaftarModul() {
+            if (!modulOptions) {
+                return;
+            }
+
+            modulOptions.setAttribute('hidden', '');
+            btnModul.setAttribute('aria-expanded', 'false');
+
+            if (modulSearch) {
+                modulSearch.value = '';
+            }
+
+            modulOptions.querySelectorAll('li').forEach(function(item) {
+                item.removeAttribute('hidden');
+            });
+        }
+
+        btnModul?.addEventListener('click', function(event) {
+            event.stopPropagation();
+
+            if (modulOptions.hasAttribute('hidden')) {
+                bukaDaftarModul();
+            } else {
+                tutupDaftarModul();
+            }
+        });
+
+        modulOptions?.querySelectorAll('.modul-option').forEach(function(option) {
+            option.addEventListener('click', function() {
+                const namaModul = option.dataset.modul;
+
+                modulInput.value = namaModul;
+                modulLabel.textContent = namaModul;
+                modulLabel.classList.remove('text-slate-400');
+                modulLabel.classList.add('text-slate-900');
+                modulError?.setAttribute('hidden', '');
+
+                tutupDaftarModul();
+            });
+        });
+
+        modulSearch?.addEventListener('input', function() {
+            const kataKunci = modulSearch.value.trim().toLowerCase();
+
+            modulOptions.querySelectorAll('li').forEach(function(item) {
+                const namaModul = item.querySelector('.modul-option')?.dataset.modul?.toLowerCase() ?? '';
+
+                item.toggleAttribute('hidden', kataKunci !== '' && !namaModul.includes(kataKunci));
+            });
+        });
+
+        document.addEventListener('click', function(event) {
+            if (modulSelect && !modulSelect.contains(event.target)) {
+                tutupDaftarModul();
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                tutupDaftarModul();
+            }
+        });
+
+        document.getElementById('form-order')?.addEventListener('submit', function(event) {
+            if (!modulInput || modulInput.value.trim() !== '') {
+                return;
+            }
+
+            event.preventDefault();
+            modulError?.removeAttribute('hidden');
+            bukaDaftarModul();
+        });
+    </script>
 @endsection

@@ -76,10 +76,10 @@
 
         @if ($testings->count() > 0)
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[1100px] text-left">
+                <table class="w-full min-w-[1180px] text-left">
                     <thead class="bg-slate-50 border-b border-slate-200">
                         <tr>
-                            @foreach (['No', 'PT', 'Modul', 'Feature', 'Penjelasan', 'Level', 'Priority', 'Tester', 'Tanggal', 'Status', 'Aksi'] as $heading)
+                            @foreach (['No', 'PT', 'Modul', 'Feature', 'Penjelasan', 'Level', 'Priority', 'Bukti', 'Tester', 'Tanggal', 'Status', 'Aksi'] as $heading)
                                 <th class="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
                                     {{ $heading }}
                                 </th>
@@ -118,6 +118,18 @@
                                     <span class="inline-flex px-2 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-semibold">
                                         {{ $testing->priority ?: '-' }}
                                     </span>
+                                </td>
+
+                                <td class="px-3 py-2.5">
+                                    @if ($testing->bukti)
+                                        <button type="button"
+                                            data-evidence-url="{{ asset('storage/'.$testing->bukti) }}"
+                                            class="js-view-evidence text-[11px] font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">
+                                            Lihat Bukti
+                                        </button>
+                                    @else
+                                        <span class="text-[11px] text-slate-400 whitespace-nowrap">Tidak ada</span>
+                                    @endif
                                 </td>
 
                                 <td class="px-3 py-2.5 text-[11px] text-slate-700">{{ $testing->tester_name ?: '-' }}</td>
@@ -191,4 +203,6 @@
             </div>
         @endif
     </div>
+
+    <x-evidence-modal />
 @endsection

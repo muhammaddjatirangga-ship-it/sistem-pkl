@@ -13,7 +13,7 @@
 @endpush
 
 @section('content')
-    <div class="max-w-4xl mx-auto">
+    <div class="{{ $order ? 'max-w-3xl' : 'max-w-4xl' }} mx-auto">
         <div class="mb-4">
             <a href="{{ route('pembimbing.orders.index') }}"
                 class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke daftar order</a>
@@ -268,6 +268,35 @@
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+
+                @if ($testing)
+                    {{-- DATA TESTER: posisi sama seperti form tester, hanya tampilan. --}}
+                    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="tester_name_display" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Nama Tester (terkunci)
+                            </label>
+
+                            <input type="text" id="tester_name_display" value="{{ $testing->tester_name ?: '-' }}"
+                                readonly
+                                class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+
+                            <p class="text-[11px] text-slate-500 mt-1">Terisi otomatis dari temuan tester.</p>
+                        </div>
+
+                        <div>
+                            <label for="date_found_display" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Date Found
+                            </label>
+
+                            <input type="text" id="date_found_display"
+                                value="{{ $testing->date_found?->format('d/m/Y') ?? '-' }}" readonly
+                                class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+
+                            <p class="text-[11px] text-slate-500 mt-1">Tanggal temuan dicatat tester.</p>
+                        </div>
+                    </div>
+                @endif
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">
