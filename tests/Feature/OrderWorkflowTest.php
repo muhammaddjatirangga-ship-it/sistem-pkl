@@ -886,7 +886,7 @@ test('semua halaman admin memakai sidebar yang sama', function () {
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create();
 
-    $kelasSidebar = 'hidden lg:flex w-60 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a]';
+    $kelasSidebar = 'hidden lg:flex w-56 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a]';
     $kelasTopbar = 'sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200';
 
     foreach ([
@@ -905,11 +905,11 @@ test('semua halaman admin memakai sidebar yang sama', function () {
 
         expect(substr_count($html, '<aside'))->toBe(1)
             ->and(substr_count($html, $kelasSidebar))->toBe(1)
-            ->and(substr_count($html, 'lg:ml-60'))->toBeGreaterThanOrEqual(1)
+            ->and(substr_count($html, 'lg:ml-56'))->toBeGreaterThanOrEqual(1)
             ->and(substr_count($html, 'lg:ml-72'))->toBe(0)
             ->and(substr_count($html, '<header'))->toBe(1)
             ->and(substr_count($html, $kelasTopbar))->toBe(1)
-            ->and(substr_count($html, 'h-14 px-4 sm:px-6'))->toBe(1)
+            ->and(substr_count($html, 'h-12 px-4 sm:px-5'))->toBe(1)
             ->and(substr_count($html, 'h-20 px-5 sm:px-8'))->toBe(0);
     }
 });

@@ -131,7 +131,7 @@
             MAIN
         ====================================================== --}}
 
-        <main class="flex-1 lg:ml-60">
+        <main class="flex-1 lg:ml-56">
 
 
             {{-- =================================================
@@ -153,7 +153,7 @@
                 ================================================== --}}
 
                 <div
-                    class="relative overflow-hidden mb-8 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-6 sm:px-8 py-8 sm:py-10 text-white shadow-lg shadow-blue-900/15">
+                    class="relative overflow-hidden mb-6 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
 
 
                     <span
@@ -167,11 +167,11 @@
 
                     <div class="relative z-10">
 
-                        <p class="text-sm text-blue-200 mb-2">
+                        <p class="text-xs text-blue-200 mb-1">
                             Panel Administrator
                         </p>
 
-                        <h1 class="text-2xl sm:text-3xl font-bold">
+                        <h1 class="text-lg sm:text-xl font-bold">
 
                             Selamat datang,
                             {{ auth()->user()->name }}
@@ -180,7 +180,7 @@
                         </h1>
 
 
-                        <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-2xl">
+                        <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
 
                             Kelola akun pengguna dan pantau data pengguna
                             Sistem Informasi PKL melalui dashboard administrator.
@@ -197,13 +197,13 @@
                 ================================================== --}}
 
                 <div
-                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 mb-8">
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
 
 
                     {{-- TOTAL USER --}}
 
                     <div
-                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
 
                         <span
                             class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-blue-400">
@@ -218,7 +218,7 @@
                                     Total User
                                 </p>
 
-                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $totalUser }}
                                 </p>
 
@@ -230,7 +230,7 @@
 
 
                             <div
-                                class="stat-icon w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center">
+                                class="stat-icon w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center">
 
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -267,7 +267,7 @@
                     {{-- TOTAL SISWA --}}
 
                     <div
-                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
 
                         <span
                             class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 to-indigo-400">
@@ -282,7 +282,7 @@
                                     Total Tester
                                 </p>
 
-                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $totalSiswa }}
                                 </p>
 
@@ -294,7 +294,7 @@
 
 
                             <div
-                                class="stat-icon w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white shadow-md shadow-indigo-500/25 flex items-center justify-center">
+                                class="stat-icon w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white shadow-md shadow-indigo-500/25 flex items-center justify-center">
 
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -326,7 +326,7 @@
                     {{-- KELOMPOK 1 --}}
 
                     <div
-                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
 
                         <span
                             class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-purple-500 to-purple-400">
@@ -341,7 +341,7 @@
                                     Kelompok 1
                                 </p>
 
-                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $kelompok1 }}
                                 </p>
 
@@ -353,7 +353,7 @@
 
 
                             <div
-                                class="stat-icon w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center font-bold">
+                                class="stat-icon w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center font-bold">
 
                                 K1
 
@@ -367,7 +367,7 @@
                     {{-- KELOMPOK 2 --}}
 
                     <div
-                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
 
                         <span
                             class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 to-emerald-400">
@@ -382,7 +382,7 @@
                                     Kelompok 2
                                 </p>
 
-                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $kelompok2 }}
                                 </p>
 
@@ -394,7 +394,7 @@
 
 
                             <div
-                                class="stat-icon w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/25 flex items-center justify-center font-bold">
+                                class="stat-icon w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/25 flex items-center justify-center font-bold">
 
                                 K2
 
@@ -408,7 +408,7 @@
                     {{-- PEMBIMBING + GURU --}}
 
                     <div
-                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
 
                         <span
                             class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-orange-500 to-orange-400">
@@ -423,7 +423,7 @@
                                     PM & Guru
                                 </p>
 
-                                <p class="stat-card-number text-3xl font-bold text-slate-900 mt-2">
+                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $totalPembimbing + $totalGuru }}
                                 </p>
 
@@ -435,7 +435,7 @@
 
 
                             <div
-                                class="stat-icon w-11 h-11 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/25 flex items-center justify-center">
+                                class="stat-icon w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/25 flex items-center justify-center">
 
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -475,7 +475,7 @@
                     MAIN CONTENT
                 ================================================== --}}
 
-                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
 
 
                     {{-- =================================================
@@ -487,16 +487,16 @@
 
 
                         <div
-                            class="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
+                            class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
 
 
                             <div>
 
-                                <h3 class="text-lg font-bold text-slate-900">
+                                <h3 class="text-base font-bold text-slate-900">
                                     User Terbaru
                                 </h3>
 
-                                <p class="text-sm text-slate-500 mt-1">
+                                <p class="text-xs text-slate-500 mt-1">
                                     Pengguna yang baru ditambahkan ke sistem
                                 </p>
 
@@ -539,19 +539,19 @@
                                     <tr
                                         class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider">
 
-                                        <th class="px-6 py-4">
+                                        <th class="px-4 py-3">
                                             Nama
                                         </th>
 
-                                        <th class="px-6 py-4">
+                                        <th class="px-4 py-3">
                                             Username
                                         </th>
 
-                                        <th class="px-6 py-4">
+                                        <th class="px-4 py-3">
                                             Role
                                         </th>
 
-                                        <th class="px-6 py-4">
+                                        <th class="px-4 py-3">
                                             Kelompok
                                         </th>
 
@@ -571,12 +571,12 @@
 
                                             {{-- NAMA --}}
 
-                                            <td class="px-6 py-4">
+                                            <td class="px-4 py-3">
 
                                                 <div class="flex items-center gap-3">
 
                                                     <div
-                                                        class="w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
+                                                        class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
 
                                                         {{ strtoupper(substr($user->name, 0, 1)) }}
 
@@ -596,7 +596,7 @@
 
                                             {{-- USERNAME --}}
 
-                                            <td class="px-6 py-4 text-slate-500">
+                                            <td class="px-4 py-3 text-slate-500">
 
                                                 {{ $user->username }}
 
@@ -605,7 +605,7 @@
 
                                             {{-- ROLE --}}
 
-                                            <td class="px-6 py-4">
+                                            <td class="px-4 py-3">
 
                                                 @if($user->role === 'siswa')
 
@@ -650,7 +650,7 @@
 
                                             {{-- KELOMPOK --}}
 
-                                            <td class="px-6 py-4">
+                                            <td class="px-4 py-3">
 
                                                 @if($user->kelompok)
 
@@ -708,20 +708,20 @@
 
 
                         <div
-                            class="px-6 py-5 border-b border-slate-200">
+                            class="px-5 py-4 border-b border-slate-200">
 
-                            <h3 class="text-lg font-bold text-slate-900">
+                            <h3 class="text-base font-bold text-slate-900">
                                 Aksi Cepat
                             </h3>
 
-                            <p class="text-sm text-slate-500 mt-1">
+                            <p class="text-xs text-slate-500 mt-1">
                                 Kelola pengguna sistem
                             </p>
 
                         </div>
 
 
-                        <div class="p-6 space-y-3">
+                        <div class="p-5 space-y-3">
 
 
                             {{-- TAMBAH USER --}}
@@ -766,7 +766,7 @@
                     FOOTER
                 ================================================== --}}
 
-                <div class="mt-8 text-center">
+                <div class="mt-6 text-center">
 
                     <p class="text-xs text-slate-400">
 

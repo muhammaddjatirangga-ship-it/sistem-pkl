@@ -19,7 +19,7 @@
 
 
         {{-- MAIN --}}
-        <main class="flex-1 lg:ml-60">
+        <main class="flex-1 lg:ml-56">
 
             {{-- TOPBAR --}}
             @include('admin.partials.topbar', ['judul' => 'Tambah User'])

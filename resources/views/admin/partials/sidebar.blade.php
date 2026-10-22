@@ -18,14 +18,14 @@
 @endphp
 
 <aside
-    class="hidden lg:flex w-60 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
+    class="hidden lg:flex w-56 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
 
     {{-- BRAND --}}
 
-    <div class="h-16 flex items-center gap-2 px-4 border-b border-white/10">
+    <div class="h-14 flex items-center gap-2 px-3 border-b border-white/10">
 
         <div
-            class="w-9 h-9 rounded-lg bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center p-1 flex-shrink-0">
+            class="w-8 h-8 rounded-lg bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center p-1 flex-shrink-0">
 
             <img src="{{ asset('images/logo pt miu.png') }}" alt="Logo PT" class="w-full h-full object-contain"
                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -55,16 +55,16 @@
 
     {{-- MENU --}}
 
-    <nav class="flex-1 px-2.5 py-4 space-y-1">
+    <nav class="flex-1 px-2.5 py-3 space-y-1">
         <p class="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             Menu Utama
         </p>
 
         @foreach ($menuAdmin as $item)
             <a href="{{ route($item['route']) }}"
-                class="relative flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-xs transition
+                class="relative flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition
                     {{ $item['active']
-                        ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white font-semibold shadow-md shadow-blue-900/30'
+                        ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white font-medium shadow-md shadow-blue-900/30'
                         : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
 
                 @if ($item['active'])
