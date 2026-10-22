@@ -30,6 +30,7 @@ class DashboardController extends Controller
         return view('programmer.dashboard', [
             'totalOrder' => (clone $orders)->count(),
             'totalOngoing' => (clone $orders)->where('status', Order::STATUS_ONGOING)->count(),
+            'totalCommit' => (clone $orders)->where('status', Order::STATUS_COMMIT)->count(),
             'totalDev' => (clone $orders)->where('status', Order::STATUS_DEV)->count(),
             'totalLive' => (clone $orders)->where('status', Order::STATUS_LIVE)->count(),
             'meetingOrders' => $meetingOrders,

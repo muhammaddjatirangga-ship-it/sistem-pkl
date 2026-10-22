@@ -42,7 +42,7 @@
     {{-- =================================================
          STATISTIK
     ================================================== --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
 
         {{-- CARD 1: TOTAL ORDER --}}
         <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
@@ -96,11 +96,37 @@
 
         </div>
 
-        {{-- CARD 3: DONE – TO DEV --}}
+        {{-- CARD 3: DONE COMMIT & PUSH --}}
         <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
             style="--pulse-color: 99, 102, 241;">
 
             <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 to-indigo-400"></span>
+
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Done Commit &amp; Push</p>
+                    <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">{{ $totalCommit }}</p>
+                    <p class="text-xs text-slate-400 mt-2">Sudah commit &amp; push</p>
+                </div>
+
+                <div class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white shadow-md shadow-indigo-500/25 flex items-center justify-center"
+                    style="--pulse-color: 99, 102, 241;">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M6 3v12M18 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 9a9 9 0 01-9 9" />
+                    </svg>
+                </div>
+            </div>
+
+        </div>
+
+        {{-- CARD 4: DONE – TO DEV --}}
+        <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
+            style="--pulse-color: 59, 130, 246;">
+
+            <span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 to-blue-400"></span>
 
             <div class="flex items-start justify-between gap-3">
                 <div>
@@ -109,8 +135,8 @@
                     <p class="text-xs text-slate-400 mt-2">Selesai di server dev</p>
                 </div>
 
-                <div class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white shadow-md shadow-indigo-500/25 flex items-center justify-center"
-                    style="--pulse-color: 99, 102, 241;">
+                <div class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center"
+                    style="--pulse-color: 59, 130, 246;">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-3 3 3 3M16 9l3 3-3 3" />
@@ -121,7 +147,7 @@
 
         </div>
 
-        {{-- CARD 4: DONE – TO LIVE --}}
+        {{-- CARD 5: DONE – TO LIVE --}}
         <div class="stat-card group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm"
             style="--pulse-color: 16, 185, 129;">
 

@@ -194,11 +194,13 @@
         .sp-chip-rose { background: #ffe4e6; color: #be123c; }
 
         .sp-row-ongoing td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
+        .sp-row-commit td:first-child { box-shadow: inset 3px 0 0 #6366f1; }
         .sp-row-dev td:first-child { box-shadow: inset 3px 0 0 #3b82f6; }
         .sp-row-live td:first-child { box-shadow: inset 3px 0 0 #10b981; }
         .sp-row-done td:first-child { box-shadow: inset 3px 0 0 #94a3b8; }
 
         .sp-s-ongoing { background: #f59e0b; }
+        .sp-s-commit { background: #6366f1; }
         .sp-s-dev { background: #3b82f6; }
         .sp-s-live { background: #10b981; }
         .sp-s-on-progress { background: #0ea5e9; }

@@ -84,7 +84,7 @@
 
                 <select name="status" class="sp-select" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
-                    @foreach (['ongoing' => 'Ongoing', 'dev' => 'Done – To Dev', 'live' => 'Done – To Live'] as $value => $label)
+                    @foreach (['ongoing' => 'Ongoing', 'commit' => 'Done Commit & Push', 'dev' => 'Done – To Dev', 'live' => 'Done – To Live'] as $value => $label)
                         <option value="{{ $value }}" @selected($statusFilter === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
@@ -123,12 +123,14 @@
 
                                 @php
                                     $rowClass = match ($order->status) {
+                                        'commit' => 'sp-row-commit',
                                         'dev' => 'sp-row-dev',
                                         'live' => 'sp-row-live',
                                         default => 'sp-row-ongoing',
                                     };
 
                                     $statusClass = match ($order->status) {
+                                        'commit' => 'sp-s-commit',
                                         'dev' => 'sp-s-dev',
                                         'live' => 'sp-s-live',
                                         default => 'sp-s-ongoing',

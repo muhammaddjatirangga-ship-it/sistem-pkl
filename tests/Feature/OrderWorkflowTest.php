@@ -435,8 +435,8 @@ test('programmer dapat update status order dan mengunggah bukti foto', function 
 
     $this->actingAs($programmer)
         ->post(route('programmer.orders.status', $order), [
-            'status' => Order::STATUS_DEV,
-            'catatan' => 'Sudah masuk development.',
+            'status' => Order::STATUS_COMMIT,
+            'catatan' => 'Sudah commit dan push.',
             'bukti' => UploadedFile::fake()->image('progress.png'),
         ])
         ->assertRedirect(route('programmer.orders.show', $order));
@@ -444,7 +444,7 @@ test('programmer dapat update status order dan mengunggah bukti foto', function 
     $order->refresh();
     $progress = $order->progressLogs()->first();
 
-    expect($order->status)->toBe(Order::STATUS_DEV)
+    expect($order->status)->toBe(Order::STATUS_COMMIT)
         ->and($order->finished_at)->not->toBeNull()
         ->and($progress)->not->toBeNull()
         ->and($progress->attachment)->not->toBeNull()
@@ -1098,14 +1098,124 @@ test('programmer punya kontrol update status, forum, dan upload di halaman order
     $this->actingAs($programmer)
         ->get(route('programmer.orders.show', $order))
         ->assertOk()
-        ->assertSee('Done – To Dev')
-        ->assertSee('Done – To Live')
-        ->assertSee('Simpan Progress')
+        ->assertSee('Done Commit &amp; Push', false)
+        ->assertDontSee('Done – To Dev')
+        ->assertDontSee('Done – To Live')
+        ->assertDontSee('Simpan Progress')
         ->assertSee('Update Progress')
         ->assertSee('Terpisah dari forum diskusi')
         ->assertSee('Forum Diskusi Order')
         ->assertSee('name="bukti"', false)
         ->assertSee('name="attachment"', false);
+});
+
+test('programmer menandai selesai lewat Done Commit & Push lalu dapat kembali ke ongoing', function () {
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.orders.status', $order), [
+            'status' => Order::STATUS_COMMIT,
+            'catatan' => 'Sudah commit dan push ke branch main.',
+        ])
+        ->assertRedirect(route('programmer.orders.show', $order));
+
+    $order->refresh();
+
+    expect($order->status)->toBe(Order::STATUS_COMMIT)
+        ->and($order->statusLabel())->toBe('Done Commit & Push')
+        ->and($order->finished_at)->not->toBeNull()
+        ->and($order->progressLogs()->count())->toBe(1);
+
+    // Setelah selesai, programmer hanya bisa membuka kembali ke ongoing.
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Buka Kembali (Ongoing)')
+        ->assertDontSee('name="status" value="commit"', false);
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.orders.status', $order), [
+            'status' => Order::STATUS_ONGOING,
+            'catatan' => 'Masih ada revisi.',
+        ])
+        ->assertRedirect(route('programmer.orders.show', $order));
+
+    $order->refresh();
+
+    expect($order->status)->toBe(Order::STATUS_ONGOING)
+        ->and($order->finished_at)->toBeNull()
+        ->and($order->progressLogs()->count())->toBe(2);
+});
+
+test('Done Commit & Push ikut memperbarui Bug / Request dan weekly meeting programmer', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    $agenda = WeeklyMeeting::firstOrFail();
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.orders.status', $order), [
+            'status' => Order::STATUS_COMMIT,
+            'catatan' => 'Sudah commit dan push ke branch main.',
+        ])
+        ->assertRedirect(route('programmer.orders.show', $order));
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DONE)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_DONE);
+
+    // Bug / Request programmer menampilkan progres dan status weekly meeting terbaru.
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index'))
+        ->assertOk()
+        ->assertSee($order->no_order)
+        ->assertSee('Done Commit & Push')
+        ->assertSee(Order::weeklyStatusLabelFor(Order::WEEKLY_DONE));
+
+    // Halaman weekly meeting programmer ikut memuat order yang sudah di-push.
+    $this->actingAs($programmer)
+        ->get(route('programmer.weekly.index'))
+        ->assertOk()
+        ->assertSee($order->no_order)
+        ->assertSee(Order::weeklyStatusLabelFor(Order::WEEKLY_DONE));
+
+    // Buka kembali ke ongoing mengembalikan status meeting ke On Progress.
+    $this->actingAs($programmer)
+        ->post(route('programmer.orders.status', $order), [
+            'status' => Order::STATUS_ONGOING,
+        ])
+        ->assertRedirect(route('programmer.orders.show', $order));
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_ON_PROGRESS)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_ON_PROGRESS);
+});
+
+test('programmer tidak dapat menandai order Done – To Live', function () {
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.orders.status', $order), [
+            'status' => Order::STATUS_LIVE,
+        ])
+        ->assertSessionHasErrors('status');
+
+    expect($order->fresh()->status)->toBe(Order::STATUS_ONGOING);
 });
 
 test('halaman Bug / Request programmer punya tab Req/Saran', function () {

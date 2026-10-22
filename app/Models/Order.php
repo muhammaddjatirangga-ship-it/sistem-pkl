@@ -16,6 +16,8 @@ class Order extends Model
 
     public const STATUS_ONGOING = 'ongoing';
 
+    public const STATUS_COMMIT = 'commit';
+
     public const STATUS_DEV = 'dev';
 
     public const STATUS_LIVE = 'live';
@@ -122,6 +124,7 @@ class Order extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
+            self::STATUS_COMMIT => 'Done Commit & Push',
             self::STATUS_DEV => 'Done – To Dev',
             self::STATUS_LIVE => 'Done – To Live',
             default => 'Ongoing',
@@ -131,6 +134,7 @@ class Order extends Model
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
+            self::STATUS_COMMIT => 'bg-indigo-100 text-indigo-700',
             self::STATUS_DEV => 'bg-blue-100 text-blue-700',
             self::STATUS_LIVE => 'bg-emerald-100 text-emerald-700',
             default => 'bg-amber-100 text-amber-700',
@@ -138,11 +142,11 @@ class Order extends Model
     }
 
     /**
-     * Status order sudah selesai (dev maupun live).
+     * Status order sudah selesai (commit, dev, maupun live).
      */
     public function isFinished(): bool
     {
-        return in_array($this->status, [self::STATUS_DEV, self::STATUS_LIVE], true);
+        return in_array($this->status, [self::STATUS_COMMIT, self::STATUS_DEV, self::STATUS_LIVE], true);
     }
 
     /**

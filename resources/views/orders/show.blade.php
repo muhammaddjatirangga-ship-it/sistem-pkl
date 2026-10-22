@@ -5,6 +5,8 @@
 @php
     $active = 'orders';
     $statusRoute = $statusRoute ?? null;
+    // Programmer hanya punya satu aksi selesai: Done Commit & Push.
+    $singleDoneAction = $singleDoneAction ?? false;
 @endphp
 
 @section('content')
@@ -138,28 +140,42 @@
                     </div>
 
                     <div class="flex flex-wrap gap-2">
-                        @if ($order->status === \App\Models\Order::STATUS_ONGOING)
-                            <button type="submit" name="status" value="ongoing"
-                                class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
-                                Simpan Progress
+                        @if ($singleDoneAction)
+                            @if ($order->status === \App\Models\Order::STATUS_ONGOING)
+                                <button type="submit" name="status" value="commit"
+                                    class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+                                    Done Commit &amp; Push
+                                </button>
+                            @else
+                                <button type="submit" name="status" value="ongoing"
+                                    class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
+                                    Buka Kembali (Ongoing)
+                                </button>
+                            @endif
+                        @else
+                            @if ($order->status === \App\Models\Order::STATUS_ONGOING)
+                                <button type="submit" name="status" value="ongoing"
+                                    class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
+                                    Simpan Progress
+                                </button>
+                            @endif
+
+                            <button type="submit" name="status" value="dev"
+                                class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
+                                Done – To Dev
                             </button>
-                        @endif
 
-                        <button type="submit" name="status" value="dev"
-                            class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
-                            Done – To Dev
-                        </button>
-
-                        <button type="submit" name="status" value="live"
-                            class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-                            Done – To Live
-                        </button>
-
-                        @if ($order->status !== \App\Models\Order::STATUS_ONGOING)
-                            <button type="submit" name="status" value="ongoing"
-                                class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
-                                Buka Kembali (Ongoing)
+                            <button type="submit" name="status" value="live"
+                                class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+                                Done – To Live
                             </button>
+
+                            @if ($order->status !== \App\Models\Order::STATUS_ONGOING)
+                                <button type="submit" name="status" value="ongoing"
+                                    class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
+                                    Buka Kembali (Ongoing)
+                                </button>
+                            @endif
                         @endif
                     </div>
                 </form>
@@ -169,12 +185,14 @@
                 @forelse ($order->progressLogs as $log)
                     @php
                         $logClass = match ($log->status) {
+                            'commit' => 'bg-indigo-100 text-indigo-700',
                             'dev' => 'bg-blue-100 text-blue-700',
                             'live' => 'bg-emerald-100 text-emerald-700',
                             default => 'bg-amber-100 text-amber-700',
                         };
 
                         $logLabel = match ($log->status) {
+                            'commit' => 'Done Commit & Push',
                             'dev' => 'Done – To Dev',
                             'live' => 'Done – To Live',
                             default => 'Ongoing',

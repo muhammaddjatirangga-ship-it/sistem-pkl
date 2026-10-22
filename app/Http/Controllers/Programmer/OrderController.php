@@ -8,6 +8,7 @@ use App\Models\OrderComment;
 use App\Models\OrderProgressLog;
 use App\Models\SaranPerbaikan;
 use App\Models\TestingCompany;
+use App\Models\WeeklyMeeting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,10 +17,13 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
+    /**
+     * Programmer hanya punya satu aksi selesai (Done Commit & Push)
+     * dan dapat membuka kembali order ke ongoing seperti PM.
+     */
     private const STATUSES = [
         Order::STATUS_ONGOING,
-        Order::STATUS_DEV,
-        Order::STATUS_LIVE,
+        Order::STATUS_COMMIT,
     ];
 
     /**
@@ -114,11 +118,12 @@ class OrderController extends Controller
             'statusRoute' => route('programmer.orders.status', $order),
             'editRoute' => null,
             'canAttach' => true,
+            'singleDoneAction' => true,
         ]);
     }
 
     /**
-     * Update progress: Ongoing / Done – To Dev / Done – To Live.
+     * Update progress: Done Commit & Push atau kembali ke Ongoing.
      */
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
@@ -144,7 +149,7 @@ class OrderController extends Controller
 
         $order->update([
             'status' => $validated['status'],
-            'finished_at' => in_array($validated['status'], [Order::STATUS_DEV, Order::STATUS_LIVE], true)
+            'finished_at' => in_array($validated['status'], [Order::STATUS_COMMIT, Order::STATUS_DEV, Order::STATUS_LIVE], true)
                 ? now()
                 : null,
         ]);
@@ -157,6 +162,8 @@ class OrderController extends Controller
             'catatan' => trim((string) ($validated['catatan'] ?? '')) ?: null,
             'attachment' => $attachment,
         ]);
+
+        $this->syncWeeklyMeeting($order, $validated['status']);
 
         return redirect()
             ->route('programmer.orders.show', $order)
@@ -197,6 +204,31 @@ class OrderController extends Controller
         return redirect()
             ->route('programmer.orders.show', $order)
             ->with('success', 'Pesan forum berhasil dikirim.');
+    }
+
+    /**
+     * Aksi Done Commit & Push ikut memperbarui agenda weekly meeting programmer:
+     * order masuk ke agenda terbaru dan status meetingnya disesuaikan.
+     */
+    private function syncWeeklyMeeting(Order $order, string $status): void
+    {
+        $meeting = WeeklyMeeting::query()
+            ->where('programmer_id', Auth::id())
+            ->latest('agenda_date')
+            ->latest('id')
+            ->first();
+
+        if ($meeting === null) {
+            return;
+        }
+
+        if (! $meeting->orders()->where('orders.id', $order->id)->exists()) {
+            $meeting->orders()->attach($order->id);
+        }
+
+        $meeting->markOrder($order, $status === Order::STATUS_COMMIT
+            ? Order::WEEKLY_DONE
+            : Order::WEEKLY_ON_PROGRESS);
     }
 
     private function pastikanOrderSendiri(Order $order): void
