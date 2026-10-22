@@ -28,7 +28,7 @@ function dataBugRequest(User $siswa, TestingCompany $company, array $attributes 
 }
 
 test('tester dapat mengunggah bukti foto pada bug request', function () {
-    Storage::fake('public');
+    $disk = Storage::fake('public');
 
     $siswa = User::factory()->create();
     $company = TestingCompany::factory()->create();
@@ -52,11 +52,11 @@ test('tester dapat mengunggah bukti foto pada bug request', function () {
 
     expect($testing->bukti)->toStartWith('bukti-testing/');
 
-    Storage::disk('public')->assertExists($testing->bukti);
+    $disk->assertExists($testing->bukti);
 });
 
 test('tester dapat mengunggah bukti video pada bug request', function () {
-    Storage::fake('public');
+    $disk = Storage::fake('public');
 
     $siswa = User::factory()->create();
     $company = TestingCompany::factory()->create();
@@ -77,7 +77,7 @@ test('tester dapat mengunggah bukti video pada bug request', function () {
 
     expect($testing->bukti)->toStartWith('bukti-testing/');
 
-    Storage::disk('public')->assertExists($testing->bukti);
+    $disk->assertExists($testing->bukti);
 });
 
 test('tabel bug request menampilkan tombol lihat bukti yang mengarah ke file bukti', function () {

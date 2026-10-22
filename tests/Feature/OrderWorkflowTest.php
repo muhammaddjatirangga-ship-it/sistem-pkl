@@ -424,7 +424,7 @@ test('nomor order berurutan per PT dengan format SINGKATAN PKL n', function () {
 });
 
 test('programmer dapat update status order dan mengunggah bukti foto', function () {
-    Storage::fake('public');
+    $disk = Storage::fake('public');
 
     $programmer = User::factory()->programmer()->create();
     $order = Order::factory()->create([
@@ -449,7 +449,7 @@ test('programmer dapat update status order dan mengunggah bukti foto', function 
         // Update progress tidak boleh bercampur dengan forum diskusi.
         ->and($order->comments()->count())->toBe(0);
 
-    Storage::disk('public')->assertExists($progress->attachment);
+    $disk->assertExists($progress->attachment);
 });
 
 test('programmer tidak dapat mengubah order milik programmer lain', function () {
