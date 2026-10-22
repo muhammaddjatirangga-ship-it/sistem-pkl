@@ -22,7 +22,7 @@ class UserController extends Controller
             'guru',
         ])
             ->latest()
-            ->get();
+            ->paginate(5);
 
         return view('admin.user.index', compact('userList'));
     }

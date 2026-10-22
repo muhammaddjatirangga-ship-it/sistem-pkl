@@ -8,6 +8,8 @@
     <title>Kelola User | Sistem Informasi PKL</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @include('components.bug-request-styles')
 </head>
 
 <body class="bg-slate-100 text-slate-800">
@@ -401,10 +403,8 @@
 
                     </div>
 
-                </div>
+                    <x-compact-pager :paginator="$userList" noun="user" />
 
-
-                {{-- FOOTER --}}
                 <div class="mt-8 text-center">
 
                     <p class="text-xs text-slate-400">
