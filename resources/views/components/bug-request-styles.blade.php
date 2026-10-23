@@ -27,6 +27,8 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
             background-repeat: no-repeat; background-position: right 8px center; background-size: 11px; }
         .sp-input:focus, .sp-select:focus { border-color: #1769e0; box-shadow: 0 0 0 3px rgba(23, 105, 224, .15); }
+        .sp-show { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .sp-show .sp-select { min-width: 64px; }
         .sp-gobtn { height: 28px; padding: 0 14px; border: 0; border-radius: 6px; background: #1e3a5f; color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: background .15s; }
         .sp-gobtn:hover { background: #0f2744; }
         .sp-reset { font-size: 11.5px; color: #1769e0; text-decoration: none; }

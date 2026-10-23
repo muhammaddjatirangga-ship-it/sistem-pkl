@@ -63,6 +63,16 @@
 
                 <input type="hidden" name="jenis" value="bug">
 
+                <label class="sp-show">
+                    Show
+                    <select name="show" class="sp-select" onchange="this.form.submit()">
+                        @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
+                            <option value="{{ $opsi }}" @selected((int) $perPage === $opsi)>{{ $opsi }}</option>
+                        @endforeach
+                    </select>
+                    data
+                </label>
+
                 <div class="sp-search">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                         stroke-width="2">
@@ -240,6 +250,16 @@
             <form method="GET" action="{{ route('programmer.orders.index') }}" class="sp-filter">
 
                 <input type="hidden" name="jenis" value="saran">
+
+                <label class="sp-show">
+                    Show
+                    <select name="show" class="sp-select" onchange="this.form.submit()">
+                        @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
+                            <option value="{{ $opsi }}" @selected((int) $perPage === $opsi)>{{ $opsi }}</option>
+                        @endforeach
+                    </select>
+                    data
+                </label>
 
                 <div class="sp-search">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"

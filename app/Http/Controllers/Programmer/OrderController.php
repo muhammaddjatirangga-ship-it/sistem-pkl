@@ -37,9 +37,17 @@ class OrderController extends Controller
             $jenis = 'bug';
         }
 
-        $cari = $request->input('cari', '');
-        $statusFilter = $request->input('status', '');
-        $companyFilter = $request->input('company', '');
+        // Input form kosong dikirim sebagai null (ConvertEmptyStringsToNull),
+        // jadi di-cast ke string agar filter kosong tidak ikut menyaring data.
+        $cari = trim((string) $request->input('cari'));
+        $statusFilter = (string) $request->input('status');
+        $companyFilter = (string) $request->input('company');
+
+        $perPage = (int) $request->query('show', 5);
+
+        if (! in_array($perPage, [5, 10, 15, 25, 50, 100], true)) {
+            $perPage = 5;
+        }
 
         $orders = null;
         $saran = null;
@@ -59,7 +67,7 @@ class OrderController extends Controller
                     $query->where('status', $statusFilter);
                 })
                 ->latest()
-                ->paginate(10)
+                ->paginate($perPage)
                 ->withQueryString();
         } else {
             $query = Order::query()
@@ -83,13 +91,14 @@ class OrderController extends Controller
                 });
             }
 
-            $orders = $query->paginate(10)->withQueryString();
+            $orders = $query->paginate($perPage)->withQueryString();
         }
 
         return view('programmer.orders.index', [
             'jenis' => $jenis,
             'orders' => $orders,
             'saran' => $saran,
+            'perPage' => $perPage,
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'statusFilter' => $statusFilter,
             'companyFilter' => $companyFilter,
