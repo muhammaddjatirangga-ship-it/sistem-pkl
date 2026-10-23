@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Programmer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\TestingCompany;
 use App\Models\WeeklyMeeting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +28,22 @@ class WeeklyMeetingController extends Controller
         $selectedDate = $request->query('tanggal');
         $selectedDate = $agendaDates->contains($selectedDate) ? $selectedDate : $agendaDates->first();
 
+        $testingCompanies = TestingCompany::query()
+            ->orderBy('nama_pt')
+            ->get();
+
+        $selectedPtId = (int) $request->query('pt');
+        $selectedPtId = $testingCompanies->contains('id', $selectedPtId)
+            ? $selectedPtId
+            : null;
+
+        // Jumlah data per halaman (mengikuti halaman tester).
+        $perPage = (int) $request->query('show', 10);
+
+        if (! in_array($perPage, [5, 10, 15, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
+
         $meeting = $selectedDate !== null
             ? WeeklyMeeting::query()
                 ->where('programmer_id', Auth::id())
@@ -35,18 +52,16 @@ class WeeklyMeetingController extends Controller
             : null;
 
         // Tabel agenda hanya menampilkan order yang masih ongoing.
-        $orders = $meeting !== null
-            ? $meeting->orders()
-                ->where('orders.status', Order::STATUS_ONGOING)
-                ->with(['testingCompany', 'programmer', 'creator'])
-                ->orderBy('id')
-                ->paginate(10)
-                ->withQueryString()
-            : collect();
-
-        $totalOrder = $meeting?->orders()
+        $ordersQuery = $meeting?->orders()
             ->where('orders.status', Order::STATUS_ONGOING)
-            ->count() ?? 0;
+            ->when($selectedPtId !== null, fn ($query) => $query->where('orders.testing_company_id', $selectedPtId));
+
+        $orders = $ordersQuery?->with(['testingCompany', 'programmer', 'creator'])
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->withQueryString() ?? collect();
+
+        $totalOrder = $ordersQuery?->count() ?? 0;
 
         return view('weekly-meetings.index', [
             'meeting' => $meeting,
@@ -56,6 +71,9 @@ class WeeklyMeetingController extends Controller
             'programmers' => collect(),
             'selectedDate' => $selectedDate,
             'selectedProgrammerId' => Auth::id(),
+            'testingCompanies' => $testingCompanies,
+            'selectedPtId' => $selectedPtId,
+            'perPage' => $perPage,
             'createRoute' => null,
             'canUpdateStatus' => false,
             'statusRoute' => null,

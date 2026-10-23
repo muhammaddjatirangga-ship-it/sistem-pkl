@@ -1062,6 +1062,156 @@ test('tabel agenda memuat 10 order per halaman dan menyimpan filter di paginatio
         ->assertSee('sampai', false);
 });
 
+test('dropdown show data dan pilih pt tampil di weekly meeting PM', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+
+    Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.weekly.index', ['tanggal' => '2026-10-19', 'programmer' => $programmer->id]))
+        ->assertOk()
+        ->assertSee('Show', false)
+        ->assertSee('data', false)
+        ->assertSee('name="show"', false)
+        ->assertSee('<option value="5" ', false)
+        ->assertSee('<option value="100" ', false)
+        ->assertSee('Pilih PT', false)
+        ->assertSee('name="pt"', false)
+        ->assertSee('Semua PT', false)
+        ->assertSee(
+            TestingCompany::query()->first()->nama_pt,
+        );
+});
+
+test('dropdown show data dan pilih pt tampil di weekly meeting programmer', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+
+    Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.weekly.index', ['tanggal' => '2026-10-19']))
+        ->assertOk()
+        ->assertSee('name="show"', false)
+        ->assertSee('Pilih PT', false)
+        ->assertSee('name="pt"', false)
+        ->assertSee('Semua PT', false);
+});
+
+test('filter pt menyaring order di tabel agenda sesuai perusahaan yang dipilih', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+
+    $companyA = TestingCompany::factory()->create();
+    $companyB = TestingCompany::factory()->create();
+
+    $orderA = Order::factory()->create([
+        'testing_company_id' => $companyA->id,
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $orderB = Order::factory()->create([
+        'testing_company_id' => $companyB->id,
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    // Tanpa filter PT, kedua order tampil.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.weekly.index', ['tanggal' => '2026-10-19', 'programmer' => $programmer->id]))
+        ->assertOk()
+        ->assertSee($orderA->no_order)
+        ->assertSee($orderB->no_order)
+        ->assertSee('Total 2 order');
+
+    // Pilih PT A: hanya order PT A yang tampil, filter tersimpan di URL pagination.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.weekly.index', [
+            'tanggal' => '2026-10-19',
+            'programmer' => $programmer->id,
+            'pt' => $companyA->id,
+        ]))
+        ->assertOk()
+        ->assertSee($orderA->no_order)
+        ->assertDontSee($orderB->no_order)
+        ->assertSee('Total 1 order')
+        ->assertSee('<option value="'.$companyA->id.'" selected', false);
+
+    // Programmer yang login juga bisa menyaring berdasarkan PT.
+    $this->actingAs($programmer)
+        ->get(route('programmer.weekly.index', [
+            'tanggal' => '2026-10-19',
+            'pt' => $companyB->id,
+        ]))
+        ->assertOk()
+        ->assertSee($orderB->no_order)
+        ->assertDontSee($orderA->no_order)
+        ->assertSee('Total 1 order');
+});
+
+test('query show mengatur jumlah order per halaman di tabel agenda', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+
+    $orders = collect(range(1, 6))->map(fn () => Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]));
+
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    // show=5 menampilkan 5 order pertama dan menyisakan 1 di halaman berikutnya.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.weekly.index', [
+            'tanggal' => '2026-10-19',
+            'programmer' => $programmer->id,
+            'show' => 5,
+        ]))
+        ->assertOk()
+        ->assertSee($orders->first()->no_order)
+        ->assertDontSee($orders->last()->no_order)
+        ->assertSee('<option value="5" selected', false)
+        ->assertSee('page=2', false)
+        ->assertSee('show=5', false);
+
+    // Nilai show di luar daftar opsi jatuh kembali ke default 10 (semua muat).
+    $this->actingAs($pm)
+        ->get(route('pembimbing.weekly.index', [
+            'tanggal' => '2026-10-19',
+            'programmer' => $programmer->id,
+            'show' => 7,
+        ]))
+        ->assertOk()
+        ->assertSee($orders->last()->no_order)
+        ->assertDontSee('page=2', false);
+});
+
 test('programmer hanya melihat agenda miliknya tanpa tombol buat agenda', function () {
     $pm = User::factory()->pembimbing()->create();
     $programmer = User::factory()->programmer()->create();

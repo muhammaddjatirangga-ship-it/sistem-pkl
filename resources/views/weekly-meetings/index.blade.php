@@ -15,6 +15,10 @@
 
     $programmerTerpilih = $programmers->firstWhere('id', $selectedProgrammerId);
 
+    $testingCompanies = $testingCompanies ?? collect();
+    $selectedPtId = $selectedPtId ?? null;
+    $perPage = $perPage ?? 10;
+
     $totalOrder = $totalOrder ?? 0;
 @endphp
 
@@ -106,6 +110,37 @@
                         @endforeach
                     </select>
                 @endif
+
+                {{-- PILIH PT: filter order berdasarkan perusahaan --}}
+                @if ($testingCompanies->isNotEmpty())
+                    <span class="text-[12px] font-semibold text-slate-500">Pilih PT</span>
+
+                    <select id="pt" name="pt" class="sp-select" style="min-width: 220px"
+                        onchange="this.form.submit()">
+                        <option value="">Semua PT</option>
+
+                        @foreach ($testingCompanies as $testingCompany)
+                            <option value="{{ $testingCompany->id }}" @selected($testingCompany->id === $selectedPtId)>
+                                {{ $testingCompany->nama_pt }} ({{ strtoupper($testingCompany->singkatan) }})
+                            </option>
+                        @endforeach
+                    </select>
+                @endif
+
+                {{-- SHOW DATA: jumlah order per halaman, selalu di paling kanan --}}
+                <label
+                    style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-left:auto;">
+                    Show
+                    <select name="show" class="sp-select" style="min-width:56px;"
+                        onchange="this.form.submit()">
+                        @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
+                            <option value="{{ $opsi }}" @selected((int) $perPage === $opsi)>
+                                {{ $opsi }}
+                            </option>
+                        @endforeach
+                    </select>
+                    data
+                </label>
             </form>
         @endif
 

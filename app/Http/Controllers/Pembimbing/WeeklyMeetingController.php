@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pembimbing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\TestingCompany;
 use App\Models\User;
 use App\Models\WeeklyMeeting;
 use Closure;
@@ -41,6 +42,22 @@ class WeeklyMeetingController extends Controller
             ? $selectedProgrammerId
             : null;
 
+        $testingCompanies = TestingCompany::query()
+            ->orderBy('nama_pt')
+            ->get();
+
+        $selectedPtId = (int) $request->query('pt');
+        $selectedPtId = $testingCompanies->contains('id', $selectedPtId)
+            ? $selectedPtId
+            : null;
+
+        // Jumlah data per halaman (mengikuti halaman tester).
+        $perPage = (int) $request->query('show', 10);
+
+        if (! in_array($perPage, [5, 10, 15, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
+
         if ($selectedDate === null && $selectedProgrammerId === null) {
             $agendaTerbaru = WeeklyMeeting::query()
                 ->whereNotNull('programmer_id')
@@ -62,16 +79,24 @@ class WeeklyMeetingController extends Controller
             if ($meeting !== null) {
                 $meeting->syncOngoingOrders();
 
+                $filterPt = function ($query) use ($selectedPtId) {
+                    if ($selectedPtId !== null) {
+                        $query->where('orders.testing_company_id', $selectedPtId);
+                    }
+                };
+
                 // Tabel agenda hanya menampilkan order yang masih ongoing.
                 $totalOrder = $meeting->orders()
                     ->where('orders.status', Order::STATUS_ONGOING)
+                    ->tap($filterPt)
                     ->count();
 
                 $orders = $meeting->orders()
                     ->where('orders.status', Order::STATUS_ONGOING)
+                    ->tap($filterPt)
                     ->with(['testingCompany', 'programmer', 'creator'])
                     ->orderBy('id')
-                    ->paginate(10)
+                    ->paginate($perPage)
                     ->withQueryString();
             }
         }
@@ -84,6 +109,9 @@ class WeeklyMeetingController extends Controller
             'programmers' => $programmers,
             'selectedDate' => $selectedDate,
             'selectedProgrammerId' => $selectedProgrammerId,
+            'testingCompanies' => $testingCompanies,
+            'selectedPtId' => $selectedPtId,
+            'perPage' => $perPage,
             'createRoute' => 'pembimbing.weekly.create',
             'canUpdateStatus' => true,
             'statusRoute' => 'pembimbing.weekly.status',
