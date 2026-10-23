@@ -115,26 +115,11 @@
                 <div class="px-4 pb-4">
                     <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Bukti</p>
 
-                    <div>
-                        @if ($order->buktiIsImage())
-                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}"
-                                target="_blank" rel="noopener">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}"
-                                    alt="Bukti order"
-                                    class="max-h-64 rounded-lg border border-slate-200">
-                            </a>
-                        @elseif ($order->buktiIsVideo())
-                            <video controls class="max-h-64 rounded-lg border border-slate-200 bg-black">
-                                <source src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}">
-                            </video>
-                        @else
-                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}"
-                                target="_blank" rel="noopener"
-                                class="text-xs font-semibold text-blue-600 hover:text-blue-800">
-                                Lihat bukti
-                            </a>
-                        @endif
-                    </div>
+                    <button type="button"
+                        data-evidence-url="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}"
+                        class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
+                        Lihat Bukti
+                    </button>
                 </div>
             @endif
 
@@ -143,26 +128,11 @@
                 <div class="px-4 pb-4">
                     <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Bukti Tester</p>
 
-                    <div>
-                        @if ($order->testing->buktiIsImage())
-                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->testing->bukti) }}"
-                                target="_blank" rel="noopener">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->testing->bukti) }}"
-                                    alt="Bukti tester"
-                                    class="max-h-64 rounded-lg border border-slate-200">
-                            </a>
-                        @elseif ($order->testing->buktiIsVideo())
-                            <video controls class="max-h-64 rounded-lg border border-slate-200 bg-black">
-                                <source src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->testing->bukti) }}">
-                            </video>
-                        @else
-                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->testing->bukti) }}"
-                                target="_blank" rel="noopener"
-                                class="text-xs font-semibold text-blue-600 hover:text-blue-800">
-                                Lihat bukti tester
-                            </a>
-                        @endif
-                    </div>
+                    <button type="button"
+                        data-evidence-url="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->testing->bukti) }}"
+                        class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
+                        Lihat Bukti
+                    </button>
                 </div>
             @endif
         </div>
@@ -272,19 +242,11 @@
 
                             @if ($log->attachment)
                                 <div class="mt-2">
-                                    @if ($log->isImage())
-                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($log->attachment) }}"
-                                            target="_blank" rel="noopener">
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($log->attachment) }}"
-                                                alt="Bukti progress"
-                                                class="max-h-48 rounded-lg border border-slate-200">
-                                        </a>
-                                    @elseif ($log->isVideo())
-                                        <video controls class="max-h-48 rounded-lg border border-slate-200 bg-black">
-                                            <source
-                                                src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($log->attachment) }}">
-                                        </video>
-                                    @endif
+                                    <button type="button"
+                                        data-evidence-url="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($log->attachment) }}"
+                                        class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
+                                        Lihat Bukti
+                                    </button>
                                 </div>
                             @endif
                         </div>
@@ -414,4 +376,6 @@
             </form>
         </div>
     </div>
+
+    <x-evidence-modal />
 @endsection

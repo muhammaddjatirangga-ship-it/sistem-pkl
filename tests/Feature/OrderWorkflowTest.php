@@ -334,7 +334,7 @@ test('form lihat order dari temuan menampilkan nama PM terkunci dan kolom bukti 
         ->assertDontSee('name="date_found"', false);
 });
 
-test('PM dapat mengunggah bukti saat membuat order lalu tampil di detail order', function () {
+test('PM dapat mengunggah bukti tester saat membuat order lalu tampil di detail order', function () {
     $disk = Storage::fake('public');
 
     $pm = User::factory()->pembimbing()->create();
@@ -359,18 +359,22 @@ test('PM dapat mengunggah bukti saat membuat order lalu tampil di detail order',
 
     $order = Order::firstOrFail();
 
-    expect($order->bukti)->toStartWith('order-bukti/');
+    // Order dari temuan: unggahan disimpan sebagai bukti tester, bukan bukti order baru.
+    expect($order->bukti)->toBeNull()
+        ->and($testing->fresh()->bukti)->toStartWith('bukti-testing/');
 
-    $disk->assertExists($order->bukti);
+    $disk->assertExists($testing->fresh()->bukti);
 
     // Bukti tampil di halaman detail order (aksi Detail pada tabel Bug / Request PM).
     $this->actingAs($pm)
         ->get(route('pembimbing.orders.show', $order))
         ->assertOk()
-        ->assertSee('Bukti')
-        ->assertSee(Storage::disk('public')->url($order->bukti), false);
+        ->assertSee('Bukti Tester')
+        ->assertSee(Storage::disk('public')->url($testing->fresh()->bukti), false);
 
-    // Unggah ulang menggantikan bukti lama, bukan menumpuk.
+    // Unggah ulang menggantikan bukti tester lama, bukan menumpuk.
+    $buktiTesterLama = $testing->fresh()->bukti;
+
     $this->actingAs($pm)
         ->put(route('pembimbing.orders.update', $order), [
             'testing_company_id' => $company->id,
@@ -378,24 +382,74 @@ test('PM dapat mengunggah bukti saat membuat order lalu tampil di detail order',
             'modul' => 'Document BC',
             'feature' => 'Button Submit',
             'laporan_testing' => 'Tombol submit tidak merespons.',
-            'bukti' => UploadedFile::fake()->create('bukti-order-baru.mp4', 2048, 'video/mp4'),
+            'bukti' => UploadedFile::fake()->create('bukti-tester-baru.mp4', 2048, 'video/mp4'),
             'level' => 'Level 2',
             'priority' => 'Medium',
             'deadline' => now()->addWeek()->toDateString(),
         ])
         ->assertRedirect(route('pembimbing.orders.show', $order));
 
-    $buktiLama = $order->bukti;
+    expect($order->fresh()->bukti)->toBeNull()
+        ->and($testing->fresh()->bukti)->toStartWith('bukti-testing/')
+        ->and($testing->fresh()->bukti)->not->toBe($buktiTesterLama);
 
-    expect($order->fresh()->bukti)->toStartWith('order-bukti/')
-        ->and($order->fresh()->bukti)->not->toBe($buktiLama);
-
-    $disk->assertMissing($buktiLama);
+    $disk->assertMissing($buktiTesterLama)
+        ->assertExists($testing->fresh()->bukti);
 
     $this->actingAs($pm)
         ->get(route('pembimbing.orders.show', $order))
         ->assertOk()
-        ->assertSee(Storage::disk('public')->url($order->fresh()->bukti), false);
+        ->assertSee(Storage::disk('public')->url($testing->fresh()->bukti), false);
+});
+
+test('PM mengedit bukti tester dari form edit order menggantikan foto tester', function () {
+    $disk = Storage::fake('public');
+
+    $pm = User::factory()->pembimbing()->create();
+    $company = TestingCompany::factory()->create();
+    $testing = buatTemuan(User::factory()->create(), $company);
+    $testing->update(['bukti' => 'bukti-testing/bukti-lama.png']);
+
+    $disk->put('bukti-testing/bukti-lama.png', 'isi');
+
+    $order = Order::factory()->create([
+        'testing_id' => $testing->id,
+        'testing_company_id' => $company->id,
+        'created_by' => $pm->id,
+        'bukti' => null,
+    ]);
+
+    // Form edit menampilkan bukti milik tester, bukan bukti order.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.edit', $order))
+        ->assertOk()
+        ->assertSee('Bukti Tester')
+        ->assertSee('Lihat Bukti')
+        ->assertSee('data-evidence-url="'.Storage::disk('public')->url('bukti-testing/bukti-lama.png').'"', false)
+        ->assertSee('id="evidenceModal"', false)
+        // Preview foto inline diganti tombol yang membuka pop-up.
+        ->assertDontSee('alt="Bukti tester"', false);
+
+    $this->actingAs($pm)
+        ->put(route('pembimbing.orders.update', $order), [
+            'testing_company_id' => $company->id,
+            'assigned_programmer_id' => null,
+            'modul' => $order->modul,
+            'feature' => $order->feature,
+            'laporan_testing' => $order->laporan_testing,
+            'bukti' => UploadedFile::fake()->image('bukti-tester-baru.png'),
+            'level' => $order->level,
+            'priority' => $order->priority,
+            'deadline' => $order->deadline?->toDateString(),
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    expect($testing->fresh()->bukti)->toStartWith('bukti-testing/')
+        ->and($testing->fresh()->bukti)->not->toBe('bukti-testing/bukti-lama.png')
+        ->and($order->fresh()->bukti)->toBeNull();
+
+    $disk->assertMissing('bukti-testing/bukti-lama.png');
+    $disk->assertExists($testing->fresh()->bukti);
 });
 
 test('bukti temuan dari tester tampil di detail order', function () {
@@ -430,6 +484,32 @@ test('bukti temuan dari tester tampil di detail order', function () {
         ->get(route('pembimbing.orders.show', $orderManual))
         ->assertOk()
         ->assertDontSee('Bukti Tester');
+});
+
+test('detail order menampilkan bukti lewat tombol lihat bukti dengan modal', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $company = TestingCompany::factory()->create(['singkatan' => 'MIU']);
+
+    $testing = buatTemuan(User::factory()->create(), $company);
+    $testing->update(['bukti' => 'bukti-testing/bukti-temuan.png']);
+
+    $order = Order::factory()->create([
+        'testing_id' => $testing->id,
+        'testing_company_id' => $company->id,
+        'created_by' => $pm->id,
+        'bukti' => 'order-bukti/bukti-order.png',
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Lihat Bukti')
+        ->assertSee('data-evidence-url="'.Storage::disk('public')->url('order-bukti/bukti-order.png').'"', false)
+        ->assertSee('data-evidence-url="'.Storage::disk('public')->url('bukti-testing/bukti-temuan.png').'"', false)
+        ->assertSee('id="evidenceModal"', false)
+        // Foto tidak lagi tampil langsung di halaman detail.
+        ->assertDontSee('alt="Bukti order"', false)
+        ->assertDontSee('alt="Bukti tester"', false);
 });
 
 test('PM dapat menghapus order dari tabel Bug / Request beserta lampirannya', function () {
@@ -619,6 +699,15 @@ test('programmer dapat update status order dan mengunggah bukti foto', function 
         ->and($order->comments()->count())->toBe(0);
 
     $disk->assertExists($progress->attachment);
+
+    // Bukti progress tampil sebagai tombol yang membuka modal, bukan foto inline.
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Lihat Bukti')
+        ->assertSee('data-evidence-url="'.Storage::disk('public')->url($progress->attachment).'"', false)
+        ->assertSee('id="evidenceModal"', false)
+        ->assertDontSee('alt="Bukti progress"', false);
 });
 
 test('PM dapat update progress order dari detail order weekly meeting', function () {

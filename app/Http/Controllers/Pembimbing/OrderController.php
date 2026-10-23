@@ -157,6 +157,20 @@ class OrderController extends Controller
         $order = DB::transaction(function () use ($validated, $request) {
             $company = TestingCompany::findOrFail($validated['testing_company_id']);
 
+            $bukti = null;
+
+            if ($request->hasFile('bukti')) {
+                if (! empty($validated['testing_id'])) {
+                    // Order dari temuan: bukti disimpan sebagai foto milik tester.
+                    $this->simpanBuktiTester(
+                        $request,
+                        Testing::findOrFail($validated['testing_id'])
+                    );
+                } else {
+                    $bukti = $this->simpanBukti($request);
+                }
+            }
+
             $order = Order::create([
                 'no_order' => Order::generateNoOrder($company->id, $company->singkatan),
                 'testing_id' => $validated['testing_id'] ?? null,
@@ -166,7 +180,7 @@ class OrderController extends Controller
                 'modul' => $validated['modul'],
                 'feature' => $validated['feature'],
                 'laporan_testing' => $validated['laporan_testing'],
-                'bukti' => $this->simpanBukti($request),
+                'bukti' => $bukti,
                 'level' => $validated['level'],
                 'priority' => $validated['priority'],
                 'status' => Order::STATUS_ONGOING,
@@ -235,8 +249,21 @@ class OrderController extends Controller
     {
         $validated = $this->validateOrder($request);
 
-        if ($request->hasFile('bukti') && $order->bukti) {
-            Storage::disk('public')->delete($order->bukti);
+        $order->loadMissing('testing');
+
+        $bukti = $order->bukti;
+
+        if ($request->hasFile('bukti')) {
+            if ($order->testing) {
+                // Order dari temuan: bukti yang diedit adalah foto milik tester.
+                $this->simpanBuktiTester($request, $order->testing);
+            } else {
+                if ($order->bukti) {
+                    Storage::disk('public')->delete($order->bukti);
+                }
+
+                $bukti = $this->simpanBukti($request);
+            }
         }
 
         $order->update([
@@ -245,7 +272,7 @@ class OrderController extends Controller
             'modul' => $validated['modul'],
             'feature' => $validated['feature'],
             'laporan_testing' => $validated['laporan_testing'],
-            'bukti' => $this->simpanBukti($request) ?? $order->bukti,
+            'bukti' => $bukti,
             'level' => $validated['level'],
             'priority' => $validated['priority'],
             'deadline' => $validated['deadline'] ?? null,
@@ -379,6 +406,20 @@ class OrderController extends Controller
             'level' => ['required', Rule::in(self::LEVELS)],
             'priority' => ['required', Rule::in(self::PRIORITIES)],
             'deadline' => ['nullable', 'date'],
+        ]);
+    }
+
+    /**
+     * Ganti bukti temuan tester dengan file yang diunggah PM.
+     */
+    private function simpanBuktiTester(Request $request, Testing $testing): void
+    {
+        if ($testing->bukti) {
+            Storage::disk('public')->delete($testing->bukti);
+        }
+
+        $testing->update([
+            'bukti' => $request->file('bukti')->store('bukti-testing', 'public'),
         ]);
     }
 

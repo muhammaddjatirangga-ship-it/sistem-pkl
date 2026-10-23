@@ -251,9 +251,12 @@
                 </div>
 
                 {{-- BUKTI & NAMA PM: posisi sama seperti form tester. --}}
+                {{-- Order dari temuan: bukti yang diedit adalah foto milik tester. --}}
+                @php($buktiLama = $testing ? $testing->bukti : $order->bukti)
+
                 <div class="md:col-span-2">
                     <label for="bukti" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Bukti
+                        {{ $testing ? 'Bukti Tester' : 'Bukti' }}
                     </label>
 
                     <input type="file" id="bukti" name="bukti"
@@ -262,27 +265,19 @@
 
                     <p class="text-[11px] text-slate-500 mt-1">
                         Screenshot atau video MP4. Maksimal 20 MB.
-                        @if ($order->bukti)
-                            File yang diunggah akan menggantikan bukti lama.
+                        @if ($buktiLama)
+                            File yang diunggah akan menggantikan
+                            {{ $testing ? 'bukti dari tester' : 'bukti lama' }}.
                         @endif
                     </p>
 
-                    @if ($order->bukti)
+                    @if ($buktiLama)
                         <div class="mt-2">
-                            @if ($order->buktiIsImage())
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}"
-                                    alt="Bukti order" class="max-h-48 rounded-lg border border-slate-200">
-                            @elseif ($order->buktiIsVideo())
-                                <video controls class="max-h-48 rounded-lg border border-slate-200 bg-black">
-                                    <source src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}">
-                                </video>
-                            @else
-                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}"
-                                    target="_blank" rel="noopener"
-                                    class="text-xs font-semibold text-blue-600 hover:text-blue-800">
-                                    Lihat bukti
-                                </a>
-                            @endif
+                            <button type="button"
+                                data-evidence-url="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($buktiLama) }}"
+                                class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
+                                Lihat Bukti
+                            </button>
                         </div>
                     @endif
 
@@ -458,4 +453,6 @@
             bukaDaftarModul();
         });
     </script>
+
+    <x-evidence-modal />
 @endsection
