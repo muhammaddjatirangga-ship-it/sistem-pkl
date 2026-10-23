@@ -197,7 +197,7 @@
                 ================================================== --}}
 
                 <div
-                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
 
 
                     {{-- TOTAL USER --}}
@@ -315,88 +315,6 @@
                                         r="4" />
 
                                 </svg>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    {{-- KELOMPOK 1 --}}
-
-                    <div
-                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-
-                        <span
-                            class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-purple-500 to-purple-400">
-                        </span>
-
-
-                        <div class="flex items-start justify-between">
-
-                            <div>
-
-                                <p class="text-sm font-medium text-slate-500">
-                                    Kelompok 1
-                                </p>
-
-                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
-                                    {{ $kelompok1 }}
-                                </p>
-
-                                <p class="text-xs text-slate-400 mt-2">
-                                    Tester kelompok 1
-                                </p>
-
-                            </div>
-
-
-                            <div
-                                class="stat-icon w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center font-bold">
-
-                                K1
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    {{-- KELOMPOK 2 --}}
-
-                    <div
-                        class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-
-                        <span
-                            class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 to-emerald-400">
-                        </span>
-
-
-                        <div class="flex items-start justify-between">
-
-                            <div>
-
-                                <p class="text-sm font-medium text-slate-500">
-                                    Kelompok 2
-                                </p>
-
-                                <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
-                                    {{ $kelompok2 }}
-                                </p>
-
-                                <p class="text-xs text-slate-400 mt-2">
-                                    Tester kelompok 2
-                                </p>
-
-                            </div>
-
-
-                            <div
-                                class="stat-icon w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-md shadow-emerald-500/25 flex items-center justify-center font-bold">
-
-                                K2
 
                             </div>
 

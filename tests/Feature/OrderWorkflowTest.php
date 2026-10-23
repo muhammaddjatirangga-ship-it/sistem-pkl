@@ -1026,11 +1026,11 @@ test('agenda di tanggal lain berdiri sendiri dan mulai dari Belum Dibahas', func
         ->and($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_NOT_DISCUSSED);
 });
 
-test('tabel agenda memuat 10 order per halaman dan menyimpan filter di pagination', function () {
+test('tabel agenda memuat 5 order per halaman dan menyimpan filter di pagination', function () {
     $pm = User::factory()->pembimbing()->create();
     $programmer = User::factory()->programmer()->create();
 
-    $orders = collect(range(1, 12))->map(fn () => Order::factory()->create([
+    $orders = collect(range(1, 7))->map(fn () => Order::factory()->create([
         'status' => Order::STATUS_ONGOING,
         'assigned_programmer_id' => $programmer->id,
     ]));
@@ -1040,11 +1040,13 @@ test('tabel agenda memuat 10 order per halaman dan menyimpan filter di paginatio
         'programmer_id' => $programmer->id,
     ]);
 
+    // Default show data adalah 5 order per halaman.
     $this->actingAs($pm)
         ->get(route('pembimbing.weekly.index', ['tanggal' => '2026-10-19', 'programmer' => $programmer->id]))
         ->assertOk()
         ->assertSee($orders->first()->no_order)
         ->assertDontSee($orders->last()->no_order)
+        ->assertSee('<option value="5" selected', false)
         ->assertSee('Menampilkan')
         ->assertSee('dari')
         ->assertSee('page=2', false)
@@ -1200,7 +1202,7 @@ test('query show mengatur jumlah order per halaman di tabel agenda', function ()
         ->assertSee('page=2', false)
         ->assertSee('show=5', false);
 
-    // Nilai show di luar daftar opsi jatuh kembali ke default 10 (semua muat).
+    // Nilai show di luar daftar opsi jatuh kembali ke default 5.
     $this->actingAs($pm)
         ->get(route('pembimbing.weekly.index', [
             'tanggal' => '2026-10-19',
@@ -1208,8 +1210,10 @@ test('query show mengatur jumlah order per halaman di tabel agenda', function ()
             'show' => 7,
         ]))
         ->assertOk()
-        ->assertSee($orders->last()->no_order)
-        ->assertDontSee('page=2', false);
+        ->assertSee($orders->first()->no_order)
+        ->assertDontSee($orders->last()->no_order)
+        ->assertSee('<option value="5" selected', false)
+        ->assertSee('page=2', false);
 });
 
 test('programmer hanya melihat agenda miliknya tanpa tombol buat agenda', function () {

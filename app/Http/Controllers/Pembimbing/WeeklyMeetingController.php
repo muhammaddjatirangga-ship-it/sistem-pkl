@@ -51,11 +51,11 @@ class WeeklyMeetingController extends Controller
             ? $selectedPtId
             : null;
 
-        // Jumlah data per halaman (mengikuti halaman tester).
-        $perPage = (int) $request->query('show', 10);
+        // Jumlah data per halaman (mengikuti halaman tester), default 5.
+        $perPage = (int) $request->query('show', 5);
 
         if (! in_array($perPage, [5, 10, 15, 25, 50, 100], true)) {
-            $perPage = 10;
+            $perPage = 5;
         }
 
         if ($selectedDate === null && $selectedProgrammerId === null) {

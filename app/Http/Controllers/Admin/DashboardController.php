@@ -15,14 +15,6 @@ class DashboardController extends Controller
 
         $totalSiswa = User::where('role', 'siswa')->count();
 
-        $kelompok1 = User::where('role', 'siswa')
-            ->where('kelompok', 'Kelompok 1')
-            ->count();
-
-        $kelompok2 = User::where('role', 'siswa')
-            ->where('kelompok', 'Kelompok 2')
-            ->count();
-
         $totalPembimbing = User::where('role', 'pembimbing')->count();
 
         $totalProgrammer = User::where('role', 'programmer')->count();
@@ -61,8 +53,6 @@ class DashboardController extends Controller
         return view('dashboard.admin', compact(
             'totalUser',
             'totalSiswa',
-            'kelompok1',
-            'kelompok2',
             'totalPembimbing',
             'totalProgrammer',
             'totalGuru',

@@ -17,7 +17,7 @@
 
     $testingCompanies = $testingCompanies ?? collect();
     $selectedPtId = $selectedPtId ?? null;
-    $perPage = $perPage ?? 10;
+    $perPage = $perPage ?? 5;
 
     $totalOrder = $totalOrder ?? 0;
 @endphp
