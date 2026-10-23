@@ -4,6 +4,10 @@
 
 @php $active = 'temuan'; @endphp
 
+@push('styles')
+    <x-bug-request-styles />
+@endpush
+
 @section('content')
     <div
         class="relative overflow-hidden mb-3 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
@@ -29,7 +33,7 @@
     </div>
 
     {{-- FILTER --}}
-    <form action="{{ route('pembimbing.temuan.index') }}" method="GET"
+    <form id="temuan-filter" action="{{ route('pembimbing.temuan.index') }}" method="GET"
         class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 mb-4 grid grid-cols-1 sm:grid-cols-4 gap-2">
         <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari modul / fitur / tester..."
             class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -69,9 +73,25 @@
 
     {{-- TABEL TEMUAN --}}
     <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-200">
-            <h3 class="text-sm font-bold text-slate-900">Daftar Temuan</h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">Total {{ $testings->total() }} temuan</p>
+        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <h3 class="text-sm font-bold text-slate-900">Daftar Temuan</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Total {{ $testings->total() }} temuan</p>
+            </div>
+
+            {{-- JUMLAH DATA PER HALAMAN --}}
+            <label class="flex items-center gap-1 text-[11px] text-slate-500 shrink-0">
+                Show
+
+                <select name="show" form="temuan-filter" onchange="this.form.submit()"
+                    class="h-7 py-0 pl-1.5 pr-6 rounded-md border border-slate-300 bg-white text-[11px] font-semibold leading-none text-slate-700 focus:border-blue-500 focus:ring-blue-500">
+                    @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
+                        <option value="{{ $opsi }}" @selected((int) $perPage === $opsi)>{{ $opsi }}</option>
+                    @endforeach
+                </select>
+
+                data
+            </label>
         </div>
 
         @if ($testings->count() > 0)
@@ -193,9 +213,7 @@
                 </table>
             </div>
 
-            <div class="px-4 py-3 border-t border-slate-100">
-                {{ $testings->links() }}
-            </div>
+            <x-compact-pager :paginator="$testings" noun="temuan" />
         @else
             <div class="px-5 py-10 text-center">
                 <h4 class="text-sm font-bold text-slate-700">Belum ada temuan</h4>

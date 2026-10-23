@@ -17,6 +17,12 @@ class TemuanController extends Controller
      */
     public function index(Request $request): View
     {
+        $perPage = (int) $request->query('show', 5);
+
+        if (! in_array($perPage, [5, 10, 15, 25, 50, 100], true)) {
+            $perPage = 5;
+        }
+
         $query = Testing::query()
             ->with(['user', 'testingCompany', 'order', 'approver'])
             ->whereHas('user', function ($userQuery) {
@@ -45,11 +51,12 @@ class TemuanController extends Controller
         $testings = $query
             ->latest('date_found')
             ->latest('id')
-            ->paginate(10)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('pembimbing.temuan.index', [
             'testings' => $testings,
+            'perPage' => $perPage,
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'statusFilter' => $request->input('status', ''),
             'companyFilter' => $request->input('company', ''),
