@@ -388,6 +388,22 @@
                             </a>
                         </div>
 
+                        {{-- TOOLBAR: Show entries --}}
+                        <div class="sp-filter">
+                            <label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
+                                Show
+                                <select name="show" class="sp-select" style="min-width:56px;"
+                                    onchange="changeShowData(this)">
+                                    @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
+                                        <option value="{{ $opsi }}" @selected((int) $perPage === $opsi)>
+                                            {{ $opsi }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                data
+                            </label>
+                        </div>
+
                         @if ($testings->count() > 0)
 
                             <div class="overflow-x-auto">
@@ -740,6 +756,16 @@
     <x-evidence-modal />
 
     <script>
+        // GANTI JUMLAH DATA TANPA MENGHILANGKAN FILTER YANG SEDANG DIPAKAI
+        function changeShowData(select) {
+            const url = new URL(window.location.href);
+
+            url.searchParams.set('show', select.value);
+            url.searchParams.delete('page');
+
+            window.location.href = url.toString();
+        }
+
         // MODAL TAMBAH PT
         function openAddCompanyModal() {
             document.getElementById('addCompanyModal')?.classList.remove('hidden');

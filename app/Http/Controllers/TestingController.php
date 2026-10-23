@@ -55,6 +55,12 @@ class TestingController extends Controller
         $selectedCompany = null;
         $testings = collect();
 
+        $perPage = (int) $request->query('show', 5);
+
+        if (! in_array($perPage, [5, 10, 15, 25, 50, 100], true)) {
+            $perPage = 5;
+        }
+
         if ($jenis === 'bug' && $request->filled('company')) {
             $selectedCompany = TestingCompany::find($request->query('company'));
 
@@ -69,7 +75,7 @@ class TestingController extends Controller
                         $query->where('kelompok', $kelompok);
                     })
                     ->orderBy('id')
-                    ->paginate(10)
+                    ->paginate($perPage)
                     ->withQueryString();
             }
         }
@@ -97,7 +103,7 @@ class TestingController extends Controller
                 $query->where('status', $statusFilter);
             })
             ->latest()
-            ->paginate(10)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('testing.index', compact(
@@ -106,6 +112,7 @@ class TestingController extends Controller
             'testings',
             'saran',
             'jenis',
+            'perPage',
             'cari',
             'statusFilter'
         ));

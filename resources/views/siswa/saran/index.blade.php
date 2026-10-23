@@ -297,6 +297,19 @@
                     {{-- FILTER: pencarian & status --}}
                     <form method="GET" action="{{ route('siswa.saran.index') }}" class="sp-filter">
 
+                        <label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
+                            Show
+                            <select name="show" class="sp-select" style="min-width:56px;"
+                                onchange="changeShowData(this)">
+                                @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
+                                    <option value="{{ $opsi }}" @selected((int) $perPage === $opsi)>
+                                        {{ $opsi }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            data
+                        </label>
+
                         <div class="sp-search">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <circle cx="11" cy="11" r="7" />
@@ -572,6 +585,16 @@
     </div>
 
     <script>
+        // GANTI JUMLAH DATA TANPA MENGHILANGKAN FILTER YANG SEDANG DIPAKAI
+        function changeShowData(select) {
+            const url = new URL(window.location.href);
+
+            url.searchParams.set('show', select.value);
+            url.searchParams.delete('page');
+
+            window.location.href = url.toString();
+        }
+
         function openDetail(id) {
             var modal = document.getElementById('detail-' + id);
             if (!modal) return;

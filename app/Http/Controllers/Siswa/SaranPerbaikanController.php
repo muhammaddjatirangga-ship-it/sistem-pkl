@@ -22,6 +22,12 @@ class SaranPerbaikanController extends Controller
         $cari = $request->input('cari', '');
         $statusFilter = $request->input('status', '');
 
+        $perPage = (int) $request->input('show', 5);
+
+        if (! in_array($perPage, [5, 10, 15, 25, 50, 100], true)) {
+            $perPage = 5;
+        }
+
         $saran = SaranPerbaikan::with([
             'user',
             'catatanPembimbing.pembimbing',
@@ -41,11 +47,12 @@ class SaranPerbaikanController extends Controller
                 $query->where('status', $statusFilter);
             })
             ->latest()
-            ->paginate(10)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('siswa.saran.index', [
             'saran' => $saran,
+            'perPage' => $perPage,
             'cari' => $cari,
             'statusFilter' => $statusFilter,
         ]);
