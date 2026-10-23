@@ -13,18 +13,33 @@ class UserController extends Controller
     /**
      * Menampilkan daftar user.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $perPage = (int) $request->query('show', 10);
+
+        if (! in_array($perPage, [5, 10, 15, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
+
+        $search = trim((string) $request->query('search'));
+
         $userList = User::whereIn('role', [
             'siswa',
             'pembimbing',
             'programmer',
             'guru',
         ])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('username', 'like', "%{$search}%");
+                });
+            })
             ->latest()
-            ->paginate(5);
+            ->paginate($perPage)
+            ->withQueryString();
 
-        return view('admin.user.index', compact('userList'));
+        return view('admin.user.index', compact('userList', 'perPage', 'search'));
     }
 
     /**

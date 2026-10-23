@@ -120,6 +120,40 @@ test('admin dapat membuat akun programmer', function () {
         ->assertSee('Programmer Baru');
 });
 
+test('kelola user mendukung pencarian dan pilihan jumlah data', function () {
+    $admin = User::factory()->admin()->create();
+
+    User::factory()->create(['name' => 'Tester Dicari', 'username' => 'testerdicari']);
+    User::factory()->count(3)->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.user.index', ['search' => 'testerdicari']))
+        ->assertOk()
+        ->assertSee('Tester Dicari')
+        ->assertViewHas('userList', fn ($userList) => $userList->total() === 1);
+
+    $this->actingAs($admin)
+        ->get(route('admin.user.index', ['show' => 25]))
+        ->assertOk()
+        ->assertViewHas('userList', fn ($userList) => $userList->perPage() === 25);
+});
+
+test('halaman kelola user menampilkan 10 data per halaman', function () {
+    $admin = User::factory()->admin()->create();
+
+    User::factory()->count(11)->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.user.index'))
+        ->assertOk()
+        ->assertViewHas('userList', function ($userList) {
+            return $userList->perPage() === 10
+                && $userList->count() === 10
+                && $userList->total() === 11
+                && $userList->lastPage() === 2;
+        });
+});
+
 test('tester hanya melaporkan temuan dan nama/tanggal dikunci server', function () {
     $siswa = User::factory()->create();
     $company = TestingCompany::factory()->create();

@@ -80,6 +80,12 @@
         .au-act-wrap form {
             margin: 0;
         }
+
+        .au-field {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
     </style>
 </head>
 
@@ -147,6 +153,40 @@
                         </a>
 
                     </div>
+
+
+                    {{-- FILTER: jumlah data + pencarian --}}
+                    <form method="GET" action="{{ route('admin.user.index') }}" class="sp-filter">
+
+                        <label class="au-field">
+                            Show
+                            <select name="show" class="sp-select" onchange="this.form.submit()">
+                                @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
+                                    <option value="{{ $opsi }}" @selected((int) $perPage === $opsi)>{{ $opsi }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            data
+                        </label>
+
+                        <div class="sp-search">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="7" />
+                                <path stroke-linecap="round" d="M21 21l-4.3-4.3" />
+                            </svg>
+                            <input type="text" id="au-search" name="search"
+                                value="{{ $search }}" autocomplete="off"
+                                placeholder="Cari nama atau username..." class="sp-input">
+                        </div>
+
+                        <button type="submit" class="sp-gobtn">Cari</button>
+
+                        @if ($search !== '')
+                            <a href="{{ route('admin.user.index') }}" class="sp-reset">Reset</a>
+                        @endif
+
+                    </form>
 
 
                     @if ($userList->count() > 0)
@@ -316,9 +356,15 @@
 
                             </div>
 
-                            <h4>Belum ada user</h4>
+                            <h4>
+                                {{ $search !== '' ? 'User tidak ditemukan' : 'Belum ada user' }}
+                            </h4>
 
-                            <p>Tambahkan user untuk mulai mengelola akun.</p>
+                            <p>
+                                {{ $search !== ''
+                                    ? 'Tidak ada user yang cocok dengan pencarian "' . $search . '".'
+                                    : 'Tambahkan user untuk mulai mengelola akun.' }}
+                            </p>
 
                         </div>
 
@@ -334,6 +380,30 @@
                     </p>
 
                 </div>
+
+
+                {{-- Pencarian otomatis: cari 0,4 detik setelah berhenti mengetik --}}
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const input = document.getElementById('au-search');
+
+                        if (!input) return;
+
+                        let timer;
+
+                        input.addEventListener('input', function() {
+                            clearTimeout(timer);
+
+                            timer = setTimeout(function() {
+                                input.form.submit();
+                            }, 400);
+                        });
+
+                        input.form.addEventListener('submit', function() {
+                            clearTimeout(timer);
+                        });
+                    });
+                </script>
 
             </section>
 
