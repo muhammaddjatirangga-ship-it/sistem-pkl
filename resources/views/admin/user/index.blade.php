@@ -10,6 +10,77 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @include('components.bug-request-styles')
+
+    <style>
+        /* Kolom tabel user: ukuran disamakan dengan tabel role Tester & PM (12px, ringkas) */
+        .au-user {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .au-avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #2563eb;
+            font-size: 10.5px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .au-name {
+            font-weight: 600;
+            color: #1f2937;
+            word-break: break-word;
+        }
+
+        .au-role-pm {
+            background: #f3e8ff;
+            color: #7e22ce;
+        }
+
+        .au-role-programmer {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .au-role-guru {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .au-role-admin {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .au-kelompok {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .au-act {
+            width: 1%;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .au-act-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .au-act-wrap form {
+            margin: 0;
+        }
+    </style>
 </head>
 
 <body class="bg-slate-100 text-slate-800">
@@ -27,7 +98,7 @@
             MAIN
         ====================================================== --}}
 
-        <main class="flex-1 lg:ml-56">
+        <main class="flex-1 min-w-0 lg:ml-56">
 
 
             {{-- TOPBAR --}}
@@ -35,27 +106,18 @@
 
 
             {{-- CONTENT --}}
-            <section class="p-5 sm:p-8">
+            <section class="p-4 sm:p-5">
 
 
                 {{-- SUCCESS --}}
-                @if(session('success'))
+                @if (session('success'))
 
-                    <div
-                        class="mb-6 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-700">
+                    <div class="sp-alert">
 
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="w-5 h-5 flex-shrink-0"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2">
 
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M5 13l4 4L19 7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
 
                         </svg>
 
@@ -68,344 +130,204 @@
                 @endif
 
 
-                {{-- HEADER --}}
-                <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                {{-- TABLE --}}
+                <div class="sp-card">
 
-                    <div>
+                    {{-- HEADER KARTU: judul daftar + tombol tambah user --}}
+                    <div class="sp-head">
 
-                        <h3 class="text-2xl font-bold text-slate-900">
-                            Daftar User
-                        </h3>
+                        <div class="sp-head-title">
+                            Semua User
+                            <span class="sp-head-count">{{ $userList->total() }}</span>
+                        </div>
 
-                        <p class="text-sm text-slate-500 mt-1">
-                            Kelola akun tester, pembimbing, dan guru.
-                        </p>
+                        <a href="{{ route('admin.user.create') }}" class="sp-newbtn">
+                            <span style="font-size:14px;line-height:1">+</span>
+                            Tambah User
+                        </a>
 
                     </div>
 
 
-                    {{-- TAMBAH USER --}}
-                    <a
-                        href="{{ route('admin.user.create') }}"
-                        class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white font-semibold shadow-lg shadow-blue-500/25 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200">
+                    @if ($userList->count() > 0)
 
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="w-5 h-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2">
+                        <div class="sp-wrap">
 
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M12 4v16M4 12h16" />
+                            <table class="sp-table">
 
-                        </svg>
+                                <thead>
 
-                        Tambah User
+                                    <tr>
+                                        <th class="sp-no">No</th>
+                                        <th>Nama</th>
+                                        <th>Username</th>
+                                        <th>Role</th>
+                                        <th>Kelompok</th>
+                                        <th style="text-align:center">Aksi</th>
+                                    </tr>
 
-                    </a>
+                                </thead>
+
+
+                                <tbody>
+
+                                    @foreach ($userList as $user)
+
+                                        @php
+                                            $roleClass = match ($user->role) {
+                                                'pembimbing' => 'au-role-pm',
+                                                'programmer' => 'au-role-programmer',
+                                                'guru' => 'au-role-guru',
+                                                'admin' => 'au-role-admin',
+                                                default => 'sp-chip-blue',
+                                            };
+                                        @endphp
+
+                                        <tr>
+
+                                            {{-- NO --}}
+                                            <td class="sp-no">
+                                                {{ $userList->firstItem() + $loop->index }}
+                                            </td>
+
+
+                                            {{-- NAMA --}}
+                                            <td>
+                                                <div class="au-user">
+
+                                                    <span class="au-avatar">
+                                                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                                                    </span>
+
+                                                    <span class="au-name">
+                                                        {{ $user->name }}
+                                                    </span>
+
+                                                </div>
+                                            </td>
+
+
+                                            {{-- USERNAME --}}
+                                            <td class="sp-muted">
+                                                {{ $user->username }}
+                                            </td>
+
+
+                                            {{-- ROLE --}}
+                                            <td>
+                                                <span class="sp-chip {{ $roleClass }}">
+                                                    {{ $user->roleLabel() }}
+                                                </span>
+                                            </td>
+
+
+                                            {{-- KELOMPOK --}}
+                                            <td>
+                                                @if ($user->kelompok)
+                                                    <span class="sp-chip au-kelompok">
+                                                        {{ $user->kelompok }}
+                                                    </span>
+                                                @else
+                                                    <span class="sp-muted">-</span>
+                                                @endif
+                                            </td>
+
+
+                                            {{-- AKSI --}}
+                                            <td class="au-act">
+                                                <div class="au-act-wrap">
+
+                                                    {{-- EDIT --}}
+                                                    <a href="{{ route('admin.user.edit', $user) }}"
+                                                        class="sp-btn sp-edit" title="Edit User" aria-label="Edit User">
+
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5" />
+
+                                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                                d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+
+                                                        </svg>
+
+                                                    </a>
+
+
+                                                    {{-- HAPUS --}}
+                                                    <form method="POST"
+                                                        action="{{ route('admin.user.destroy', $user) }}"
+                                                        onsubmit="return confirm('Apakah kamu yakin ingin menghapus user ini?');">
+
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <button type="submit" class="sp-btn sp-del"
+                                                            title="Hapus User" aria-label="Hapus User">
+
+                                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                                viewBox="0 0 24 24" stroke="currentColor"
+                                                                stroke-width="2">
+
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h14" />
+
+                                                            </svg>
+
+                                                        </button>
+
+                                                    </form>
+
+                                                </div>
+                                            </td>
+
+                                        </tr>
+
+                                    @endforeach
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <x-compact-pager :paginator="$userList" noun="user" />
+                    @else
+
+                        {{-- EMPTY STATE --}}
+                        <div class="sp-empty">
+
+                            <div class="sp-empty-ico">
+
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="1.8">
+
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
+
+                                    <circle cx="9" cy="7" r="4" />
+
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+
+                                </svg>
+
+                            </div>
+
+                            <h4>Belum ada user</h4>
+
+                            <p>Tambahkan user untuk mulai mengelola akun.</p>
+
+                        </div>
+
+                    @endif
 
                 </div>
 
 
-                {{-- TABLE --}}
-                <div
-                    class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-
-                    <div
-                        class="px-6 py-5 border-b border-slate-200">
-
-                        <h3 class="text-lg font-bold text-slate-900">
-                            Semua User
-                        </h3>
-
-                        <p class="text-sm text-slate-500 mt-1">
-                            Semua akun pengguna selain administrator.
-                        </p>
-
-                    </div>
-
-
-                    <div class="overflow-x-auto">
-
-                        <table class="w-full text-left">
-
-                            <thead>
-
-                                <tr
-                                    class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider">
-
-                                    <th class="px-6 py-4">
-                                        No
-                                    </th>
-
-                                    <th class="px-6 py-4">
-                                        Nama
-                                    </th>
-
-                                    <th class="px-6 py-4">
-                                        Username
-                                    </th>
-
-                                    <th class="px-6 py-4">
-                                        Role
-                                    </th>
-
-                                    <th class="px-6 py-4">
-                                        Kelompok
-                                    </th>
-
-                                    <th class="px-6 py-4 text-center">
-                                        Aksi
-                                    </th>
-
-                                </tr>
-
-                            </thead>
-
-
-                            <tbody
-                                class="divide-y divide-slate-100 text-sm text-slate-700">
-
-                                @forelse($userList as $user)
-
-                                    <tr class="hover:bg-slate-50 transition">
-
-
-                                        {{-- NO --}}
-                                        <td class="px-6 py-4 font-medium text-slate-500">
-                                            {{ $loop->iteration }}
-                                        </td>
-
-
-                                        {{-- NAMA --}}
-                                        <td class="px-6 py-4">
-
-                                            <div class="flex items-center gap-3">
-
-                                                <div
-                                                    class="w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold flex-shrink-0">
-
-                                                    {{ strtoupper(substr($user->name, 0, 1)) }}
-
-                                                </div>
-
-                                                <span class="font-semibold text-slate-800">
-                                                    {{ $user->name }}
-                                                </span>
-
-                                            </div>
-
-                                        </td>
-
-
-                                        {{-- USERNAME --}}
-                                        <td class="px-6 py-4 text-slate-500">
-                                            {{ $user->username }}
-                                        </td>
-
-
-                                        {{-- ROLE --}}
-                                        <td class="px-6 py-4">
-
-                                            @if($user->role === 'siswa')
-
-                                                <span
-                                                    class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
-                                                    Tester
-                                                </span>
-
-                                            @elseif($user->role === 'pembimbing')
-
-                                                <span
-                                                    class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-700">
-                                                    PM
-                                                </span>
-
-                                            @elseif($user->role === 'programmer')
-
-                                                <span
-                                                    class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
-                                                    Programmer
-                                                </span>
-
-                                            @elseif($user->role === 'guru')
-
-                                                <span
-                                                    class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
-                                                    Guru
-                                                </span>
-
-                                            @endif
-
-                                        </td>
-
-
-                                        {{-- KELOMPOK --}}
-                                        <td class="px-6 py-4">
-
-                                            @if($user->kelompok)
-
-                                                <span
-                                                    class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">
-
-                                                    {{ $user->kelompok }}
-
-                                                </span>
-
-                                            @else
-
-                                                <span class="text-slate-400">
-                                                    -
-                                                </span>
-
-                                            @endif
-
-                                        </td>
-
-
-                                        {{-- AKSI --}}
-                                        <td class="px-6 py-4">
-
-                                            <div class="flex items-center justify-center gap-2">
-
-
-                                                {{-- EDIT --}}
-                                                <a
-                                                    href="{{ route('admin.user.edit', $user) }}"
-                                                    class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition"
-                                                    title="Edit User">
-
-                                                    <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        class="w-4 h-4"
-                                                        fill="none"
-                                                        viewBox="0 0 24 24"
-                                                        stroke="currentColor"
-                                                        stroke-width="2">
-
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5" />
-
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-
-                                                    </svg>
-
-                                                </a>
-
-
-                                                {{-- HAPUS --}}
-                                                <form
-                                                    method="POST"
-                                                    action="{{ route('admin.user.destroy', $user) }}"
-                                                    onsubmit="return confirm('Apakah kamu yakin ingin menghapus user ini?');">
-
-                                                    @csrf
-                                                    @method('DELETE')
-
-                                                    <button
-                                                        type="submit"
-                                                        class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition"
-                                                        title="Hapus User">
-
-                                                        <svg
-                                                            xmlns="http://www.w3.org/2000/svg"
-                                                            class="w-4 h-4"
-                                                            fill="none"
-                                                            viewBox="0 0 24 24"
-                                                            stroke="currentColor"
-                                                            stroke-width="2">
-
-                                                            <path
-                                                                stroke-linecap="round"
-                                                                stroke-linejoin="round"
-                                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h14" />
-
-                                                        </svg>
-
-                                                    </button>
-
-                                                </form>
-
-                                            </div>
-
-                                        </td>
-
-                                    </tr>
-
-                                @empty
-
-                                    <tr>
-
-                                        <td
-                                            colspan="6"
-                                            class="px-6 py-12 text-center">
-
-                                            <div class="flex flex-col items-center justify-center">
-
-                                                <div
-                                                    class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
-
-                                                    <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        class="w-7 h-7"
-                                                        fill="none"
-                                                        viewBox="0 0 24 24"
-                                                        stroke="currentColor"
-                                                        stroke-width="1.8">
-
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
-
-                                                        <circle
-                                                            cx="9"
-                                                            cy="7"
-                                                            r="4" />
-
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
-
-                                                    </svg>
-
-                                                </div>
-
-                                                <p class="font-semibold text-slate-700">
-                                                    Belum ada user
-                                                </p>
-
-                                                <p class="text-sm text-slate-400 mt-1">
-                                                    Tambahkan user untuk mulai mengelola akun.
-                                                </p>
-
-                                            </div>
-
-                                        </td>
-
-                                    </tr>
-
-                                @endforelse
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                    <x-compact-pager :paginator="$userList" noun="user" />
-
-                <div class="mt-8 text-center">
+                <div class="mt-4 text-center">
 
                     <p class="text-xs text-slate-400">
                         Sistem Informasi Laporan PKL • 2026
