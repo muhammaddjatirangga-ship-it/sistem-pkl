@@ -1960,6 +1960,42 @@ test('halaman Laporan Harian programmer mendukung filter seperti siswa', functio
         ->assertSee('Belum ada laporan');
 });
 
+test('programmer dapat menambah laporan harian sendiri', function () {
+    $programmer = User::factory()->programmer()->create();
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.create'))
+        ->assertOk()
+        ->assertSee('Buat Laporan Harian');
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.laporan.store'), [
+            'tanggal' => '2026-10-27',
+            'judul' => 'Perbaikan modul invoice',
+            'kegiatan' => 'Memperbaiki validasi form invoice.',
+        ])
+        ->assertRedirect(route('programmer.laporan.index'))
+        ->assertSessionHas('success', 'Laporan berhasil dibuat.');
+
+    $laporan = Laporan::where('user_id', $programmer->id)->first();
+
+    expect($laporan)->not->toBeNull()
+        ->and($laporan->judul)->toBe('Perbaikan modul invoice')
+        ->and($laporan->kegiatan)->toBe('Memperbaiki validasi form invoice.')
+        ->and($laporan->tanggal->format('Y-m-d'))->toBe('2026-10-27');
+
+    // Laporan yang baru disimpan langsung tampil di halaman Laporan Harian.
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.index'))
+        ->assertOk()
+        ->assertSee('Perbaikan modul invoice')
+        ->assertSee('Memperbaiki validasi form invoice.');
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.laporan.store'), [])
+        ->assertSessionHasErrors(['tanggal', 'judul', 'kegiatan']);
+});
+
 test('semua halaman programmer dapat dibuka tanpa error', function () {
     $programmer = User::factory()->programmer()->create();
     $order = Order::factory()->create([

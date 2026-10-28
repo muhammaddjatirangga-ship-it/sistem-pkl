@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Programmer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Laporan;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class LaporanController extends Controller
 {
     /**
-     * Laporan harian siswa (read-only untuk programmer).
+     * Laporan harian siswa (read-only) dan laporan harian milik programmer sendiri.
      *
      * Filter meniru halaman Laporan Harian siswa: show, bulan, dan search.
      */
@@ -19,7 +21,11 @@ class LaporanController extends Controller
         $query = Laporan::query()
             ->with(['user', 'catatanPembimbing.pembimbing'])
             ->whereHas('user', function ($userQuery) {
-                $userQuery->where('role', 'siswa');
+                $userQuery->where('role', 'siswa')
+                    ->orWhere(function ($programmerQuery) {
+                        $programmerQuery->where('role', 'programmer')
+                            ->whereKey(Auth::id());
+                    });
             });
 
         if ($request->filled('kelompok')) {
@@ -67,5 +73,27 @@ class LaporanController extends Controller
             'bulanFilter' => $request->input('bulan', ''),
             'kelompokFilter' => $request->input('kelompok', ''),
         ]);
+    }
+
+    public function create(): View
+    {
+        return view('programmer.laporan.create');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'tanggal' => ['required', 'date'],
+            'judul' => ['required', 'string', 'max:255'],
+            'kegiatan' => ['required', 'string'],
+        ]);
+
+        $validated['user_id'] = Auth::id();
+
+        Laporan::create($validated);
+
+        return redirect()
+            ->route('programmer.laporan.index')
+            ->with('success', 'Laporan berhasil dibuat.');
     }
 }

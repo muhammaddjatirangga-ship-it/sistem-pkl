@@ -280,6 +280,12 @@ Route::middleware('auth')->group(function () {
             Route::get('/laporan', [ProgrammerLaporanController::class, 'index'])
                 ->name('laporan.index');
 
+            Route::get('/laporan/create', [ProgrammerLaporanController::class, 'create'])
+                ->name('laporan.create');
+
+            Route::post('/laporan', [ProgrammerLaporanController::class, 'store'])
+                ->name('laporan.store');
+
             Route::get('/orders', [ProgrammerOrderController::class, 'index'])
                 ->name('orders.index');
 

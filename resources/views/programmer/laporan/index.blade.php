@@ -44,6 +44,25 @@
             font-weight: 500;
         }
 
+        .lh-newbtn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 5px;
+            padding: 5px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #fff !important;
+            background: #1769e0;
+            border-radius: 3px;
+            text-decoration: none;
+            transition: background .15s;
+        }
+
+        .lh-newbtn:hover {
+            background: #0f55bd;
+        }
+
         .lh-select,
         .lh-input {
             font-size: 12px;
@@ -319,6 +338,11 @@
         <div class="lh-tabbar">
             <div class="lh-tabs">
                 <span class="lh-tab">Daftar Laporan</span>
+
+                <a href="{{ route('programmer.laporan.create') }}" class="lh-newbtn">
+                    <span style="font-size:15px;line-height:1">+</span>
+                    Buat Laporan
+                </a>
             </div>
         </div>
 
