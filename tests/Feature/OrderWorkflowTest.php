@@ -730,8 +730,6 @@ test('tabel bug request tester menampilkan status persetujuan dari PM', function
         ->assertSee('Ditolak');
 });
 
-
-
 test('nomor order berurutan per PT dengan format SINGKATAN-PKL-n', function () {
     $company = TestingCompany::factory()->create(['singkatan' => 'TSI']);
 
@@ -1856,7 +1854,7 @@ test('programmer punya menu dan halaman Laporan Harian', function () {
         ->assertSee('Belajar testing modul')
         ->assertSee('Daftar Laporan')
         ->assertSee('Semua Bulan')
-        ->assertSee('Semua Kelompok')
+        ->assertDontSee('Semua Kelompok')
         ->assertSee('Menampilkan')
         ->assertSee('Search:');
 
@@ -1994,6 +1992,151 @@ test('programmer dapat menambah laporan harian sendiri', function () {
     $this->actingAs($programmer)
         ->post(route('programmer.laporan.store'), [])
         ->assertSessionHasErrors(['tanggal', 'judul', 'kegiatan']);
+});
+
+test('tabel Laporan Harian programmer punya aksi lihat, edit, dan hapus', function () {
+    $programmer = User::factory()->programmer()->create();
+    $siswa = User::factory()->create(['kelompok' => 'Kelompok 1']);
+
+    $laporanSiswa = Laporan::create([
+        'user_id' => $siswa->id,
+        'tanggal' => '2026-10-20',
+        'judul' => 'Laporan milik tester',
+        'kegiatan' => 'Menguji modul invoice.',
+    ]);
+
+    $laporanProgrammer = Laporan::create([
+        'user_id' => $programmer->id,
+        'tanggal' => '2026-10-21',
+        'judul' => 'Laporan milik programmer',
+        'kegiatan' => 'Memperbaiki validasi form invoice.',
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.index'))
+        ->assertOk()
+        ->assertSee('Programmer')
+        ->assertSee('colspan="3" class="lh-group">Action', false)
+        ->assertSee('<th class="lh-sub">View</th>', false)
+        ->assertSee('<th class="lh-sub">Edit</th>', false)
+        ->assertSee('<th class="lh-sub">Delete</th>', false)
+        ->assertSee(route('programmer.laporan.show', $laporanSiswa), false)
+        ->assertSee(route('programmer.laporan.show', $laporanProgrammer), false)
+        ->assertSee(route('programmer.laporan.edit', $laporanProgrammer), false)
+        ->assertDontSee(route('programmer.laporan.edit', $laporanSiswa), false)
+        ->assertDontSee('Catatan PM')
+        ->assertDontSee('Kelompok')
+        ->assertDontSee('Siswa <span class="lh-sort"', false);
+});
+
+test('programmer dapat melihat detail laporan harian', function () {
+    $programmer = User::factory()->programmer()->create();
+    $siswa = User::factory()->create(['kelompok' => 'Kelompok 1']);
+
+    $laporan = Laporan::create([
+        'user_id' => $siswa->id,
+        'tanggal' => '2026-10-20',
+        'judul' => 'Laporan milik tester',
+        'kegiatan' => 'Menguji modul invoice.',
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.show', $laporan))
+        ->assertOk()
+        ->assertSee('Detail Laporan Harian')
+        ->assertSee('id="tabInformasi"', false)
+        ->assertSee('id="tabCatatan"', false)
+        ->assertSee('id="panelInformasi"', false)
+        ->assertSee('id="panelCatatan"', false)
+        ->assertSee('tampilkanTab', false)
+        ->assertSee('fa-solid fa-file-lines', false)
+        ->assertSee('fa-solid fa-comments', false)
+        ->assertSee('font-awesome/6.5.2/css/all.min.css', false)
+        ->assertDontSee('Kelompok')
+        ->assertSee('Belum Ada Catatan')
+        ->assertSee('Laporan milik tester')
+        ->assertSee('Menguji modul invoice.');
+});
+
+test('programmer hanya bisa mengubah dan menghapus laporan miliknya sendiri', function () {
+    $programmer = User::factory()->programmer()->create();
+    $programmerLain = User::factory()->programmer()->create();
+    $siswa = User::factory()->create(['kelompok' => 'Kelompok 1']);
+
+    $laporanSendiri = Laporan::create([
+        'user_id' => $programmer->id,
+        'tanggal' => '2026-10-21',
+        'judul' => 'Laporan milik programmer',
+        'kegiatan' => 'Memperbaiki validasi form invoice.',
+    ]);
+
+    $laporanSiswa = Laporan::create([
+        'user_id' => $siswa->id,
+        'tanggal' => '2026-10-20',
+        'judul' => 'Laporan milik tester',
+        'kegiatan' => 'Menguji modul invoice.',
+    ]);
+
+    // Halaman edit hanya bisa dibuka untuk laporan sendiri.
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.edit', $laporanSendiri))
+        ->assertOk()
+        ->assertSee('Edit Laporan Harian')
+        ->assertSee('Laporan milik programmer');
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.edit', $laporanSiswa))
+        ->assertForbidden();
+
+    $this->actingAs($programmer)
+        ->put(route('programmer.laporan.update', $laporanSiswa), [
+            'tanggal' => '2026-10-22',
+            'judul' => 'Diubah programmer',
+            'kegiatan' => 'Tidak boleh tersimpan.',
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($programmer)
+        ->delete(route('programmer.laporan.destroy', $laporanSiswa))
+        ->assertForbidden();
+
+    expect($laporanSiswa->fresh())->not->toBeNull()
+        ->and($laporanSiswa->fresh()->judul)->toBe('Laporan milik tester');
+
+    // Laporan sendiri bisa diperbarui.
+    $this->actingAs($programmer)
+        ->put(route('programmer.laporan.update', $laporanSendiri), [
+            'tanggal' => '2026-10-22',
+            'judul' => 'Perbaikan modul invoice',
+            'kegiatan' => 'Memperbaiki validasi form invoice dan export PDF.',
+        ])
+        ->assertRedirect(route('programmer.laporan.index'))
+        ->assertSessionHas('success', 'Laporan berhasil diperbarui.');
+
+    $laporanSendiri->refresh();
+
+    expect($laporanSendiri->judul)->toBe('Perbaikan modul invoice')
+        ->and($laporanSendiri->tanggal->format('Y-m-d'))->toBe('2026-10-22');
+
+    // Laporan programmer lain tidak bisa diubah.
+    $laporanProgrammerLain = Laporan::create([
+        'user_id' => $programmerLain->id,
+        'tanggal' => '2026-10-19',
+        'judul' => 'Laporan programmer lain',
+        'kegiatan' => 'Pekerjaan programmer lain.',
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.show', $laporanProgrammerLain))
+        ->assertForbidden();
+
+    // Laporan sendiri bisa dihapus.
+    $this->actingAs($programmer)
+        ->delete(route('programmer.laporan.destroy', $laporanSendiri))
+        ->assertRedirect(route('programmer.laporan.index'))
+        ->assertSessionHas('success', 'Laporan berhasil dihapus.');
+
+    expect(Laporan::find($laporanSendiri->id))->toBeNull();
 });
 
 test('semua halaman programmer dapat dibuka tanpa error', function () {

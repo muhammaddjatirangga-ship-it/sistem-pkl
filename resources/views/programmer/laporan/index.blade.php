@@ -176,6 +176,17 @@
             padding: 5px 8px;
         }
 
+        .lh-table thead .lh-group {
+            text-align: center;
+        }
+
+        .lh-table thead .lh-sub {
+            text-align: center;
+            font-size: 11px;
+            color: #2563a8;
+            padding: 3px 4px;
+        }
+
         .lh-sortable {
             cursor: pointer;
             user-select: none;
@@ -228,6 +239,53 @@
         .lh-table td.lh-isi {
             word-break: break-word;
             min-width: 200px;
+        }
+
+        /* aksi */
+        .lh-table td.lh-act {
+            width: 44px;
+            text-align: center;
+            padding: 3px 2px;
+        }
+
+        .lh-act form {
+            margin: 0;
+        }
+
+        .lh-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 20px;
+            border: 0;
+            border-radius: 3px;
+            color: #fff !important;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform .12s, filter .12s;
+        }
+
+        .lh-btn:hover {
+            filter: brightness(.92);
+            transform: translateY(-1px);
+        }
+
+        .lh-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .lh-view {
+            background: #3fb0ee;
+        }
+
+        .lh-edit {
+            background: #f6a53a;
+        }
+
+        .lh-del {
+            background: #ef4444;
         }
 
         /* footer */
@@ -329,7 +387,7 @@
         </div>
     </div>
 
-    {{-- Form tunggal untuk Show, Bulan, Kelompok, dan Search --}}
+    {{-- Form tunggal untuk Show, Bulan, dan Search --}}
     <form id="lh-form" method="GET" action="{{ route('programmer.laporan.index') }}"></form>
 
     <div class="lh-card">
@@ -348,7 +406,7 @@
 
         <div class="lh-body">
 
-            {{-- TOOLBAR: Show entries + Bulan + Kelompok + Search --}}
+            {{-- TOOLBAR: Show entries + Bulan + Search --}}
             <div class="lh-toolbar">
 
                 <div class="lh-left">
@@ -375,17 +433,6 @@
                         </select>
                     </label>
 
-                    <label>
-                        Kelompok
-                        <select name="kelompok" form="lh-form" class="lh-select" onchange="this.form.submit()">
-                            <option value="">Semua Kelompok</option>
-                            @foreach (['Kelompok 1', 'Kelompok 2'] as $kelompok)
-                                <option value="{{ $kelompok }}" {{ $kelompokFilter === $kelompok ? 'selected' : '' }}>
-                                    {{ $kelompok }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </label>
                 </div>
 
                 <label>
@@ -393,7 +440,7 @@
                     <input type="text" id="lh-search" name="search" form="lh-form" autocomplete="off"
                         value="{{ $search }}" placeholder="Judul atau kegiatan..." class="lh-input">
 
-                    @if (request()->hasAny(['search', 'cari', 'bulan', 'kelompok']))
+                    @if (request()->hasAny(['search', 'cari', 'bulan']))
                         <a href="{{ route('programmer.laporan.index') }}" class="lh-reset">Reset</a>
                     @endif
                 </label>
@@ -408,20 +455,22 @@
 
                         <thead>
                             <tr>
-                                <th class="lh-sortable" data-type="num" style="width:48px">No <span
+                                <th rowspan="2" class="lh-sortable" data-type="num" style="width:48px">No <span
                                         class="lh-sort">&uarr;&darr;</span></th>
-                                <th class="lh-sortable" data-type="text">Tanggal <span
+                                <th rowspan="2" class="lh-sortable" data-type="text">Tanggal <span
                                         class="lh-sort">&uarr;&darr;</span></th>
-                                <th class="lh-sortable" data-type="text">Siswa <span class="lh-sort">&uarr;&darr;</span>
-                                </th>
-                                <th class="lh-sortable" data-type="text">Kelompok <span
+                                <th rowspan="2" class="lh-sortable" data-type="text">Programmer <span
                                         class="lh-sort">&uarr;&darr;</span></th>
-                                <th class="lh-sortable" data-type="text">Hal yang Dilakukan <span
+                                <th rowspan="2" class="lh-sortable" data-type="text">Hal yang Dilakukan <span
                                         class="lh-sort">&uarr;&darr;</span></th>
-                                <th class="lh-sortable" data-type="text">Penjelasan <span
+                                <th rowspan="2" class="lh-sortable" data-type="text">Penjelasan <span
                                         class="lh-sort">&uarr;&darr;</span></th>
-                                <th class="lh-sortable" data-type="text">Catatan PM <span
-                                        class="lh-sort">&uarr;&darr;</span></th>
+                                <th colspan="3" class="lh-group">Action</th>
+                            </tr>
+                            <tr>
+                                <th class="lh-sub">View</th>
+                                <th class="lh-sub">Edit</th>
+                                <th class="lh-sub">Delete</th>
                             </tr>
                         </thead>
 
@@ -439,24 +488,59 @@
 
                                     <td>{{ $laporan->user->name ?? '-' }}</td>
 
-                                    <td>{{ $laporan->user->kelompok ?? '-' }}</td>
-
                                     <td class="lh-judul">{{ $laporan->judul }}</td>
 
                                     <td class="lh-isi">{{ $laporan->kegiatan }}</td>
 
-                                    <td>
-                                        @php
-                                            $catatanTerbaru = $laporan->catatanPembimbing->sortByDesc('updated_at')->first();
-                                        @endphp
+                                    <td class="lh-act">
+                                        <a href="{{ route('programmer.laporan.show', $laporan) }}" class="lh-btn lh-view"
+                                            title="Lihat Detail">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+                                                <circle cx="12" cy="12" r="2.5" />
+                                            </svg>
+                                        </a>
+                                    </td>
 
-                                        @if ($catatanTerbaru)
-                                            <div class="max-w-[220px] whitespace-normal break-words line-clamp-3"
-                                                title="{{ $catatanTerbaru->catatan }}">
-                                                {{ $catatanTerbaru->catatan }}
-                                            </div>
-                                        @else
-                                            <span style="color:#9ca3af">-</span>
+                                    {{-- Edit & hapus hanya untuk laporan milik sendiri --}}
+                                    <td class="lh-act">
+                                        @if ($laporan->user_id === auth()->id())
+                                            <a href="{{ route('programmer.laporan.edit', $laporan) }}" class="lh-btn lh-edit"
+                                                title="Edit">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                    stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M11 4H5a2 2 0 00-2 2v13a2 2 0 002 2h13a2 2 0 002-2v-6" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        d="M17.5 2.5a2.12 2.12 0 013 3L12 14l-4 1 1-4 8.5-8.5z" />
+                                                </svg>
+                                            </a>
+                                        @endif
+                                    </td>
+
+                                    <td class="lh-act">
+                                        @if ($laporan->user_id === auth()->id())
+                                            <form method="POST" action="{{ route('programmer.laporan.destroy', $laporan) }}"
+                                                onsubmit="return confirm('Hapus laporan ini?');">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="lh-btn lh-del" title="Hapus">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                        stroke="currentColor" stroke-width="2">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M3 6h18" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M8 6V4h8v2" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M19 6l-1 14H6L5 6" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M10 11v5M14 11v5" />
+                                                    </svg>
+                                                </button>
+                                            </form>
                                         @endif
                                     </td>
                                 </tr>
@@ -549,14 +633,14 @@
                         <h4 class="text-xl font-bold text-slate-800">Belum ada laporan</h4>
 
                         <p class="text-sm text-slate-500 mt-2 leading-relaxed">
-                            @if (request()->hasAny(['search', 'cari', 'bulan', 'kelompok']))
+                            @if (request()->hasAny(['search', 'cari', 'bulan']))
                                 Tidak ada laporan yang sesuai dengan filter yang dipilih.
                             @else
                                 Belum ada kegiatan PKL yang tercatat oleh siswa.
                             @endif
                         </p>
 
-                        @if (request()->hasAny(['search', 'cari', 'bulan', 'kelompok']))
+                        @if (request()->hasAny(['search', 'cari', 'bulan']))
                             <a href="{{ route('programmer.laporan.index') }}"
                                 class="inline-flex items-center justify-center gap-2 mt-6 px-5 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
                                 Reset Filter

@@ -286,6 +286,18 @@ Route::middleware('auth')->group(function () {
             Route::post('/laporan', [ProgrammerLaporanController::class, 'store'])
                 ->name('laporan.store');
 
+            Route::get('/laporan/{laporan}', [ProgrammerLaporanController::class, 'show'])
+                ->name('laporan.show');
+
+            Route::get('/laporan/{laporan}/edit', [ProgrammerLaporanController::class, 'edit'])
+                ->name('laporan.edit');
+
+            Route::put('/laporan/{laporan}', [ProgrammerLaporanController::class, 'update'])
+                ->name('laporan.update');
+
+            Route::delete('/laporan/{laporan}', [ProgrammerLaporanController::class, 'destroy'])
+                ->name('laporan.destroy');
+
             Route::get('/orders', [ProgrammerOrderController::class, 'index'])
                 ->name('orders.index');
 
