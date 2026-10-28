@@ -187,7 +187,7 @@
 
                     @empty
 
-                        <p class="dm-empty">Belum ada catatan dari pembimbing.</p>
+                        <p class="dm-empty">{{ $canReview ? 'Belum ada catatan dari PM.' : 'Belum ada catatan dari pembimbing.' }}</p>
 
                     @endforelse
 
