@@ -73,7 +73,10 @@ class OrderController extends Controller
             $query = Order::query()
                 ->with(['testingCompany', 'creator', 'programmer'])
                 ->where('assigned_programmer_id', Auth::id())
-                ->latest('id');
+                // Deadline terdekat di atas, order tanpa deadline di bawah.
+                ->orderByRaw('deadline IS NULL')
+                ->orderBy('deadline')
+                ->orderBy('id');
 
             if ($statusFilter !== '') {
                 $query->where('status', $statusFilter);

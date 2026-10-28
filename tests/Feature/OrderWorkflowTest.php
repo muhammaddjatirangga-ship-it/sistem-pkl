@@ -1774,6 +1774,32 @@ test('halaman Bug / Request programmer punya tab Req/Saran', function () {
         ->assertSee($saran->pt);
 });
 
+test('list Bug / Request programmer diurutkan dari deadline terdekat', function () {
+    $programmer = User::factory()->programmer()->create();
+
+    $tanpaDeadline = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+        'deadline' => null,
+    ]);
+    $deadlineJauh = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+        'deadline' => now()->addDays(14)->toDateString(),
+    ]);
+    $deadlineDekat = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+        'deadline' => now()->addDays(2)->toDateString(),
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index', ['jenis' => 'bug']))
+        ->assertOk()
+        ->assertViewHas('orders', fn ($orders) => $orders->pluck('id')->all() === [
+            $deadlineDekat->id,
+            $deadlineJauh->id,
+            $tanpaDeadline->id,
+        ]);
+});
+
 test('pagination Bug / Request programmer memakai gaya Laporan Harian', function () {
     $programmer = User::factory()->programmer()->create();
 
