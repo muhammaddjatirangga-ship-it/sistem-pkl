@@ -10,16 +10,15 @@ class LaporanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Laporan::whereHas('user', function ($q) {
-            $q->where('kelompok', Auth::user()->kelompok);
-        });
+        // Tester hanya boleh melihat laporan yang ia buat sendiri.
+        $query = Laporan::where('user_id', Auth::id());
 
         if ($request->filled('search')) {
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
-                $q->where('judul', 'like', '%' . $search . '%')
-                    ->orWhere('kegiatan', 'like', '%' . $search . '%');
+                $q->where('judul', 'like', '%'.$search.'%')
+                    ->orWhere('kegiatan', 'like', '%'.$search.'%');
             });
         }
 
@@ -29,7 +28,7 @@ class LaporanController extends Controller
 
         $perPage = (int) $request->get('show', 5);
 
-        if (!in_array($perPage, [5, 10, 15, 25, 50, 100])) {
+        if (! in_array($perPage, [5, 10, 15, 25, 50, 100])) {
             $perPage = 5;
         }
 
@@ -41,17 +40,10 @@ class LaporanController extends Controller
         return view('siswa.laporan.index', compact('laporans', 'perPage'));
     }
 
-
     public function show(Laporan $laporan)
     {
-        // Pastikan laporan memiliki siswa sebagai pemiliknya
-        $laporan->load('user');
-
-        if (
-            !$laporan->user ||
-            $laporan->user->role !== 'siswa' ||
-            $laporan->user->kelompok !== Auth::user()->kelompok
-        ) {
+        // Pastikan laporan dimiliki oleh tester yang sedang login
+        if ($laporan->user_id !== Auth::id()) {
             abort(403);
         }
 
@@ -68,7 +60,6 @@ class LaporanController extends Controller
             'semuaCatatan'
         ));
     }
-
 
     public function create()
     {
@@ -95,7 +86,7 @@ class LaporanController extends Controller
     public function edit(Laporan $laporan)
     {
         if (
-            !$laporan->user ||
+            ! $laporan->user ||
             $laporan->user->kelompok !== Auth::user()->kelompok
         ) {
             abort(403);
@@ -107,7 +98,7 @@ class LaporanController extends Controller
     public function update(Request $request, Laporan $laporan)
     {
         if (
-            !$laporan->user ||
+            ! $laporan->user ||
             $laporan->user->kelompok !== Auth::user()->kelompok
         ) {
             abort(403);
@@ -129,7 +120,7 @@ class LaporanController extends Controller
     public function destroy(Laporan $laporan)
     {
         if (
-            !$laporan->user ||
+            ! $laporan->user ||
             $laporan->user->kelompok !== Auth::user()->kelompok
         ) {
             abort(403);
