@@ -103,7 +103,7 @@
                             </h1>
 
                             <p class="text-sm text-blue-100/80 mt-1 max-w-2xl">
-                                Lihat aktivitas tester dan berikan catatan pembimbing pada laporan.
+                                Lihat aktivitas tester dan berikan catatan PM pada laporan.
                             </p>
 
                         </div>
@@ -410,7 +410,7 @@
                                     </h3>
 
                                     <p class="text-xs text-slate-500 mt-0.5">
-                                        Catatan dan komentar pembimbing untuk laporan siswa.
+                                        Catatan dan komentar PM untuk laporan siswa.
                                     </p>
 
                                 </div>
@@ -608,7 +608,7 @@
                                                 name="catatan"
                                                 rows="4"
                                                 class="w-full px-4 py-3 rounded-xl border border-blue-200 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-sm text-slate-700 resize-y transition"
-                                                placeholder="Tulis catatan pembimbing...">{{ $catatan->catatan }}</textarea>
+                                                placeholder="Tulis catatan PM...">{{ $catatan->catatan }}</textarea>
 
 
                                             <div
@@ -668,7 +668,7 @@
                             </div>
 
                             <p class="text-sm font-semibold text-slate-700">
-                                Belum ada catatan pembimbing
+                                Belum ada catatan PM
                             </p>
 
                             <p class="text-xs text-slate-400 mt-1">

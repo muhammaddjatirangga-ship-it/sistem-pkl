@@ -1853,6 +1853,8 @@ test('programmer punya menu dan halaman Laporan Harian', function () {
         ->assertSee('Belajar testing modul')
         ->assertSee('Daftar Laporan')
         ->assertSee('Semua Bulan')
+        ->assertSee('Januari')
+        ->assertSee('Desember')
         ->assertDontSee('Semua Kelompok')
         ->assertSee('Menampilkan')
         ->assertSee('Search:');
@@ -1928,6 +1930,8 @@ test('Laporan Harian PM punya dropdown programmer dan data programmer tampil set
         ->assertSee('id="kelompokWrap"', false)
         ->assertSee('function syncKelompokWrap()', false)
         ->assertSee('Semua Programmer')
+        ->assertSee('Januari')
+        ->assertSee('Desember')
         ->assertSee('Programmer Alpha')
         ->assertSee('Laporan Tester')
         ->assertSee('Laporan Harian Tester')
@@ -2005,7 +2009,8 @@ test('halaman detail Laporan Harian PM memakai tab seperti tester', function () 
         ->assertSee('id="panelCatatan"', false)
         ->assertSee('tampilkanTab', false)
         ->assertSee('Cek modul invoice')
-        ->assertSee('Belum ada catatan pembimbing');
+        ->assertSee('Belum ada catatan PM')
+        ->assertDontSee('Belum ada catatan pembimbing');
 });
 
 test('halaman Laporan Harian programmer mendukung filter seperti siswa', function () {

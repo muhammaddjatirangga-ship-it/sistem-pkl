@@ -28,7 +28,9 @@ test('tester hanya melihat laporan yang ia buat sendiri di daftar laporan harian
         ->get(route('siswa.laporan'))
         ->assertOk()
         ->assertSee('Laporan Milik Sendiri')
-        ->assertDontSee('Laporan Milik Tester Lain');
+        ->assertDontSee('Laporan Milik Tester Lain')
+        ->assertSee('Januari')
+        ->assertSee('Desember');
 });
 
 test('tester tidak dapat membuka detail laporan milik tester lain', function () {

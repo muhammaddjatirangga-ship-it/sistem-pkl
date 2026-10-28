@@ -543,29 +543,32 @@
                                     Semua Bulan
                                 </option>
 
-                                <option
-                                    value="7"
-                                    {{ request('bulan') == '7' ? 'selected' : '' }}>
-                                    Juli
-                                </option>
+                                @php
+                                    $namaBulan = [
+                                        1 => 'Januari',
+                                        'Februari',
+                                        'Maret',
+                                        'April',
+                                        'Mei',
+                                        'Juni',
+                                        'Juli',
+                                        'Agustus',
+                                        'September',
+                                        'Oktober',
+                                        'November',
+                                        'Desember',
+                                    ];
+                                @endphp
+
+                                @foreach ($namaBulan as $noBulan => $nama)
 
                                 <option
-                                    value="8"
-                                    {{ request('bulan') == '8' ? 'selected' : '' }}>
-                                    Agustus
+                                    value="{{ $noBulan }}"
+                                    {{ request('bulan') == $noBulan ? 'selected' : '' }}>
+                                    {{ $nama }}
                                 </option>
 
-                                <option
-                                    value="9"
-                                    {{ request('bulan') == '9' ? 'selected' : '' }}>
-                                    September
-                                </option>
-
-                                <option
-                                    value="10"
-                                    {{ request('bulan') == '10' ? 'selected' : '' }}>
-                                    Oktober
-                                </option>
+                                @endforeach
 
                             </select>
 
