@@ -82,11 +82,22 @@ class LaporanController extends Controller
             ? 'Programmer'
             : 'Tester';
 
+        // Visibility dropdown: kelompok dan programmer saling menyingkir,
+        // keduanya hanya tampil bersamaan saat belum ada filter (reset)
+        $programmerAktif = $request->filled('programmer') || $isProgrammerMode;
+        $kelompokAktif = ! $programmerAktif
+            && ($request->input('mode') === 'kelompok' || $request->filled('kelompok'));
+
+        $tampilKelompok = ! $programmerAktif;
+        $tampilProgrammer = $programmerAktif || ! $kelompokAktif;
+
         return view('pembimbing.laporan.index', compact(
             'laporans',
             'perPage',
             'programmers',
-            'modeLaporan'
+            'modeLaporan',
+            'tampilKelompok',
+            'tampilProgrammer'
         ));
     }
 

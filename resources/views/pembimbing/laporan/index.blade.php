@@ -378,9 +378,9 @@
                         action="{{ route('pembimbing.laporan.index') }}"
                         class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-4">
 
-                        {{-- Penanda mode filter programmer (diisi lewat JS) --}}
+                        {{-- Penanda mode filter (diisi lewat JS) --}}
                         <input type="hidden" name="mode" id="filterMode"
-                            value="{{ request('mode') === 'programmer' ? 'programmer' : '' }}">
+                            value="{{ in_array(request('mode'), ['programmer', 'kelompok'], true) ? request('mode') : '' }}">
 
                         <!-- SHOW (jumlah data) -->
 
@@ -447,7 +447,7 @@
 
                         <!-- KELOMPOK -->
 
-                        <div id="kelompokWrap">
+                        <div id="kelompokWrap"{!! $tampilKelompok ? '' : ' style="display:none"' !!}>
 
                             <label
                                 for="kelompok"
@@ -460,7 +460,7 @@
                             <select
                                 id="kelompok"
                                 name="kelompok"
-                                onchange="document.getElementById('programmer').value=''; document.getElementById('filterMode').value=''; syncKelompokWrap(); this.form.submit()"
+                                onchange="document.getElementById('programmer').value=''; document.getElementById('filterMode').value='kelompok'; syncFilterDropdowns(); this.form.submit()"
                                 class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs bg-white">
 
                                 <option value="">
@@ -486,7 +486,7 @@
 
                         <!-- PROGRAMMER -->
 
-                        <div>
+                        <div id="programmerWrap"{!! $tampilProgrammer ? '' : ' style="display:none"' !!}>
 
                             <label
                                 for="programmer"
@@ -499,7 +499,7 @@
                             <select
                                 id="programmer"
                                 name="programmer"
-                                onchange="document.getElementById('filterMode').value = this.value ? '' : 'programmer'; syncKelompokWrap(); this.form.submit()"
+                                onchange="document.getElementById('filterMode').value = this.value ? '' : 'programmer'; syncFilterDropdowns(); this.form.submit()"
                                 class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs bg-white">
 
                                 <option value="">
@@ -589,18 +589,26 @@
 
                     </form>
 
-                    {{-- Sembunyikan dropdown Kelompok selama mode "Semua Programmer" aktif --}}
+                    {{-- Kelompok dan Programmer saling menyingkir; muncul lagi setelah Reset Filter --}}
                     <script>
-                        function syncKelompokWrap() {
-                            var wrap = document.getElementById('kelompokWrap');
+                        function syncFilterDropdowns() {
+                            var kelompokWrap = document.getElementById('kelompokWrap');
+                            var programmerWrap = document.getElementById('programmerWrap');
                             var mode = document.getElementById('filterMode');
+                            var kelompok = document.getElementById('kelompok');
+                            var programmer = document.getElementById('programmer');
 
-                            if (!wrap || !mode) return;
+                            if (!kelompokWrap || !programmerWrap || !mode || !kelompok || !programmer) return;
 
-                            wrap.style.display = mode.value === 'programmer' ? 'none' : '';
+                            var programmerAktif = mode.value === 'programmer' || programmer.value !== '';
+                            var kelompokAktif = !programmerAktif &&
+                                (mode.value === 'kelompok' || kelompok.value !== '');
+
+                            kelompokWrap.style.display = programmerAktif ? 'none' : '';
+                            programmerWrap.style.display = (programmerAktif || !kelompokAktif) ? '' : 'none';
                         }
 
-                        document.addEventListener('DOMContentLoaded', syncKelompokWrap);
+                        document.addEventListener('DOMContentLoaded', syncFilterDropdowns);
                     </script>
 
 

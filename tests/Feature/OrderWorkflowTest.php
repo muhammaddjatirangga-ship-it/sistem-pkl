@@ -1927,8 +1927,9 @@ test('Laporan Harian PM punya dropdown programmer dan data programmer tampil set
         ->assertOk()
         ->assertSee('name="programmer"', false)
         ->assertSee('name="mode"', false)
-        ->assertSee('id="kelompokWrap"', false)
-        ->assertSee('function syncKelompokWrap()', false)
+        ->assertSee('<div id="kelompokWrap">', false)
+        ->assertSee('<div id="programmerWrap">', false)
+        ->assertSee('function syncFilterDropdowns()', false)
         ->assertSee('Semua Programmer')
         ->assertSee('Januari')
         ->assertSee('Desember')
@@ -1944,10 +1945,21 @@ test('Laporan Harian PM punya dropdown programmer dan data programmer tampil set
         ->assertDontSee('Laporan Programmer Alpha')
         ->assertDontSee('Laporan Programmer Beta');
 
-    // Filter kelompok saja tetap tidak menampilkan data programmer
+    // Filter kelompok: dropdown programmer disembunyikan, data tester tampil
     $this->actingAs($pm)
         ->get(route('pembimbing.laporan.index', ['kelompok' => 'Kelompok 1']))
         ->assertOk()
+        ->assertSee('<div id="kelompokWrap">', false)
+        ->assertSee('<div id="programmerWrap" style="display:none">', false)
+        ->assertSee('Laporan Tester')
+        ->assertDontSee('Laporan Programmer Alpha');
+
+    // Mode "Semua Kelompok" hasil pilihan kelompok: dropdown programmer tetap tersembunyi
+    $this->actingAs($pm)
+        ->get(route('pembimbing.laporan.index', ['mode' => 'kelompok']))
+        ->assertOk()
+        ->assertSee('<div id="kelompokWrap">', false)
+        ->assertSee('<div id="programmerWrap" style="display:none">', false)
         ->assertSee('Laporan Tester')
         ->assertDontSee('Laporan Programmer Alpha');
 
@@ -1955,6 +1967,8 @@ test('Laporan Harian PM punya dropdown programmer dan data programmer tampil set
     $this->actingAs($pm)
         ->get(route('pembimbing.laporan.index', ['mode' => 'programmer']))
         ->assertOk()
+        ->assertSee('<div id="kelompokWrap" style="display:none">', false)
+        ->assertSee('<div id="programmerWrap">', false)
         ->assertSee('Laporan Harian Programmer')
         ->assertSee('<title>Laporan Harian Programmer | Sistem Informasi PKL</title>', false)
         ->assertDontSee('Laporan Harian Tester')
@@ -1968,6 +1982,8 @@ test('Laporan Harian PM punya dropdown programmer dan data programmer tampil set
     $this->actingAs($pm)
         ->get(route('pembimbing.laporan.index', ['programmer' => $programmerA->id]))
         ->assertOk()
+        ->assertSee('<div id="kelompokWrap" style="display:none">', false)
+        ->assertSee('<div id="programmerWrap">', false)
         ->assertSee('Laporan Harian Programmer')
         ->assertSee('<title>Laporan Harian Programmer | Sistem Informasi PKL</title>', false)
         ->assertDontSee('Laporan Harian Tester')
