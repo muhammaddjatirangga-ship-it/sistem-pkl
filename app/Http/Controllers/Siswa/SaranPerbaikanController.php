@@ -12,6 +12,18 @@ use Illuminate\View\View;
 class SaranPerbaikanController extends Controller
 {
     /**
+     * Saran yang sudah disetujui pembimbing dikunci dari Tester.
+     */
+    private function pastikanBelumDisetujui(SaranPerbaikan $saran): void
+    {
+        abort_if(
+            $saran->status === 'disetujui',
+            403,
+            'Saran perbaikan yang sudah disetujui tidak dapat diubah atau dihapus.'
+        );
+    }
+
+    /**
      * Menampilkan saran perbaikan berdasarkan kelompok siswa.
      * Halaman utama sekarang menggunakan halaman gabungan Bug / Request.
      */
@@ -104,6 +116,8 @@ class SaranPerbaikanController extends Controller
             'Kamu tidak memiliki akses untuk mengedit data ini.'
         );
 
+        $this->pastikanBelumDisetujui($saran);
+
         return view('siswa.saran.edit', [
             'saran' => $saran,
         ]);
@@ -122,6 +136,8 @@ class SaranPerbaikanController extends Controller
             403,
             'Kamu tidak memiliki akses untuk mengubah data ini.'
         );
+
+        $this->pastikanBelumDisetujui($saran);
 
         $data = $request->validate([
             'pt' => ['required', 'string', 'max:100'],
@@ -158,6 +174,8 @@ class SaranPerbaikanController extends Controller
             403,
             'Kamu tidak memiliki akses untuk menghapus data ini.'
         );
+
+        $this->pastikanBelumDisetujui($saran);
 
         $saran->delete();
 

@@ -29,6 +29,18 @@ class TestingController extends Controller
     }
 
     /**
+     * Bug / Request yang sudah disetujui PM dikunci dari Tester.
+     */
+    private function pastikanBelumDisetujui(Testing $testing): void
+    {
+        abort_if(
+            $testing->approval_status === Testing::APPROVAL_APPROVED,
+            403,
+            'Bug / Request yang sudah disetujui tidak dapat diubah atau dihapus.'
+        );
+    }
+
+    /**
      * Halaman gabungan Bug / Request dan Saran Perbaikan.
      */
     public function index(Request $request)
@@ -277,6 +289,7 @@ class TestingController extends Controller
     public function edit(Testing $testing)
     {
         $this->pastikanSatuKelompok($testing);
+        $this->pastikanBelumDisetujui($testing);
 
         $companies = TestingCompany::orderBy('nama_pt')->get();
 
@@ -298,6 +311,7 @@ class TestingController extends Controller
     public function update(Request $request, Testing $testing)
     {
         $this->pastikanSatuKelompok($testing);
+        $this->pastikanBelumDisetujui($testing);
 
         $validated = $request->validate([
             'testing_company_id' => [
@@ -382,6 +396,7 @@ class TestingController extends Controller
     public function destroy(Testing $testing)
     {
         $this->pastikanSatuKelompok($testing);
+        $this->pastikanBelumDisetujui($testing);
 
         $companyId = $testing->testing_company_id;
 

@@ -545,39 +545,42 @@
                                                             </svg>
                                                         </a>
 
-                                                        {{-- EDIT --}}
-                                                        <a href="{{ route('siswa.testing.edit', $testing->id) }}"
-                                                            title="Edit"
-                                                            class="w-7 h-7 shrink-0 rounded-lg border border-slate-200 text-amber-600 flex items-center justify-center hover:bg-amber-50 transition">
+                                                        {{-- EDIT & HAPUS: dikunci setelah Bug / Request disetujui --}}
+                                                        @if ($testing->approval_status !== \App\Models\Testing::APPROVAL_APPROVED)
+                                                            {{-- EDIT --}}
+                                                            <a href="{{ route('siswa.testing.edit', $testing->id) }}"
+                                                                title="Edit"
+                                                                class="w-7 h-7 shrink-0 rounded-lg border border-slate-200 text-amber-600 flex items-center justify-center hover:bg-amber-50 transition">
 
-                                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
-                                                                stroke="currentColor" stroke-width="1.8">
-                                                                <path stroke-linecap="round" stroke-linejoin="round"
-                                                                    d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z" />
-                                                            </svg>
-                                                        </a>
-
-                                                        {{-- HAPUS --}}
-                                                        <form
-                                                            action="{{ route('siswa.testing.destroy', $testing->id) }}"
-                                                            method="POST"
-                                                            onsubmit="return confirm('Yakin ingin menghapus laporan ini?')">
-
-                                                            @csrf
-                                                            @method('DELETE')
-
-                                                            <button type="submit" title="Hapus"
-                                                                class="w-7 h-7 shrink-0 rounded-lg border border-slate-200 text-red-600 flex items-center justify-center hover:bg-red-50 transition">
-
-                                                                <svg class="w-3.5 h-3.5" fill="none"
-                                                                    viewBox="0 0 24 24" stroke="currentColor"
-                                                                    stroke-width="1.8">
-                                                                    <path stroke-linecap="round"
-                                                                        stroke-linejoin="round"
-                                                                        d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
+                                                                    stroke="currentColor" stroke-width="1.8">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                                        d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z" />
                                                                 </svg>
-                                                            </button>
-                                                        </form>
+                                                            </a>
+
+                                                            {{-- HAPUS --}}
+                                                            <form
+                                                                action="{{ route('siswa.testing.destroy', $testing->id) }}"
+                                                                method="POST"
+                                                                onsubmit="return confirm('Yakin ingin menghapus laporan ini?')">
+
+                                                                @csrf
+                                                                @method('DELETE')
+
+                                                                <button type="submit" title="Hapus"
+                                                                    class="w-7 h-7 shrink-0 rounded-lg border border-slate-200 text-red-600 flex items-center justify-center hover:bg-red-50 transition">
+
+                                                                    <svg class="w-3.5 h-3.5" fill="none"
+                                                                        viewBox="0 0 24 24" stroke="currentColor"
+                                                                        stroke-width="1.8">
+                                                                        <path stroke-linecap="round"
+                                                                            stroke-linejoin="round"
+                                                                            d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                                                                    </svg>
+                                                                </button>
+                                                            </form>
+                                                        @endif
                                                     </div>
                                                 </td>
                                             </tr>

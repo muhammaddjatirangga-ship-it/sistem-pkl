@@ -412,8 +412,8 @@
                                                         @endif
                                                     </button>
 
-                                                    {{-- Edit & hapus hanya untuk pemilik saran --}}
-                                                    @if ($milikku)
+                                                    {{-- Edit & hapus hanya untuk pemilik saran yang belum disetujui --}}
+                                                    @if ($milikku && $item->status !== 'disetujui')
                                                         <a href="{{ route('siswa.saran.edit', $item) }}" class="sp-btn sp-edit"
                                                             title="Edit" aria-label="Edit">
                                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -436,9 +436,9 @@
 
                                                 </div>
 
-                                                @unless ($milikku)
+                                                @if (! $milikku)
                                                     <span class="sp-owner">Milik tester lain</span>
-                                                @endunless
+                                                @endif
                                             </td>
 
                                         </tr>
