@@ -120,6 +120,28 @@ test('admin dapat membuat akun programmer', function () {
         ->assertSee('Programmer Baru');
 });
 
+test('role guru sudah dihapus dari sistem', function () {
+    $admin = User::factory()->admin()->create();
+
+    // Role guru tidak lagi bisa dipilih saat admin membuat akun.
+    $this->actingAs($admin)
+        ->post(route('admin.user.store'), [
+            'name' => 'Akun Guru',
+            'username' => 'akunguru',
+            'password' => 'password123',
+            'role' => 'guru',
+            'kelompok' => null,
+        ])
+        ->assertSessionHasErrors('role');
+
+    expect(User::where('username', 'akunguru')->exists())->toBeFalse();
+
+    // Halaman guru sudah tidak ada.
+    $this->actingAs($admin)
+        ->get('/guru/dashboard')
+        ->assertNotFound();
+});
+
 test('kelola user mendukung pencarian dan pilihan jumlah data', function () {
     $admin = User::factory()->admin()->create();
 

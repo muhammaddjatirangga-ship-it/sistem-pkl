@@ -214,14 +214,6 @@
 
                                     </option>
 
-                                    <option
-                                        value="guru"
-                                        {{ old('role', $user->role) === 'guru' ? 'selected' : '' }}>
-
-                                        Guru
-
-                                    </option>
-
                                 </select>
 
                                 @error('role')

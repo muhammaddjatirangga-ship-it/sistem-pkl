@@ -27,7 +27,6 @@ class UserController extends Controller
             'siswa',
             'pembimbing',
             'programmer',
-            'guru',
         ])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
@@ -67,7 +66,7 @@ class UserController extends Controller
 
             'password' => 'required|string|min:8',
 
-            'role' => 'required|in:siswa,pembimbing,programmer,guru',
+            'role' => 'required|in:siswa,pembimbing,programmer',
 
             'kelompok' => 'nullable|in:Kelompok 1,Kelompok 2',
         ]);
@@ -81,7 +80,7 @@ class UserController extends Controller
                 ->withInput();
         }
 
-        // Pembimbing dan guru tidak memiliki kelompok
+        // Pembimbing tidak memiliki kelompok
         $kelompok = $request->role === 'siswa'
             ? $request->kelompok
             : null;
@@ -136,7 +135,7 @@ class UserController extends Controller
             // Password boleh kosong ketika edit
             'password' => 'nullable|string|min:8',
 
-            'role' => 'required|in:siswa,pembimbing,programmer,guru',
+            'role' => 'required|in:siswa,pembimbing,programmer',
 
             'kelompok' => 'nullable|in:Kelompok 1,Kelompok 2',
         ]);

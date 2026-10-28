@@ -19,8 +19,6 @@ class DashboardController extends Controller
 
         $totalProgrammer = User::where('role', 'programmer')->count();
 
-        $totalGuru = User::where('role', 'guru')->count();
-
         // ==========================================
         // TOTAL SEMUA USER NON-ADMIN
         // ==========================================
@@ -29,7 +27,6 @@ class DashboardController extends Controller
             'siswa',
             'pembimbing',
             'programmer',
-            'guru',
         ])->count();
 
         // ==========================================
@@ -40,7 +37,6 @@ class DashboardController extends Controller
             'siswa',
             'pembimbing',
             'programmer',
-            'guru',
         ])
             ->latest()
             ->take(5)
@@ -55,7 +51,6 @@ class DashboardController extends Controller
             'totalSiswa',
             'totalPembimbing',
             'totalProgrammer',
-            'totalGuru',
             'userTerbaru'
         ));
     }

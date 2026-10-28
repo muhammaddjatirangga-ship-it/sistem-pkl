@@ -208,14 +208,6 @@
 
                                     </option>
 
-                                    <option
-                                        value="guru"
-                                        {{ old('role') === 'guru' ? 'selected' : '' }}>
-
-                                        Guru
-
-                                    </option>
-
                                 </select>
 
                                 @error('role')

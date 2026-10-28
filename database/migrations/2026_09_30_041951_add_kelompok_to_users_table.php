@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Menambahkan kolom 'kelompok' setelah kolom 'role' (boleh null untuk Admin/Guru/Pembimbing)
+            // Menambahkan kolom 'kelompok' setelah kolom 'role' (boleh null untuk Admin/Pembimbing)
             $table->string('kelompok')->nullable()->after('role');
         });
     }

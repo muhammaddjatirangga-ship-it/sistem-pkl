@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Login | Sistem Informasi PKL</title>
+    <title>Login | Sistem Informasi Bug/Request Tracking</title>
 
     {{-- Font --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,17 +65,17 @@
 
                 <div class="login-pill">
                     <span class="login-pill-dot"></span>
-                    Sistem Informasi PKL
+                    Sistem Informasi Bug/Request Tracking
                 </div>
 
                 <h2 class="login-brand-title">
-                    Kelola laporan PKL
+                    Kelola bug &amp; request
                     <span>lebih mudah &amp; terarah.</span>
                 </h2>
 
                 <p class="login-brand-subtitle">
-                    Catat kegiatan harian, pantau progres, dan kumpulkan laporan
-                    dalam satu tempat.
+                    Laporkan temuan bug, ajukan request perbaikan, dan pantau
+                    status pengerjaannya dalam satu tempat.
                 </p>
 
                 {{-- FITUR --}}
@@ -88,8 +88,8 @@
                             </svg>
                         </div>
                         <div>
-                            <strong>Jurnal Harian</strong>
-                            <span>Catat aktivitas PKL setiap hari</span>
+                            <strong>Pencatatan Bug</strong>
+                            <span>Catat temuan bug beserta buktinya</span>
                         </div>
                     </li>
 
@@ -101,8 +101,8 @@
                             </svg>
                         </div>
                         <div>
-                            <strong>Laporan Terpusat</strong>
-                            <span>Semua laporan tersimpan rapi</span>
+                            <strong>Request Terpusat</strong>
+                            <span>Semua bug &amp; request tersimpan rapi</span>
                         </div>
                     </li>
 
@@ -114,7 +114,7 @@
                         </div>
                         <div>
                             <strong>Pantau Progres</strong>
-                            <span>Lihat perkembangan secara real-time</span>
+                            <span>Lihat progres perbaikan secara real-time</span>
                         </div>
                     </li>
                 </ul>
@@ -122,7 +122,7 @@
             </div>
 
             <div class="login-brand-footer">
-                © {{ date('Y') }} Sistem Informasi PKL
+                © {{ date('Y') }} Sistem Informasi Bug/Request Tracking
             </div>
 
         </div>
@@ -286,7 +286,7 @@
 
 
                 <div class="login-copyright">
-                    Sistem Informasi Laporan PKL
+                    Sistem Informasi Bug/Request Tracking
                 </div>
 
             </div>

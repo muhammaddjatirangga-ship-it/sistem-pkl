@@ -3,8 +3,6 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
-use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
-use App\Http\Controllers\Guru\LaporanController as GuruLaporanController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
 use App\Http\Controllers\Pembimbing\FeatureController as PembimbingFeatureController;
@@ -38,7 +36,6 @@ Route::get('/dashboard', function () {
         'siswa' => redirect()->route('siswa.dashboard'),
         'pembimbing' => redirect()->route('pembimbing.dashboard'),
         'programmer' => redirect()->route('programmer.dashboard'),
-        'guru' => redirect()->route('guru.dashboard'),
         'admin' => redirect()->route('admin.dashboard'),
         default => abort(403, 'Role tidak dikenali.'),
     };
@@ -298,26 +295,6 @@ Route::middleware('auth')->group(function () {
             Route::get('/weekly-meeting', [ProgrammerWeeklyMeetingController::class, 'index'])
                 ->name('weekly.index');
         });
-
-    // =====================================================
-    // GURU
-    // =====================================================
-
-    Route::middleware('role:guru')->group(function () {
-
-        // Dashboard Guru
-        Route::get('/guru/dashboard', [
-            GuruDashboardController::class,
-            'index',
-        ])->name('guru.dashboard');
-
-        // LAPORAN HARIAN GURU
-        Route::get('/guru/laporan', [GuruLaporanController::class, 'index'])
-            ->name('guru.laporan.index');
-
-        Route::get('/guru/laporan/{laporan}', [GuruLaporanController::class, 'show'])
-            ->name('guru.laporan.show');
-    });
 
     // =====================================================
     // ADMIN

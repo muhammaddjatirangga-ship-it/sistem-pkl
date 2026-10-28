@@ -323,7 +323,7 @@
                     </div>
 
 
-                    {{-- PEMBIMBING + GURU --}}
+                    {{-- PEMBIMBING --}}
 
                     <div
                         class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
@@ -338,15 +338,15 @@
                             <div>
 
                                 <p class="text-sm font-medium text-slate-500">
-                                    PM & Guru
+                                    PM
                                 </p>
 
                                 <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
-                                    {{ $totalPembimbing + $totalGuru }}
+                                    {{ $totalPembimbing }}
                                 </p>
 
                                 <p class="text-xs text-slate-400 mt-2">
-                                    PM & guru
+                                    Project Manager
                                 </p>
 
                             </div>
@@ -549,15 +549,6 @@
                                                         class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
 
                                                         Programmer
-
-                                                    </span>
-
-                                                @elseif($user->role === 'guru')
-
-                                                    <span
-                                                        class="px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
-
-                                                        Guru
 
                                                     </span>
 
@@ -880,10 +871,6 @@
 
                         <option value="programmer">
                             Programmer
-                        </option>
-
-                        <option value="guru">
-                            Guru
                         </option>
 
                     </select>

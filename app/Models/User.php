@@ -47,7 +47,6 @@ class User extends Authenticatable
         return match ($this->role) {
             'pembimbing' => 'PM',
             'programmer' => 'Programmer',
-            'guru' => 'Guru',
             'admin' => 'Admin',
             default => 'Tester',
         };

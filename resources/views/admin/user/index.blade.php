@@ -49,11 +49,6 @@
             color: #15803d;
         }
 
-        .au-role-guru {
-            background: #ffedd5;
-            color: #c2410c;
-        }
-
         .au-role-admin {
             background: #f1f5f9;
             color: #475569;
@@ -217,7 +212,6 @@
                                             $roleClass = match ($user->role) {
                                                 'pembimbing' => 'au-role-pm',
                                                 'programmer' => 'au-role-programmer',
-                                                'guru' => 'au-role-guru',
                                                 'admin' => 'au-role-admin',
                                                 default => 'sp-chip-blue',
                                             };
