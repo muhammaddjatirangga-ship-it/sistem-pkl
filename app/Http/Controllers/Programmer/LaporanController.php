@@ -12,7 +12,7 @@ use Illuminate\View\View;
 class LaporanController extends Controller
 {
     /**
-     * Laporan harian siswa (read-only) dan laporan harian milik programmer sendiri.
+     * Daftar laporan harian milik programmer yang sedang login saja.
      *
      * Filter meniru halaman Laporan Harian siswa: show, bulan, dan search.
      */
@@ -20,13 +20,7 @@ class LaporanController extends Controller
     {
         $query = Laporan::query()
             ->with('user')
-            ->whereHas('user', function ($userQuery) {
-                $userQuery->where('role', 'siswa')
-                    ->orWhere(function ($programmerQuery) {
-                        $programmerQuery->where('role', 'programmer')
-                            ->whereKey(Auth::id());
-                    });
-            });
+            ->where('user_id', Auth::id());
 
         // Search: judul, kegiatan, atau nama siswa (sama seperti siswa).
         $search = (string) $request->input(
@@ -49,10 +43,10 @@ class LaporanController extends Controller
             $query->whereMonth('tanggal', (int) $request->bulan);
         }
 
-        $perPage = (int) $request->get('show', 10);
+        $perPage = (int) $request->get('show', 5);
 
         if (! in_array($perPage, [5, 10, 15, 25, 50, 100], true)) {
-            $perPage = 10;
+            $perPage = 5;
         }
 
         return view('programmer.laporan.index', [

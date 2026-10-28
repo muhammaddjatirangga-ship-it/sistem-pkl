@@ -381,7 +381,7 @@
                 </h1>
 
                 <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
-                    Pantau laporan kegiatan harian siswa selama PKL.
+                    Catat dan pantau laporan kegiatan harian Anda selama PKL.
                 </p>
             </div>
         </div>
@@ -636,7 +636,7 @@
                             @if (request()->hasAny(['search', 'cari', 'bulan']))
                                 Tidak ada laporan yang sesuai dengan filter yang dipilih.
                             @else
-                                Belum ada kegiatan PKL yang tercatat oleh siswa.
+                                Belum ada laporan harian yang Anda buat.
                             @endif
                         </p>
 

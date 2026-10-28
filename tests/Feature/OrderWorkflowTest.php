@@ -1838,10 +1838,9 @@ test('pagination Bug / Request programmer tetap tampil saat data hanya satu hala
 
 test('programmer punya menu dan halaman Laporan Harian', function () {
     $programmer = User::factory()->programmer()->create();
-    $siswa = User::factory()->create();
 
     Laporan::create([
-        'user_id' => $siswa->id,
+        'user_id' => $programmer->id,
         'tanggal' => now()->toDateString(),
         'judul' => 'Belajar testing modul',
         'kegiatan' => 'Menguji modul Document BC.',
@@ -1918,17 +1917,16 @@ test('halaman detail Laporan Harian PM memakai tab seperti tester', function () 
 
 test('halaman Laporan Harian programmer mendukung filter seperti siswa', function () {
     $programmer = User::factory()->programmer()->create();
-    $siswa = User::factory()->create();
 
     Laporan::create([
-        'user_id' => $siswa->id,
+        'user_id' => $programmer->id,
         'tanggal' => '2026-10-10',
         'judul' => 'Laporan Oktober',
         'kegiatan' => 'Menguji modul invoice.',
     ]);
 
     Laporan::create([
-        'user_id' => $siswa->id,
+        'user_id' => $programmer->id,
         'tanggal' => '2026-07-10',
         'judul' => 'Laporan Juli',
         'kegiatan' => 'Menginput data pelanggan.',
@@ -1994,8 +1992,31 @@ test('programmer dapat menambah laporan harian sendiri', function () {
         ->assertSessionHasErrors(['tanggal', 'judul', 'kegiatan']);
 });
 
+test('halaman Laporan Harian programmer menampilkan 5 data per halaman secara default', function () {
+    $programmer = User::factory()->programmer()->create();
+
+    foreach (range(1, 6) as $i) {
+        Laporan::create([
+            'user_id' => $programmer->id,
+            'tanggal' => now()->subDays($i)->toDateString(),
+            'judul' => "Laporan harian {$i}",
+            'kegiatan' => "Kegiatan harian {$i}.",
+        ]);
+    }
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.laporan.index'))
+        ->assertOk()
+        ->assertSee('<option value="5" selected>5', false)
+        ->assertSee('Laporan harian 1')
+        ->assertSee('Laporan harian 5')
+        ->assertDontSee('Laporan harian 6')
+        ->assertSee(route('programmer.laporan.index', ['page' => 2]), false);
+});
+
 test('tabel Laporan Harian programmer punya aksi lihat, edit, dan hapus', function () {
     $programmer = User::factory()->programmer()->create();
+    $programmerLain = User::factory()->programmer()->create();
     $siswa = User::factory()->create(['kelompok' => 'Kelompok 1']);
 
     $laporanSiswa = Laporan::create([
@@ -2003,6 +2024,13 @@ test('tabel Laporan Harian programmer punya aksi lihat, edit, dan hapus', functi
         'tanggal' => '2026-10-20',
         'judul' => 'Laporan milik tester',
         'kegiatan' => 'Menguji modul invoice.',
+    ]);
+
+    $laporanProgrammerLain = Laporan::create([
+        'user_id' => $programmerLain->id,
+        'tanggal' => '2026-10-22',
+        'judul' => 'Laporan milik programmer lain',
+        'kegiatan' => 'Pekerjaan programmer lain.',
     ]);
 
     $laporanProgrammer = Laporan::create([
@@ -2020,10 +2048,13 @@ test('tabel Laporan Harian programmer punya aksi lihat, edit, dan hapus', functi
         ->assertSee('<th class="lh-sub">View</th>', false)
         ->assertSee('<th class="lh-sub">Edit</th>', false)
         ->assertSee('<th class="lh-sub">Delete</th>', false)
-        ->assertSee(route('programmer.laporan.show', $laporanSiswa), false)
         ->assertSee(route('programmer.laporan.show', $laporanProgrammer), false)
         ->assertSee(route('programmer.laporan.edit', $laporanProgrammer), false)
-        ->assertDontSee(route('programmer.laporan.edit', $laporanSiswa), false)
+        ->assertSee('Laporan milik programmer')
+        ->assertDontSee('Laporan milik tester')
+        ->assertDontSee('Laporan milik programmer lain')
+        ->assertDontSee(route('programmer.laporan.show', $laporanSiswa), false)
+        ->assertDontSee(route('programmer.laporan.show', $laporanProgrammerLain), false)
         ->assertDontSee('Catatan PM')
         ->assertDontSee('Kelompok')
         ->assertDontSee('Siswa <span class="lh-sort"', false);
