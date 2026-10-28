@@ -174,7 +174,9 @@
         .dm-field-label { display: block; margin: 0 0 .35rem; font-size: .72rem; font-weight: 600; color: #475569; }
         .dm-label-hint { font-weight: 400; color: #94a3b8; }
         .dm-req { color: #f43f5e; }
-        .dm-select { width: 100%; height: 2.4rem; padding: 0 .7rem; font-size: .8rem; color: #334155; background: #fff; border: 1px solid #e2e8f0; border-radius: .5rem; outline: none; transition: border-color .15s, box-shadow .15s; }
+        .dm-select { width: 100%; height: 2.4rem; padding: 0 2.2rem 0 .7rem; font-size: .8rem; color: #334155; background: #fff; border: 1px solid #e2e8f0; border-radius: .5rem; cursor: pointer; outline: none; -webkit-appearance: none; -moz-appearance: none; appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='%23475569'%3E%3Cpath d='M4 8h16l-8 9z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right .8rem center; background-size: 10px; transition: border-color .15s, box-shadow .15s; }
         .dm-select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
         .dm-hint { display: flex; align-items: flex-start; gap: .35rem; margin: .85rem 0 0; font-size: .72rem; color: #94a3b8; }
         .dm-alert { margin-bottom: .85rem; padding: .6rem .75rem; border-radius: .6rem; background: #fff1f2; border: 1px solid #fecdd3; color: #b91c1c; font-size: .74rem; }
