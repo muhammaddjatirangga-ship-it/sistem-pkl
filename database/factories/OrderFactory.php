@@ -19,7 +19,7 @@ class OrderFactory extends Factory
     {
         $company = TestingCompany::factory()->create();
 
-        return ['no_order' => strtoupper($company->singkatan).' PKL '.fake()->unique()->numberBetween(1, 9999),
+        return ['no_order' => strtoupper($company->singkatan).'-PKL-'.fake()->unique()->numberBetween(1, 9999),
             'testing_id' => null,
             'testing_company_id' => $company->id,
             'created_by' => User::factory()->pembimbing(),

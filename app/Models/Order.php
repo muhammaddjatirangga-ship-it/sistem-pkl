@@ -67,11 +67,11 @@ class Order extends Model
     ];
 
     /**
-     * Nomor order otomatis: SINGKATANPT PKL 1.
+     * Nomor order otomatis: SINGKATANPT-PKL-1.
      */
     public static function generateNoOrder(int $testingCompanyId, string $singkatan): string
     {
-        $prefix = strtoupper($singkatan).' PKL ';
+        $prefix = strtoupper($singkatan).'-PKL-';
         $urutan = static::query()
             ->where('testing_company_id', $testingCompanyId)
             ->where('no_order', 'like', $prefix.'%')

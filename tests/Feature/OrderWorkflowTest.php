@@ -273,7 +273,7 @@ test('PM dapat approve temuan lalu membuat order dengan nomor otomatis', functio
 
     $order = Order::firstOrFail();
 
-    expect($order->no_order)->toBe('MIU PKL 1')
+    expect($order->no_order)->toBe('MIU-PKL-1')
         ->and($order->testing_id)->toBe($testing->id)
         ->and($order->status)->toBe(Order::STATUS_ONGOING);
 });
@@ -285,7 +285,7 @@ test('tombol Lihat Order di halaman temuan membuka form order berisi data order'
     $testing = buatTemuan($siswa, $company);
 
     $order = Order::factory()->create([
-        'no_order' => 'MIU PKL 1',
+        'no_order' => 'MIU-PKL-1',
         'testing_id' => $testing->id,
         'testing_company_id' => $company->id,
         'created_by' => $pm->id,
@@ -305,7 +305,7 @@ test('tombol Lihat Order di halaman temuan membuka form order berisi data order'
         ->get(route('pembimbing.orders.create', ['testing' => $testing->id]))
         ->assertOk()
         ->assertSee('Lihat Order')
-        ->assertSee('MIU PKL 1')
+        ->assertSee('MIU-PKL-1')
         ->assertSee('Tombol submit tidak merespons.')
         // Form menyimpan perubahan ke order yang sama, bukan membuat order baru.
         ->assertSee(route('pembimbing.orders.update', $order), false);
@@ -362,7 +362,7 @@ test('form lihat order dari temuan menampilkan nama PM terkunci dan kolom bukti 
     ]);
 
     Order::factory()->create([
-        'no_order' => 'MIU PKL 1',
+        'no_order' => 'MIU-PKL-1',
         'testing_id' => $testing->id,
         'testing_company_id' => $company->id,
         'created_by' => $pm->id,
@@ -634,7 +634,7 @@ test('form edit order dari menu bug request tampil sama seperti form lihat order
     $testing->update(['date_found' => '2026-10-15']);
 
     $order = Order::factory()->create([
-        'no_order' => 'MIU PKL 1',
+        'no_order' => 'MIU-PKL-1',
         'testing_id' => $testing->id,
         'testing_company_id' => $company->id,
         'created_by' => $pm->id,
@@ -730,7 +730,9 @@ test('tabel bug request tester menampilkan status persetujuan dari PM', function
         ->assertSee('Ditolak');
 });
 
-test('nomor order berurutan per PT dengan format SINGKATAN PKL n', function () {
+
+
+test('nomor order berurutan per PT dengan format SINGKATAN-PKL-n', function () {
     $company = TestingCompany::factory()->create(['singkatan' => 'TSI']);
 
     $buatOrder = fn (): Order => Order::create([
@@ -745,8 +747,8 @@ test('nomor order berurutan per PT dengan format SINGKATAN PKL n', function () {
         'weekly_meeting_status' => Order::WEEKLY_NOT_DISCUSSED,
     ]);
 
-    expect($buatOrder()->no_order)->toBe('TSI PKL 1')
-        ->and($buatOrder()->no_order)->toBe('TSI PKL 2');
+    expect($buatOrder()->no_order)->toBe('TSI-PKL-1')
+        ->and($buatOrder()->no_order)->toBe('TSI-PKL-2');
 });
 
 test('programmer dapat update status order dan mengunggah bukti foto', function () {
