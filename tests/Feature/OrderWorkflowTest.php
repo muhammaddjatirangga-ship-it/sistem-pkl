@@ -1892,6 +1892,99 @@ test('halaman Laporan Harian PM memakai tabel dan pagination seperti tester', fu
         ->assertSee('<span class="lh-pg num on">2</span>', false);
 });
 
+test('Laporan Harian PM punya dropdown programmer dan data programmer tampil setelah dipilih', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create(['kelompok' => 'Kelompok 1']);
+    $programmerA = User::factory()->programmer()->create(['name' => 'Programmer Alpha']);
+    $programmerB = User::factory()->programmer()->create(['name' => 'Programmer Beta']);
+
+    $laporanSiswa = Laporan::create([
+        'user_id' => $siswa->id,
+        'tanggal' => now()->toDateString(),
+        'judul' => 'Laporan Tester',
+        'kegiatan' => 'Menguji modul invoice.',
+    ]);
+
+    $laporanA = Laporan::create([
+        'user_id' => $programmerA->id,
+        'tanggal' => now()->toDateString(),
+        'judul' => 'Laporan Programmer Alpha',
+        'kegiatan' => 'Memperbaiki modul invoice.',
+    ]);
+
+    Laporan::create([
+        'user_id' => $programmerB->id,
+        'tanggal' => now()->toDateString(),
+        'judul' => 'Laporan Programmer Beta',
+        'kegiatan' => 'Menambahkan laporan export.',
+    ]);
+
+    // Default (tanpa memilih programmer): data programmer tidak tampil
+    $this->actingAs($pm)
+        ->get(route('pembimbing.laporan.index'))
+        ->assertOk()
+        ->assertSee('name="programmer"', false)
+        ->assertSee('name="mode"', false)
+        ->assertSee('id="kelompokWrap"', false)
+        ->assertSee('function syncKelompokWrap()', false)
+        ->assertSee('Semua Programmer')
+        ->assertSee('Programmer Alpha')
+        ->assertSee('Laporan Tester')
+        ->assertSee('Laporan Harian Tester')
+        ->assertSee('<title>Laporan Harian Tester | Sistem Informasi PKL</title>', false)
+        ->assertDontSee('Laporan Harian Programmer')
+        ->assertSee('>Pembuat <span', false)
+        ->assertDontSee('>Oleh <span', false)
+        ->assertSee("document.getElementById('programmer').value=''", false)
+        ->assertSee('<td>Kelompok 1</td>', false)
+        ->assertDontSee('Laporan Programmer Alpha')
+        ->assertDontSee('Laporan Programmer Beta');
+
+    // Filter kelompok saja tetap tidak menampilkan data programmer
+    $this->actingAs($pm)
+        ->get(route('pembimbing.laporan.index', ['kelompok' => 'Kelompok 1']))
+        ->assertOk()
+        ->assertSee('Laporan Tester')
+        ->assertDontSee('Laporan Programmer Alpha');
+
+    // "Semua Programmer": semua laporan programmer tampil, data tester tidak
+    $this->actingAs($pm)
+        ->get(route('pembimbing.laporan.index', ['mode' => 'programmer']))
+        ->assertOk()
+        ->assertSee('Laporan Harian Programmer')
+        ->assertSee('<title>Laporan Harian Programmer | Sistem Informasi PKL</title>', false)
+        ->assertDontSee('Laporan Harian Tester')
+        ->assertSee('Laporan Programmer Alpha')
+        ->assertSee('Laporan Programmer Beta')
+        ->assertSee('<td>Programmer Alpha</td>', false)
+        ->assertSee('<td>Programmer Beta</td>', false)
+        ->assertDontSee('Laporan Tester');
+
+    // Memilih dropdown programmer menampilkan laporan programmer tersebut
+    $this->actingAs($pm)
+        ->get(route('pembimbing.laporan.index', ['programmer' => $programmerA->id]))
+        ->assertOk()
+        ->assertSee('Laporan Harian Programmer')
+        ->assertSee('<title>Laporan Harian Programmer | Sistem Informasi PKL</title>', false)
+        ->assertDontSee('Laporan Harian Tester')
+        ->assertSee('Laporan Programmer Alpha')
+        ->assertSee('<td>Programmer Alpha</td>', false)
+        ->assertDontSee('<td>Kelompok 1</td>', false)
+        ->assertDontSee('Laporan Programmer Beta')
+        ->assertDontSee('Laporan Tester');
+
+    // Detail laporan programmer bisa dibuka oleh pembimbing
+    $this->actingAs($pm)
+        ->get(route('pembimbing.laporan.show', $laporanA))
+        ->assertOk()
+        ->assertSee('Laporan Programmer Alpha');
+
+    // Laporan tester tetap bisa dibuka
+    $this->actingAs($pm)
+        ->get(route('pembimbing.laporan.show', $laporanSiswa))
+        ->assertOk();
+});
+
 test('halaman detail Laporan Harian PM memakai tab seperti tester', function () {
     $pm = User::factory()->pembimbing()->create();
     $siswa = User::factory()->create(['kelompok' => 'Kelompok 1']);

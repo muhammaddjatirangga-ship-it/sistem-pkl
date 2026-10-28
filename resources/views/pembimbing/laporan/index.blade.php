@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Laporan Harian PM | Sistem Informasi PKL</title>
+    <title>Laporan Harian {{ $modeLaporan }} | Sistem Informasi PKL</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -350,11 +350,15 @@
                             </div>
 
                             <h1 class="text-lg sm:text-xl font-bold">
-                                Laporan Harian Tester
+                                Laporan Harian {{ $modeLaporan }}
                             </h1>
 
                             <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
+                                @if ($modeLaporan === 'Programmer')
+                                Pantau aktivitas PKL programmer dalam satu halaman.
+                                @else
                                 Pantau aktivitas PKL siswa berdasarkan kelompok dalam satu halaman.
+                                @endif
                             </p>
 
                         </div>
@@ -372,7 +376,11 @@
                     <form
                         method="GET"
                         action="{{ route('pembimbing.laporan.index') }}"
-                        class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+                        class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-4">
+
+                        {{-- Penanda mode filter programmer (diisi lewat JS) --}}
+                        <input type="hidden" name="mode" id="filterMode"
+                            value="{{ request('mode') === 'programmer' ? 'programmer' : '' }}">
 
                         <!-- SHOW (jumlah data) -->
 
@@ -439,7 +447,7 @@
 
                         <!-- KELOMPOK -->
 
-                        <div>
+                        <div id="kelompokWrap">
 
                             <label
                                 for="kelompok"
@@ -452,7 +460,7 @@
                             <select
                                 id="kelompok"
                                 name="kelompok"
-                                onchange="this.form.submit()"
+                                onchange="document.getElementById('programmer').value=''; document.getElementById('filterMode').value=''; syncKelompokWrap(); this.form.submit()"
                                 class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs bg-white">
 
                                 <option value="">
@@ -470,6 +478,43 @@
                                     {{ request('kelompok') === 'Kelompok 2' ? 'selected' : '' }}>
                                     Kelompok 2
                                 </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- PROGRAMMER -->
+
+                        <div>
+
+                            <label
+                                for="programmer"
+                                class="block text-xs font-semibold text-slate-700 mb-1.5">
+
+                                Programmer
+
+                            </label>
+
+                            <select
+                                id="programmer"
+                                name="programmer"
+                                onchange="document.getElementById('filterMode').value = this.value ? '' : 'programmer'; syncKelompokWrap(); this.form.submit()"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs bg-white">
+
+                                <option value="">
+                                    Semua Programmer
+                                </option>
+
+                                @foreach ($programmers as $programmer)
+
+                                <option
+                                    value="{{ $programmer->id }}"
+                                    {{ request('programmer') == $programmer->id ? 'selected' : '' }}>
+                                    {{ $programmer->name }}
+                                </option>
+
+                                @endforeach
 
                             </select>
 
@@ -541,8 +586,22 @@
 
                     </form>
 
+                    {{-- Sembunyikan dropdown Kelompok selama mode "Semua Programmer" aktif --}}
+                    <script>
+                        function syncKelompokWrap() {
+                            var wrap = document.getElementById('kelompokWrap');
+                            var mode = document.getElementById('filterMode');
 
-                    @if(request()->hasAny(['search', 'kelompok', 'bulan']))
+                            if (!wrap || !mode) return;
+
+                            wrap.style.display = mode.value === 'programmer' ? 'none' : '';
+                        }
+
+                        document.addEventListener('DOMContentLoaded', syncKelompokWrap);
+                    </script>
+
+
+                    @if(request()->hasAny(['search', 'kelompok', 'programmer', 'bulan', 'mode']))
 
                     <div class="mt-4 pt-4 border-t border-slate-100">
 
@@ -596,7 +655,7 @@
                                             class="lh-sort">&uarr;&darr;</span></th>
                                     <th class="lh-sortable" data-type="text">Tanggal <span
                                             class="lh-sort">&uarr;&darr;</span></th>
-                                    <th class="lh-sortable" data-type="text">Kelompok <span
+                                    <th class="lh-sortable" data-type="text">Pembuat <span
                                             class="lh-sort">&uarr;&darr;</span></th>
                                     <th class="lh-sortable" data-type="text">Hal yang Dilakukan <span
                                             class="lh-sort">&uarr;&darr;</span></th>
@@ -618,7 +677,8 @@
                                             {{ \Carbon\Carbon::parse($laporan->tanggal)->format('d/m/Y') }}
                                         </td>
 
-                                        <td>{{ $laporan->user->kelompok ?? '-' }}</td>
+                                        {{-- Baris programmer: tampilkan nama pembuat laporan --}}
+                                        <td>{{ ($laporan->user->role ?? null) === 'programmer' ? ($laporan->user->name ?? '-') : ($laporan->user->kelompok ?? '-') }}</td>
 
                                         <td class="lh-judul">{{ $laporan->judul }}</td>
 
@@ -726,7 +786,7 @@
 
                         <p class="text-xs text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
 
-                            @if(request()->hasAny(['search', 'kelompok', 'bulan']))
+                            @if(request()->hasAny(['search', 'kelompok', 'programmer', 'bulan', 'mode']))
 
                             Tidak ditemukan laporan yang sesuai dengan filter yang dipilih.
 
@@ -738,7 +798,7 @@
 
                         </p>
 
-                        @if(request()->hasAny(['search', 'kelompok', 'bulan']))
+                        @if(request()->hasAny(['search', 'kelompok', 'programmer', 'bulan', 'mode']))
 
                         <a
                             href="{{ route('pembimbing.laporan.index') }}"

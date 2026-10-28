@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pembimbing;
 use App\Http\Controllers\Controller;
 use App\Models\CatatanPembimbing;
 use App\Models\Laporan;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,17 +13,37 @@ class LaporanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Laporan::with('user')
-            ->whereHas('user', function ($q) {
+        // Daftar programmer untuk dropdown filter
+        $programmers = User::where('role', 'programmer')
+            ->orderBy('name')
+            ->get();
+
+        $query = Laporan::with('user');
+
+        // Mode "Semua Programmer": semua laporan programmer, tanpa data tester
+        $isProgrammerMode = $request->input('mode') === 'programmer';
+
+        if ($request->filled('programmer')) {
+            // Laporan programmer tertentu (dropdown dipilih nama)
+            $query->where('user_id', (int) $request->programmer);
+        } elseif ($isProgrammerMode) {
+            // Laporan semua programmer (dropdown "Semua Programmer")
+            $query->whereHas('user', function ($q) {
+                $q->where('role', 'programmer');
+            });
+        } else {
+            // Default: laporan tester (siswa) saja
+            $query->whereHas('user', function ($q) {
                 $q->where('role', 'siswa');
             });
 
-        // Filter kelompok
-        if ($request->filled('kelompok')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('role', 'siswa')
-                    ->where('kelompok', $request->kelompok);
-            });
+            // Filter kelompok (berlaku untuk laporan tester)
+            if ($request->filled('kelompok')) {
+                $query->whereHas('user', function ($q) use ($request) {
+                    $q->where('role', 'siswa')
+                        ->where('kelompok', $request->kelompok);
+                });
+            }
         }
 
         // Search
@@ -56,9 +77,16 @@ class LaporanController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
+        // Judul banner mengikuti mode filter yang sedang aktif
+        $modeLaporan = ($request->filled('programmer') || $isProgrammerMode)
+            ? 'Programmer'
+            : 'Tester';
+
         return view('pembimbing.laporan.index', compact(
             'laporans',
-            'perPage'
+            'perPage',
+            'programmers',
+            'modeLaporan'
         ));
     }
 
@@ -72,8 +100,8 @@ class LaporanController extends Controller
             'catatanPembimbing.pembimbing',
         ]);
 
-        // Pastikan laporan milik siswa
-        if (! $laporan->user || $laporan->user->role !== 'siswa') {
+        // Pastikan laporan milik siswa atau programmer
+        if (! $laporan->user || ! in_array($laporan->user->role, ['siswa', 'programmer'], true)) {
             abort(403);
         }
 
@@ -100,8 +128,8 @@ class LaporanController extends Controller
     {
         $laporan->load('user');
 
-        // Pastikan laporan milik siswa
-        if (! $laporan->user || $laporan->user->role !== 'siswa') {
+        // Pastikan laporan milik siswa atau programmer
+        if (! $laporan->user || ! in_array($laporan->user->role, ['siswa', 'programmer'], true)) {
             abort(403);
         }
 
