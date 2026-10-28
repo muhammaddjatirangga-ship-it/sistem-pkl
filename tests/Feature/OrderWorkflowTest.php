@@ -709,6 +709,27 @@ test('tabel bug request tester memakai modal bukti bersama', function () {
         ->assertSee(asset('storage/bukti-testing/bukti.png'), false);
 });
 
+test('tabel bug request tester menampilkan status persetujuan dari PM', function () {
+    $siswa = User::factory()->create();
+    $company = TestingCompany::factory()->create();
+
+    buatTemuan($siswa, $company);
+
+    $testingDisetujui = buatTemuan($siswa, $company);
+    $testingDisetujui->update(['approval_status' => Testing::APPROVAL_APPROVED]);
+
+    $testingDitolak = buatTemuan($siswa, $company);
+    $testingDitolak->update(['approval_status' => Testing::APPROVAL_REJECTED]);
+
+    $this->actingAs($siswa)
+        ->get(route('siswa.testing.index', ['jenis' => 'bug', 'company' => $company->id]))
+        ->assertOk()
+        ->assertSee('Status')
+        ->assertSee('Menunggu Persetujuan')
+        ->assertSee('Disetujui')
+        ->assertSee('Ditolak');
+});
+
 test('nomor order berurutan per PT dengan format SINGKATAN PKL n', function () {
     $company = TestingCompany::factory()->create(['singkatan' => 'TSI']);
 

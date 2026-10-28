@@ -407,7 +407,7 @@
                         @if ($testings->count() > 0)
 
                             <div class="overflow-x-auto">
-                                <table class="w-full min-w-[960px] table-fixed text-left">
+                                <table class="w-full min-w-[1075px] table-fixed text-left">
 
                                     <colgroup>
                                         <col style="width:36px">
@@ -419,12 +419,13 @@
                                         <col style="width:80px">
                                         <col style="width:110px">
                                         <col style="width:85px">
+                                        <col style="width:115px">
                                         <col style="width:109px">
                                     </colgroup>
 
                                     <thead class="bg-slate-50">
                                         <tr>
-                                            @foreach (['No', 'Modul', 'Feature', 'Penjelasan', 'Level', 'Priority', 'Bukti', 'Tester Name', 'Date Found', 'Aksi'] as $heading)
+                                            @foreach (['No', 'Modul', 'Feature', 'Penjelasan', 'Level', 'Priority', 'Bukti', 'Tester Name', 'Date Found', 'Status', 'Aksi'] as $heading)
                                                 <th
                                                     class="px-2 py-2 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500 whitespace-nowrap">
                                                     {{ $heading }}
@@ -517,6 +518,14 @@
                                                 {{-- DATE FOUND --}}
                                                 <td class="px-2 py-2 text-[11px] text-slate-700 whitespace-nowrap">
                                                     {{ $testing->date_found?->format('d/m/Y') ?? '-' }}
+                                                </td>
+
+                                                {{-- STATUS --}}
+                                                <td class="px-2 py-2">
+                                                    <span
+                                                        class="inline-flex px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold whitespace-nowrap {{ $testing->approvalStatusBadgeClass() }}">
+                                                        {{ $testing->approvalStatusLabel() }}
+                                                    </span>
                                                 </td>
 
                                                 {{-- AKSI --}}
