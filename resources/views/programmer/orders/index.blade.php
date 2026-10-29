@@ -409,7 +409,7 @@
 
         </div>
 
-        <x-saran-detail-modals :saran="$saran" />
+        <x-saran-detail-modals :saran="$saran" reviewer-label="PM" />
 
     @endif
 

@@ -1,4 +1,4 @@
-@props(['saran', 'canReview' => false])
+@props(['saran', 'canReview' => false, 'reviewerLabel' => 'Pembimbing'])
 
 {{-- =====================================================
      POP-UP DETAIL SARAN, RIWAYAT CATATAN & UBAH STATUS
@@ -89,7 +89,7 @@
                 <div class="dm-section">
 
                     <div class="dm-section-head">
-                        <p class="dm-section-title">{{ $canReview ? 'Riwayat Catatan PM' : 'Catatan Pembimbing' }}</p>
+                        <p class="dm-section-title">{{ $canReview ? 'Riwayat Catatan PM' : 'Catatan ' . $reviewerLabel }}</p>
                         <span class="dm-count">{{ $semuaCatatan->count() }} Catatan</span>
                     </div>
 
@@ -187,7 +187,7 @@
 
                     @empty
 
-                        <p class="dm-empty">{{ $canReview ? 'Belum ada catatan dari PM.' : 'Belum ada catatan dari pembimbing.' }}</p>
+                        <p class="dm-empty">{{ $canReview ? 'Belum ada catatan dari PM.' : 'Belum ada catatan dari ' . $reviewerLabel . '.' }}</p>
 
                     @endforelse
 
