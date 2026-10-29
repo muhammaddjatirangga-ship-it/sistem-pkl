@@ -480,7 +480,7 @@
 
 
                 {{-- =====================================================
-                     POP-UP DETAIL SARAN & CATATAN PEMBIMBING (hanya dibaca)
+                     POP-UP DETAIL SARAN & CATATAN PM (hanya dibaca)
                 ====================================================== --}}
                 @foreach ($saran as $item)
 
@@ -543,7 +543,7 @@
                                 <div class="dm-section">
 
                                     <div class="dm-section-head">
-                                        <p class="dm-section-title">Catatan Pembimbing</p>
+                                        <p class="dm-section-title">Catatan PM</p>
                                         <span class="dm-count">{{ $semuaCatatan->count() }} Catatan</span>
                                     </div>
 
@@ -552,7 +552,7 @@
                                             <div class="dm-note-head">
                                                 <div class="dm-note-avatar">{{ strtoupper(substr($note->pembimbing->name ?? 'P', 0, 1)) }}</div>
                                                 <div>
-                                                    <p class="dm-name">{{ $note->pembimbing->name ?? 'Pembimbing' }}</p>
+                                                    <p class="dm-name">{{ $note->pembimbing->name ?? 'PM' }}</p>
                                                     <p class="dm-meta">{{ $note->updated_at->format('d/m/Y H:i') }}</p>
                                                 </div>
                                             </div>
@@ -561,7 +561,7 @@
                                             </div>
                                         </div>
                                     @empty
-                                        <p class="dm-empty">Belum ada catatan dari pembimbing.</p>
+                                        <p class="dm-empty">Belum ada catatan dari PM.</p>
                                     @endforelse
 
                                 </div>
