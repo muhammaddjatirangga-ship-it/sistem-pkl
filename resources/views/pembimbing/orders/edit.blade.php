@@ -274,7 +274,7 @@
                     @if ($buktiLama)
                         <div class="mt-2">
                             <button type="button"
-                                data-evidence-url="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($buktiLama) }}"
+                                data-evidence-url="{{ asset('storage/'.$buktiLama) }}"
                                 class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                                 Lihat Bukti
                             </button>

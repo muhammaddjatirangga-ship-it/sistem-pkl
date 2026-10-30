@@ -304,7 +304,7 @@
                         {{-- BUKTI --}}
                         @if ($testing->bukti)
                             @php
-                                $buktiUrl = \Illuminate\Support\Facades\Storage::disk('public')->url($testing->bukti);
+                                $buktiUrl = asset('storage/'.$testing->bukti);
                                 $extension = strtolower(pathinfo($testing->bukti, PATHINFO_EXTENSION));
                             @endphp
 

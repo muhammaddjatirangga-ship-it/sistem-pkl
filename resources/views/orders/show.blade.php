@@ -116,7 +116,7 @@
                     <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Bukti</p>
 
                     <button type="button"
-                        data-evidence-url="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->bukti) }}"
+                        data-evidence-url="{{ asset('storage/'.$order->bukti) }}"
                         class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                         Lihat Bukti
                     </button>
@@ -129,7 +129,7 @@
                     <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Bukti Tester</p>
 
                     <button type="button"
-                        data-evidence-url="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($order->testing->bukti) }}"
+                        data-evidence-url="{{ asset('storage/'.$order->testing->bukti) }}"
                         class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                         Lihat Bukti
                     </button>
@@ -243,7 +243,7 @@
                             @if ($log->attachment)
                                 <div class="mt-2">
                                     <button type="button"
-                                        data-evidence-url="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($log->attachment) }}"
+                                        data-evidence-url="{{ asset('storage/'.$log->attachment) }}"
                                         class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                                         Lihat Bukti
                                     </button>
@@ -321,9 +321,9 @@
                             @if ($comment->attachment)
                                 <div class="mt-2">
                                     @if ($comment->isImage())
-                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($comment->attachment) }}"
+                                        <a href="{{ asset('storage/'.$comment->attachment) }}"
                                             target="_blank" rel="noopener">
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($comment->attachment) }}"
+                                            <img src="{{ asset('storage/'.$comment->attachment) }}"
                                                 alt="Lampiran forum"
                                                 class="max-h-56 rounded-lg border border-slate-200">
                                         </a>
@@ -331,10 +331,10 @@
                                         <video controls
                                             class="max-h-56 rounded-lg border border-slate-200 bg-black">
                                             <source
-                                                src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($comment->attachment) }}">
+                                                src="{{ asset('storage/'.$comment->attachment) }}">
                                         </video>
                                     @else
-                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($comment->attachment) }}"
+                                        <a href="{{ asset('storage/'.$comment->attachment) }}"
                                             target="_blank" rel="noopener"
                                             class="text-xs font-semibold text-blue-600 hover:text-blue-800">
                                             Lihat lampiran

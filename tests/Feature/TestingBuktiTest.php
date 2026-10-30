@@ -101,6 +101,49 @@ test('tabel bug request menampilkan tombol lihat bukti yang mengarah ke file buk
         ->assertSee('evidenceVideo', false);
 });
 
+test('url bukti memakai domain yang sedang diakses, bukan APP_URL lokal', function () {
+    $siswa = User::factory()->create();
+    $company = TestingCompany::factory()->create();
+
+    $testing = Testing::create(dataBugRequest($siswa, $company, [
+        'bukti' => 'testing-bukti/contoh-bug.png',
+    ]));
+
+    // Simulasikan konfigurasi lokal (APP_URL menunjuk localhost) seperti di server dev.
+    config([
+        'app.url' => 'http://localhost:8000',
+        'filesystems.disks.public.url' => 'http://localhost:8000/storage',
+    ]);
+
+    $this->actingAs($siswa)
+        ->get('https://dev.example.com'.route('siswa.testing.show', $testing, false))
+        ->assertOk()
+        ->assertSee('https://dev.example.com/storage/testing-bukti/contoh-bug.png', false)
+        ->assertDontSee('http://localhost:8000/storage/testing-bukti/contoh-bug.png', false);
+});
+
+test('detail bug request PM memakai url bukti yang sama dengan detail tester', function () {
+    $siswa = User::factory()->create();
+    $pm = User::factory()->pembimbing()->create();
+    $company = TestingCompany::factory()->create();
+
+    $testing = Testing::create(dataBugRequest($siswa, $company, [
+        'bukti' => 'bukti-testing/bukti-pm.png',
+    ]));
+
+    $buktiUrl = asset('storage/bukti-testing/bukti-pm.png');
+
+    $this->actingAs($siswa)
+        ->get(route('siswa.testing.show', $testing))
+        ->assertOk()
+        ->assertSee($buktiUrl, false);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.testing.show', $testing))
+        ->assertOk()
+        ->assertSee($buktiUrl, false);
+});
+
 test('modal bukti menyediakan kontrol zoom untuk gambar', function () {
     $siswa = User::factory()->create();
     $company = TestingCompany::factory()->create();
