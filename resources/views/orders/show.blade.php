@@ -320,26 +320,11 @@
 
                             @if ($comment->attachment)
                                 <div class="mt-2">
-                                    @if ($comment->isImage())
-                                        <a href="{{ asset('storage/'.$comment->attachment) }}"
-                                            target="_blank" rel="noopener">
-                                            <img src="{{ asset('storage/'.$comment->attachment) }}"
-                                                alt="Lampiran forum"
-                                                class="max-h-56 rounded-lg border border-slate-200">
-                                        </a>
-                                    @elseif ($comment->isVideo())
-                                        <video controls
-                                            class="max-h-56 rounded-lg border border-slate-200 bg-black">
-                                            <source
-                                                src="{{ asset('storage/'.$comment->attachment) }}">
-                                        </video>
-                                    @else
-                                        <a href="{{ asset('storage/'.$comment->attachment) }}"
-                                            target="_blank" rel="noopener"
-                                            class="text-xs font-semibold text-blue-600 hover:text-blue-800">
-                                            Lihat lampiran
-                                        </a>
-                                    @endif
+                                    <button type="button"
+                                        data-evidence-url="{{ asset('storage/'.$comment->attachment) }}"
+                                        class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
+                                        Lihat Bukti
+                                    </button>
                                 </div>
                             @endif
                         </div>

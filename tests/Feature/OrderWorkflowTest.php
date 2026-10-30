@@ -2354,10 +2354,16 @@ test('halaman order programmer dan forum dapat menampilkan lampiran', function (
 
     expect($order->comments()->count())->toBe(1);
 
+    $attachment = $order->comments()->first()->attachment;
+
+    // Lampiran forum tampil sebagai tombol yang membuka modal, bukan foto inline.
     $this->actingAs($programmer)
         ->get(route('programmer.orders.show', $order))
         ->assertOk()
-        ->assertSee('Mohon cek pada environment dev.');
+        ->assertSee('Mohon cek pada environment dev.')
+        ->assertSee('data-evidence-url="'.asset('storage/'.$attachment).'"', false)
+        ->assertSee('Lihat Bukti')
+        ->assertDontSee('alt="Lampiran forum"', false);
 });
 
 test('filter jenis data memakai route milik role masing-masing', function () {
