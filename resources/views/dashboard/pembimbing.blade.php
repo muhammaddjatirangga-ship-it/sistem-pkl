@@ -716,109 +716,116 @@
                 </a>
 
             </div>
-
-
-
             <!-- =================================================
                  LAPORAN TERBARU
             ================================================== -->
 
-            <div
-                class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden dashboard-enter">
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
 
+                <!-- LAPORAN TERBARU -->
+                <div class="dashboard-enter xl:col-span-2 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
 
-                <!-- HEADER -->
+                    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
 
-                <div
-                    class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Laporan Terbaru</h3>
+                            <p class="text-xs text-slate-500 mt-1">Aktivitas laporan PKL terakhir</p>
+                        </div>
 
+                        <a href="{{ route('pembimbing.laporan.index') }}"
+                            class="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 hover:gap-2 transition-all">
+                            Lihat Semua
 
-                    <div>
-
-                        <h3
-                            class="text-base font-bold text-slate-900">
-
-                            Laporan Terbaru
-
-                        </h3>
-
-
-                        <p
-                            class="text-xs text-slate-500 mt-1">
-
-                            Aktivitas laporan PKL terbaru dari tester
-
-                        </p>
-
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
                     </div>
 
+                    <div class="p-5">
 
-                    <a
-                        href="{{ route('pembimbing.laporan.index') }}"
-                        class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition">
+                        @forelse ($laporanTerbaru as $laporan)
 
-                        Lihat Semua
+                            <div class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-200 hover:bg-blue-50/40 transition {{ $loop->last ? '' : 'mb-3' }}">
 
-                        <i
-                            class="fa-solid fa-chevron-right text-xs">
-                        </i>
+                                <div class="min-w-0 flex-1">
+                                    <h4 class="text-sm font-semibold text-slate-800 truncate">
+                                        {{ $laporan->judul ?? 'Laporan PKL' }}
+                                    </h4>
 
-                    </a>
+                                    <p class="text-sm text-slate-500 mt-1 truncate">
+                                        {{ \Illuminate\Support\Str::limit($laporan->kegiatan ?? 'Tidak ada deskripsi kegiatan.', 90) }}
+                                    </p>
 
-                </div>
+                                    <p class="text-xs text-slate-400 mt-1">
+                                        {{ $laporan->tanggal ? \Carbon\Carbon::parse($laporan->tanggal)->translatedFormat('d M Y') : '-' }}
+                                        <span class="text-slate-300">&middot;</span>
+                                        {{ $laporan->user->name ?? 'Tester' }}
+                                    </p>
+                                </div>
+                            </div>
+                        @empty
 
+                            <div class="py-10 text-center">
+                                <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-400 flex items-center justify-center">
+                                    <i class="fa-regular fa-folder-open text-xl"></i>
+                                </div>
 
+                                <h4 class="mt-3 text-sm font-semibold text-slate-700">Belum ada laporan</h4>
 
-              
-                <!-- DAFTAR LAPORAN TERBARU -->
-
-                <div class="p-5">
-
-                    @forelse ($laporanTerbaru as $laporan)
-
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-b border-slate-100 last:border-b-0">
-
-                            <div class="min-w-0">
-                                <h4 class="font-semibold text-slate-800">
-                                    {{ $laporan->judul ?? 'Laporan PKL' }}
-                                </h4>
-
-                                <p class="text-sm text-slate-500 mt-1">
-                                    {{ $laporan->user->name ?? 'Tester' }}
-                                </p>
-
-                                <p class="text-sm text-slate-600 mt-2">
-                                    {{ \Illuminate\Support\Str::limit($laporan->kegiatan ?? 'Tidak ada deskripsi kegiatan.', 120) }}
+                                <p class="text-xs text-slate-500 mt-1">
+                                    Laporan dari tester bimbingan kamu akan tampil di sini.
                                 </p>
                             </div>
+                        @endforelse
 
-                            <div class="text-sm text-slate-400 shrink-0">
-                                 {{ $laporan->tanggal ? \Carbon\Carbon::parse($laporan->tanggal)->translatedFormat('d M Y') : '-' }}
-                            </div>
-
-                        </div>
-
-                    @empty
-
-                        <div class="py-10 sm:py-12 text-center">
-                            <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center">
-                                <i class="fa-regular fa-folder-open text-2xl"></i>
-                            </div>
-
-                            <h4 class="mt-4 text-sm font-semibold text-slate-700">
-                                Belum Ada Laporan Masuk
-                            </h4>
-
-                            <p class="text-xs text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
-                                Laporan harian atau catatan aktivitas dari tester bimbingan kamu akan tampil di bagian ini.
-                            </p>
-                        </div>
-
-                    @endforelse
-
+                    </div>
                 </div>
 
+                <!-- AKSI CEPAT -->
+                <div class="dashboard-enter bg-white border border-slate-200 rounded-2xl shadow-sm">
 
+                    <div class="px-5 py-4 border-b border-slate-200">
+                        <h3 class="text-base font-bold text-slate-900">Aksi Cepat</h3>
+                        <p class="text-xs text-slate-500 mt-1">Mulai aktivitas bimbingan</p>
+                    </div>
+
+                    <div class="p-5 space-y-3">
+
+                        {{-- BUAT ORDER --}}
+                        <a href="{{ route('pembimbing.orders.create') }}"
+                            class="group flex items-center gap-3 p-4 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-500/25 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
+
+                            <div class="w-10 h-10 shrink-0 rounded-xl bg-white/15 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                                +
+                            </div>
+
+                            <div>
+                                <p class="text-sm font-semibold">Buat Order</p>
+                                <p class="text-xs text-blue-100 mt-0.5">Tugaskan Bug / Request ke programmer</p>
+                            </div>
+                        </a>
+
+                        {{-- BUAT AGENDA WEEKLY MEETING --}}
+                        <a href="{{ route('pembimbing.weekly.create') }}"
+                            class="group flex items-center gap-3 p-4 rounded-xl bg-slate-50 hover:bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border border-slate-200">
+
+                            <div class="w-10 h-10 shrink-0 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-calendar-plus"></i>
+                            </div>
+
+                            <div>
+                                <p class="text-sm font-semibold text-slate-800">Buat Agenda Baru</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Jadwalkan agenda weekly meeting</p>
+                            </div>
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
 
             <!-- =================================================
                  FOOTER

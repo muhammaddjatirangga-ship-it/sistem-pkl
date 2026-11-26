@@ -271,6 +271,8 @@
                 </div>
 
                 {{-- BUKTI & NAMA PM: posisi sama seperti form tester. --}}
+                @php($buktiLama = $testing?->bukti ?: $order?->bukti)
+
                 <div class="md:col-span-2">
                     <label for="bukti" class="block text-sm font-semibold text-slate-700 mb-1.5">
                         Bukti
@@ -283,6 +285,16 @@
                     <p class="text-[11px] text-slate-500 mt-1">
                         Screenshot atau video MP4. Maksimal 20 MB.
                     </p>
+
+                    @if ($buktiLama)
+                        <div class="mt-2">
+                            <button type="button"
+                                data-evidence-url="{{ asset('storage/'.$buktiLama) }}"
+                                class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
+                                Lihat Bukti
+                            </button>
+                        </div>
+                    @endif
 
                     @error('bukti')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -455,4 +467,6 @@
             bukaDaftarModul();
         });
     </script>
+
+    <x-evidence-modal />
 @endsection

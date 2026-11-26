@@ -31,6 +31,16 @@
         .sp-show .sp-select { min-width: 64px; }
         .sp-gobtn { height: 28px; padding: 0 14px; border: 0; border-radius: 6px; background: #1e3a5f; color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: background .15s; }
         .sp-gobtn:hover { background: #0f2744; }
+        .sp-ptbtn { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border: 1px solid #d9dde3; border-radius: 6px; background: #fff; color: #334155; font-size: 11.5px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+        .sp-ptbtn:hover { background: #f1f5f9; }
+        .sp-ptbtn-edit { border-color: #fcd34d; background: #fffbeb; color: #b45309; }
+        .sp-ptbtn-edit:hover { background: #fef3c7; }
+        .sp-ptbtn-del { border-color: #fecaca; background: #fef2f2; color: #dc2626; }
+        .sp-ptbtn-del:hover { background: #fee2e2; }
+        .sp-ptbtn:disabled { opacity: .45; cursor: not-allowed; }
+        .sp-ptbtn:disabled:hover { background: #fff; }
+        .sp-ptbtn-edit:disabled:hover { background: #fffbeb; }
+        .sp-ptbtn-del:disabled:hover { background: #fef2f2; }
         .sp-reset { font-size: 11.5px; color: #1769e0; text-decoration: none; }
         .sp-reset:hover { text-decoration: underline; }
 

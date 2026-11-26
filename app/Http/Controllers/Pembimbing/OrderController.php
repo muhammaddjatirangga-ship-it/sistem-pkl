@@ -45,6 +45,7 @@ class OrderController extends Controller
         $cari = trim((string) $request->input('cari'));
         $statusFilter = (string) $request->input('status');
         $companyFilter = (string) $request->input('company');
+        $programmerFilter = (string) $request->input('programmer');
 
         $perPage = (int) $request->query('show', 5);
 
@@ -88,6 +89,10 @@ class OrderController extends Controller
                 $query->where('testing_company_id', $companyFilter);
             }
 
+            if ($programmerFilter !== '') {
+                $query->where('assigned_programmer_id', $programmerFilter);
+            }
+
             if ($cari !== '') {
                 $query->where(function ($subQuery) use ($cari) {
                     $subQuery->where('no_order', 'like', "%{$cari}%")
@@ -100,14 +105,24 @@ class OrderController extends Controller
             $orders = $query->paginate($perPage)->withQueryString();
         }
 
+        $companies = TestingCompany::orderBy('nama_pt')->get();
+
+        // PT yang sedang dipilih pada filter, sekaligus target tombol Edit / Hapus PT.
+        $selectedCompany = $companies->first(
+            fn (TestingCompany $company): bool => (string) $company->id === $companyFilter
+        );
+
         return view('pembimbing.orders.index', [
             'jenis' => $jenis,
             'orders' => $orders,
             'saran' => $saran,
             'perPage' => $perPage,
-            'companies' => TestingCompany::orderBy('nama_pt')->get(),
+            'companies' => $companies,
+            'selectedCompany' => $selectedCompany,
             'statusFilter' => $statusFilter,
             'companyFilter' => $companyFilter,
+            'programmerFilter' => $programmerFilter,
+            'programmers' => $this->programmers(),
             'cari' => $cari,
         ]);
     }
@@ -275,17 +290,24 @@ class OrderController extends Controller
             }
         }
 
-        $order->update([
-            'testing_company_id' => $validated['testing_company_id'],
-            'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
-            'modul' => $validated['modul'],
-            'feature' => $validated['feature'],
-            'laporan_testing' => $validated['laporan_testing'],
-            'bukti' => $bukti,
-            'level' => $validated['level'],
-            'priority' => $validated['priority'],
-            'deadline' => $validated['deadline'] ?? null,
-        ]);
+        $previousProgrammerId = $order->assigned_programmer_id;
+
+        DB::transaction(function () use ($order, $validated, $bukti, $previousProgrammerId): void {
+            $order->update([
+                'testing_company_id' => $validated['testing_company_id'],
+                'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
+                'modul' => $validated['modul'],
+                'feature' => $validated['feature'],
+                'laporan_testing' => $validated['laporan_testing'],
+                'bukti' => $bukti,
+                'level' => $validated['level'],
+                'priority' => $validated['priority'],
+                'deadline' => $validated['deadline'] ?? null,
+            ]);
+
+            // Agenda mengikuti programmer yang bertanggung jawab sekarang.
+            $order->reassignWeeklyMeetings($previousProgrammerId);
+        });
 
         return redirect()
             ->route('pembimbing.orders.show', $order)

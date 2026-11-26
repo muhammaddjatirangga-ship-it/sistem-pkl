@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
@@ -120,6 +121,52 @@ class Order extends Model
         return $this->belongsToMany(WeeklyMeeting::class, 'weekly_meeting_order')
             ->withPivot('status')
             ->withTimestamps();
+    }
+
+    /**
+     * Pindahkan keterkaitan agenda ketika programmer order berubah.
+     *
+     * Order dilepas dari agenda lama supaya tidak muncul lagi pada filter
+     * programmer sebelumnya, lalu status terakhirnya dibawa ke agenda terbaru
+     * programmer baru. Agenda baru tetap dibuat lewat menu Weekly Meeting;
+     * kalau programmer baru belum punya agenda, order akan ikut saat agenda
+     * pertamanya dibuat.
+     */
+    public function reassignWeeklyMeetings(?int $previousProgrammerId): void
+    {
+        $previousProgrammerId = $previousProgrammerId === null ? null : (int) $previousProgrammerId;
+        $currentProgrammerId = $this->assigned_programmer_id === null
+            ? null
+            : (int) $this->assigned_programmer_id;
+
+        if ($previousProgrammerId === $currentProgrammerId) {
+            return;
+        }
+
+        $attachments = $this->weeklyMeetings()
+            ->orderByDesc('weekly_meetings.agenda_date')
+            ->orderByDesc('weekly_meetings.id')
+            ->get();
+
+        if ($attachments->isEmpty()) {
+            return;
+        }
+
+        $status = $attachments->first()->pivot->status ?? self::WEEKLY_NOT_DISCUSSED;
+
+        $target = WeeklyMeeting::query()
+            ->where('programmer_id', $this->assigned_programmer_id)
+            ->latest('agenda_date')
+            ->latest('id')
+            ->first();
+
+        DB::transaction(function () use ($attachments, $status, $target): void {
+            $this->weeklyMeetings()->detach($attachments->modelKeys());
+
+            if ($target !== null) {
+                $target->orders()->attach($this->id, ['status' => $status]);
+            }
+        });
     }
 
     public function statusLabel(): string
