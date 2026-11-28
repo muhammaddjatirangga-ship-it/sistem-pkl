@@ -100,12 +100,20 @@ class OrderController extends Controller
             $orders = $query->paginate($perPage)->withQueryString();
         }
 
+        $companies = TestingCompany::orderBy('nama_pt')->get();
+
+        // PT yang sedang dipilih pada filter, sekaligus target tombol Edit / Hapus PT.
+        $selectedCompany = $companies->first(
+            fn (TestingCompany $company): bool => (string) $company->id === $companyFilter
+        );
+
         return view('pembimbing.orders.index', [
             'jenis' => $jenis,
             'orders' => $orders,
             'saran' => $saran,
             'perPage' => $perPage,
-            'companies' => TestingCompany::orderBy('nama_pt')->get(),
+            'companies' => $companies,
+            'selectedCompany' => $selectedCompany,
             'statusFilter' => $statusFilter,
             'companyFilter' => $companyFilter,
             'cari' => $cari,

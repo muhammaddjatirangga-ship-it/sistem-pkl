@@ -67,6 +67,7 @@
             <form method="GET" action="{{ route('pembimbing.orders.index') }}" class="sp-filter">
 
                 <input type="hidden" name="jenis" value="bug">
+                <input type="hidden" name="company" value="{{ $companyFilter }}">
 
                 <label class="sp-show">
                     Show
@@ -88,15 +89,6 @@
                         placeholder="Cari no order / modul / fitur..." class="sp-input">
                 </div>
 
-                <select name="company" class="sp-select">
-                    <option value="">Semua PT</option>
-                    @foreach ($companies as $company)
-                        <option value="{{ $company->id }}" @selected((string) $companyFilter === (string) $company->id)>
-                            {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
-                        </option>
-                    @endforeach
-                </select>
-
                 <select name="status" class="sp-select" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
                     @foreach (['ongoing' => 'Ongoing', 'commit' => 'Done Commit & Push', 'dev' => 'Done – To Dev', 'live' => 'Done – To Live'] as $value => $label)
@@ -111,6 +103,59 @@
                 @endif
 
             </form>
+
+            {{-- KELOLA PT: pilih PT sekaligus menambah, mengubah, atau menghapusnya --}}
+            <form method="GET" action="{{ route('pembimbing.orders.index') }}" class="sp-filter"
+                style="border-bottom:1px solid #eef0f3;">
+
+                <input type="hidden" name="jenis" value="bug">
+                <input type="hidden" name="cari" value="{{ $cari }}">
+                <input type="hidden" name="status" value="{{ $statusFilter }}">
+
+                <label class="sp-show" style="font-weight:600;color:#1e3a5f;">
+                    Pilih PT
+                    <select name="company" class="sp-select" onchange="this.form.submit()">
+                        <option value="">Semua PT</option>
+                        @foreach ($companies as $company)
+                            <option value="{{ $company->id }}" @selected((string) $companyFilter === (string) $company->id)>
+                                {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
+
+                <button type="button" class="sp-ptbtn" onclick="openCompanyModal('companyCreateModal')">
+                    + Tambah PT
+                </button>
+
+                <button type="button" class="sp-ptbtn sp-ptbtn-edit"
+                    onclick="openCompanyModal('companyEditModal')" @disabled(! $selectedCompany)
+                    @if (! $selectedCompany) title="Pilih PT terlebih dahulu" @endif>
+                    Edit PT
+                </button>
+
+                <button type="button" class="sp-ptbtn sp-ptbtn-del"
+                    onclick="openCompanyModal('companyDeleteModal')" @disabled(! $selectedCompany)
+                    @if (! $selectedCompany) title="Pilih PT terlebih dahulu" @endif>
+                    Hapus PT
+                </button>
+
+                @if ($selectedCompany)
+                    <span class="sp-muted" style="font-size:11px;">
+                        PT terpilih: <b>{{ strtoupper($selectedCompany->singkatan) }}</b>
+                    </span>
+                @endif
+
+            </form>
+
+            @if ($selectedCompany)
+                <form id="companyDeleteForm" method="POST"
+                    action="{{ route('pembimbing.testing.company.destroy', $selectedCompany) }}">
+                    @csrf
+                    @method('DELETE')
+                    <input type="hidden" name="redirect" value="orders">
+                </form>
+            @endif
 
             @if ($orders->count() > 0)
 
@@ -269,6 +314,190 @@
             @endif
 
         </div>
+
+        {{-- MODAL TAMBAH PT --}}
+        <div id="companyCreateModal" class="fixed inset-0 z-50 hidden bg-slate-950/50 p-4">
+            <div class="min-h-full flex items-center justify-center">
+                <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-5">
+
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Tambah PT</h3>
+                            <p class="text-xs text-slate-500 mt-1">PT baru langsung bisa dipilih tester.</p>
+                        </div>
+
+                        <button type="button" onclick="closeCompanyModal('companyCreateModal')"
+                            class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">&times;</button>
+                    </div>
+
+                    <form method="POST" action="{{ route('pembimbing.testing.company.store') }}">
+                        @csrf
+                        <input type="hidden" name="redirect" value="orders">
+
+                        <div class="mb-3">
+                            <label for="createCompanyNama" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Nama PT
+                            </label>
+                            <input type="text" id="createCompanyNama" name="nama_pt"
+                                value="{{ old('nama_pt') }}" required
+                                class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-sm">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="createCompanySingkatan"
+                                class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Singkatan
+                            </label>
+                            <input type="text" id="createCompanySingkatan" name="singkatan"
+                                value="{{ old('singkatan') }}" maxlength="20" required
+                                class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-sm uppercase">
+                        </div>
+
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="closeCompanyModal('companyCreateModal')"
+                                class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 text-sm font-semibold">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
+                                Tambah PT
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        {{-- MODAL EDIT PT --}}
+        <div id="companyEditModal" class="fixed inset-0 z-50 hidden bg-slate-950/50 p-4">
+            <div class="min-h-full flex items-center justify-center">
+                <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-5">
+
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Edit PT</h3>
+                            <p class="text-xs text-slate-500 mt-1">Perbaiki nama atau singkatan perusahaan.</p>
+                        </div>
+
+                        <button type="button" onclick="closeCompanyModal('companyEditModal')"
+                            class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">&times;</button>
+                    </div>
+
+                    <form id="companyEditForm" method="POST"
+                        action="{{ $selectedCompany ? route('pembimbing.testing.company.update', $selectedCompany) : '#' }}">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="redirect" value="orders">
+
+                        <div class="mb-3">
+                            <label for="editCompanyNama" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Nama PT
+                            </label>
+                            <input type="text" id="editCompanyNama" name="nama_pt"
+                                value="{{ old('nama_pt', $selectedCompany?->nama_pt) }}" required
+                                class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-sm">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="editCompanySingkatan"
+                                class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Singkatan
+                            </label>
+                            <input type="text" id="editCompanySingkatan" name="singkatan"
+                                value="{{ old('singkatan', $selectedCompany?->singkatan) }}" maxlength="20" required
+                                class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-sm uppercase">
+                        </div>
+
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="closeCompanyModal('companyEditModal')"
+                                class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 text-sm font-semibold">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                class="px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600">
+                                Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        @if ($selectedCompany)
+            {{-- MODAL KONFIRMASI HAPUS PT --}}
+            <div id="companyDeleteModal" class="fixed inset-0 z-50 hidden bg-slate-950/50 p-4">
+                <div class="min-h-full flex items-center justify-center">
+                    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-5">
+
+                        <div
+                            class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 9v4m0 4h.01M10.3 3.6L2.5 17a1.9 1.9 0 001.6 2.9h15.8a1.9 1.9 0 001.6-2.9L13.7 3.6a1.9 1.9 0 00-3.4 0z" />
+                            </svg>
+                        </div>
+
+                        <h3 class="text-base font-bold text-slate-900">Hapus PT ini?</h3>
+
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            PT <b class="text-slate-700">{{ $selectedCompany->nama_pt }}</b>
+                            ({{ strtoupper($selectedCompany->singkatan) }}) akan dihapus permanen dan tidak
+                            bisa dikembalikan. PT yang masih memiliki laporan Bug / Request tidak dapat
+                            dihapus.
+                        </p>
+
+                        <div class="flex justify-end gap-2 mt-5">
+                            <button type="button" onclick="closeCompanyModal('companyDeleteModal')"
+                                class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 text-sm font-semibold">
+                                Batal
+                            </button>
+                            <button type="submit" form="companyDeleteForm"
+                                class="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700">
+                                Ya, Hapus PT
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        <script>
+            function openCompanyModal(id) {
+                const modal = document.getElementById(id);
+
+                if (!modal) {
+                    return;
+                }
+
+                modal.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeCompanyModal(id) {
+                document.getElementById(id)?.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            ['companyCreateModal', 'companyEditModal', 'companyDeleteModal'].forEach(function (id) {
+                document.getElementById(id)?.addEventListener('click', function (event) {
+                    if (event.target === this) {
+                        closeCompanyModal(id);
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeCompanyModal('companyCreateModal');
+                    closeCompanyModal('companyEditModal');
+                    closeCompanyModal('companyDeleteModal');
+                }
+            });
+        </script>
 
     @else
 

@@ -302,69 +302,8 @@
                 {{-- FILTER JENIS DATA: BUG / REQUEST --}}
                 <x-jenis-filter active="bug" />
 
-                {{-- PILIH PERUSAHAAN --}}
-                <div class="bg-white border border-slate-200 rounded-xl shadow-sm mb-3 px-4 py-3">
-
-                    <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
-
-                        <div class="lg:w-44 shrink-0">
-                            <h3 class="text-sm font-bold text-slate-900 leading-tight">Pilih Perusahaan</h3>
-                        </div>
-
-                        <form action="{{ route('siswa.testing.index') }}" method="GET" class="flex-1 min-w-0">
-                            <select name="company" onchange="this.form.submit()"
-                                class="w-full h-9 rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 px-2.5 text-xs">
-
-                                <option value="">Pilih PT</option>
-
-                                @foreach ($companies as $company)
-                                    <option value="{{ $company->id }}"
-                                        {{ $selectedCompany && $selectedCompany->id == $company->id ? 'selected' : '' }}>
-                                        {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        </form>
-
-                        <div class="flex flex-wrap gap-2 shrink-0">
-
-                            {{-- TAMBAH PT --}}
-                            <button type="button" onclick="openAddCompanyModal()"
-                                class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">
-                                <span class="text-base leading-none">+</span>
-                                Tambah PT
-                            </button>
-
-                            {{-- EDIT PT --}}
-                            <button type="button" onclick="openEditCompanyModal()"
-                                class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                                {{ $selectedCompany ? '' : 'disabled' }}>
-                                Edit PT
-                            </button>
-
-                            {{-- HAPUS PT --}}
-                            @if ($selectedCompany)
-                                <form action="{{ route('siswa.testing.company.destroy', $selectedCompany->id) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Yakin ingin menghapus PT {{ $selectedCompany->nama_pt }}? PT yang masih memiliki laporan tidak dapat dihapus.')">
-
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button type="submit"
-                                        class="inline-flex items-center justify-center h-9 px-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-100 transition">
-                                        Hapus PT
-                                    </button>
-                                </form>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-
                 {{-- DAFTAR BUG / REQUEST --}}
-                @if ($selectedCompany)
-
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
 
                         <div
                             class="px-4 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -375,21 +314,28 @@
                                 </h3>
 
                                 <p class="text-[11px] text-slate-500 mt-0.5">
-                                    {{ $selectedCompany->nama_pt }}
-                                    ({{ strtoupper($selectedCompany->singkatan) }})
+                                    @if ($selectedCompany)
+                                        {{ $selectedCompany->nama_pt }}
+                                        ({{ strtoupper($selectedCompany->singkatan) }})
+                                    @else
+                                        Menampilkan Bug / Request dari semua PT.
+                                    @endif
                                 </p>
                             </div>
 
-                            <a href="{{ route('siswa.testing.create', ['company' => $selectedCompany->id]) }}"
+                            <a href="{{ route('siswa.testing.create', array_filter(['company' => $selectedCompany?->id])) }}"
                                 class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">
 
                                 <span class="text-base leading-none">+</span>
-                                Buat Bug / Request
+                                Buat Bug
                             </a>
                         </div>
 
-                        {{-- TOOLBAR: Show entries --}}
-                        <div class="sp-filter">
+                        {{-- TOOLBAR: pilih PT, status, dan jumlah data --}}
+                        <form method="GET" action="{{ route('siswa.testing.index') }}" class="sp-filter">
+
+                            <input type="hidden" name="jenis" value="bug">
+
                             <label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
                                 Show
                                 <select name="show" class="sp-select" style="min-width:56px;"
@@ -402,15 +348,53 @@
                                 </select>
                                 data
                             </label>
-                        </div>
+
+                            <label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
+                                PT
+                                <select name="company" class="sp-select" onchange="this.form.submit()">
+                                    <option value="">Semua PT</option>
+
+                                    @foreach ($companies as $company)
+                                        <option value="{{ $company->id }}"
+                                            @selected($selectedCompany && $selectedCompany->id == $company->id)>
+                                            {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </label>
+
+                            <label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
+                                Status
+                                <select name="status" class="sp-select" onchange="this.form.submit()">
+                                    <option value="">Semua Status</option>
+
+                                    @foreach ([
+                                        \App\Models\Testing::APPROVAL_PENDING => 'Menunggu Persetujuan',
+                                        \App\Models\Testing::APPROVAL_APPROVED => 'Disetujui',
+                                        \App\Models\Testing::APPROVAL_REJECTED => 'Ditolak',
+                                    ] as $value => $label)
+                                        <option value="{{ $value }}" @selected($bugStatus === $value)>
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </label>
+
+                            @if ($selectedCompany || $bugStatus !== '')
+                                <a href="{{ route('siswa.testing.index', ['jenis' => 'bug']) }}"
+                                    class="sp-reset">Reset</a>
+                            @endif
+
+                        </form>
 
                         @if ($testings->count() > 0)
 
                             <div class="overflow-x-auto">
-                                <table class="w-full min-w-[1075px] table-fixed text-left">
+                                <table class="w-full min-w-[1160px] table-fixed text-left">
 
                                     <colgroup>
                                         <col style="width:36px">
+                                        <col style="width:85px">
                                         <col style="width:95px">
                                         <col style="width:115px">
                                         <col style="width:185px">
@@ -425,7 +409,7 @@
 
                                     <thead class="bg-slate-50">
                                         <tr>
-                                            @foreach (['No', 'Modul', 'Feature', 'Penjelasan', 'Level', 'Priority', 'Bukti', 'Tester Name', 'Date Found', 'Status', 'Aksi'] as $heading)
+                                            @foreach (['No', 'PT', 'Modul', 'Feature', 'Penjelasan', 'Level', 'Priority', 'Bukti', 'Tester Name', 'Date Found', 'Status', 'Aksi'] as $heading)
                                                 <th
                                                     class="px-2 py-2 text-left text-[10px] font-bold uppercase tracking-wide text-slate-500 whitespace-nowrap">
                                                     {{ $heading }}
@@ -441,6 +425,15 @@
 
                                                 <td class="px-2 py-2 text-[11px] font-semibold text-slate-600">
                                                     {{ $testings->firstItem() + $loop->index }}
+                                                </td>
+
+                                                {{-- PT ASAL TEMUAN --}}
+                                                <td class="px-2 py-2">
+                                                    <span
+                                                        class="inline-flex px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-slate-100 text-slate-600 whitespace-nowrap"
+                                                        title="{{ $testing->testingCompany->nama_pt ?? '-' }}">
+                                                        {{ $testing->testingCompany->singkatan ?? '-' }}
+                                                    </span>
                                                 </td>
 
                                                 <td class="px-2 py-2 text-[11px] text-slate-700 break-words">
@@ -591,7 +584,7 @@
                             </div>
 
                             <x-compact-pager :paginator="$testings" noun="Bug / Request" />
-                        @else
+                        @elseif ($selectedCompany)
                             {{-- DATA KOSONG --}}
                             <div class="px-5 py-10 text-center">
 
@@ -615,154 +608,42 @@
 
                                 <a href="{{ route('siswa.testing.create', ['company' => $selectedCompany->id]) }}"
                                     class="inline-flex mt-4 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
-                                    + Buat Bug / Request
+                                    + Buat Bug
                                 </a>
                             </div>
 
-                        @endif
-                    </div>
-                @else
-                    {{-- BELUM PILIH PT --}}
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm px-5 py-10 text-center">
+                        @else
+                        {{-- BELUM ADA DATA SAMA SEKALI --}}
+                        <div class="px-5 py-10 text-center">
 
-                        <div
-                            class="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
-                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M3 7h18M5 7V5a2 2 0 012-2h10a2 2 0 012 2v2M5 7v12a2 2 0 002 2h10a2 2 0 002-2V7" />
-                            </svg>
+                            <div
+                                class="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M3 7h18M5 7V5a2 2 0 012-2h10a2 2 0 012 2v2M5 7v12a2 2 0 002 2h10a2 2 0 002-2V7" />
+                                </svg>
+                            </div>
+
+                            <h4 class="mt-3 text-sm font-bold text-slate-700">
+                                Belum ada Bug / Request
+                            </h4>
+
+                            <p class="text-xs text-slate-400 mt-1">
+                                Belum ada temuan bug atau request perbaikan dari kelompok
+                                {{ auth()->user()->kelompok }}. Klik Buat Bug untuk menambahkan
+                                temuan baru.
+                            </p>
+
+                            <a href="{{ route('siswa.testing.create', array_filter(['company' => $selectedCompany?->id])) }}"
+                                class="inline-flex mt-4 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
+                                + Buat Bug
+                            </a>
                         </div>
-
-                        <h4 class="mt-3 text-sm font-bold text-slate-700">
-                            Pilih perusahaan terlebih dahulu
-                        </h4>
-
-                        <p class="text-xs text-slate-400 mt-1">
-                            Pilih PT pada dropdown untuk melihat daftar Bug / Request.
-                        </p>
-                    </div>
-
-                @endif
+                    @endif
+                </div>
             </section>
         </main>
-    </div>
-
-    {{-- MODAL TAMBAH PT --}}
-    <div id="addCompanyModal" class="fixed inset-0 z-50 hidden bg-slate-950/50 backdrop-blur-sm p-4">
-
-        <div class="min-h-full flex items-center justify-center">
-            <div class="modal-box w-full max-w-md bg-white rounded-2xl shadow-2xl p-5">
-
-                <div class="flex items-center justify-between mb-5">
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Tambah PT</h3>
-                        <p class="text-xs text-slate-500 mt-1">Tambahkan perusahaan baru.</p>
-                    </div>
-
-                    <button type="button" onclick="closeAddCompanyModal()"
-                        class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
-                        ×
-                    </button>
-                </div>
-
-                <form action="{{ route('siswa.testing.company.store') }}" method="POST">
-                    @csrf
-
-                    <div class="mb-4">
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">
-                            Nama PT
-                        </label>
-
-                        <input type="text" name="nama_pt" required placeholder="Contoh: PT Mitra Inovasi Unggul"
-                            class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-sm">
-                    </div>
-
-                    <div class="mb-5">
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">
-                            Singkatan
-                        </label>
-
-                        <input type="text" name="singkatan" maxlength="20" required placeholder="Contoh: MIU"
-                            class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-sm">
-                    </div>
-
-                    <div class="flex justify-end gap-2">
-                        <button type="button" onclick="closeAddCompanyModal()"
-                            class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 text-sm font-semibold">
-                            Batal
-                        </button>
-
-                        <button type="submit"
-                            class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
-                            Simpan PT
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    {{-- MODAL EDIT PT --}}
-    <div id="editCompanyModal" class="fixed inset-0 z-50 hidden bg-slate-950/50 backdrop-blur-sm p-4">
-
-        <div class="min-h-full flex items-center justify-center">
-            <div class="modal-box w-full max-w-md bg-white rounded-2xl shadow-2xl p-5">
-
-                <div class="flex items-center justify-between mb-5">
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Edit PT</h3>
-                        <p class="text-xs text-slate-500 mt-1">
-                            Perbaiki nama atau singkatan perusahaan.
-                        </p>
-                    </div>
-
-                    <button type="button" onclick="closeEditCompanyModal()"
-                        class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
-                        ×
-                    </button>
-                </div>
-
-                @if ($selectedCompany)
-                    <form action="{{ route('siswa.testing.company.update', $selectedCompany->id) }}" method="POST">
-
-                        @csrf
-                        @method('PUT')
-
-                        <div class="mb-4">
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">
-                                Nama PT
-                            </label>
-
-                            <input type="text" name="nama_pt" value="{{ $selectedCompany->nama_pt }}" required
-                                class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-sm">
-                        </div>
-
-                        <div class="mb-5">
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">
-                                Singkatan
-                            </label>
-
-                            <input type="text" name="singkatan" value="{{ $selectedCompany->singkatan }}"
-                                maxlength="20" required
-                                class="w-full rounded-lg border-slate-300 focus:border-blue-500 focus:ring-blue-500 text-sm">
-                        </div>
-
-                        <div class="flex justify-end gap-2">
-                            <button type="button" onclick="closeEditCompanyModal()"
-                                class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 text-sm font-semibold">
-                                Batal
-                            </button>
-
-                            <button type="submit"
-                                class="px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600">
-                                Simpan Perubahan
-                            </button>
-                        </div>
-                    </form>
-                @endif
-            </div>
-        </div>
     </div>
 
     <x-evidence-modal />
@@ -777,57 +658,6 @@
 
             window.location.href = url.toString();
         }
-
-        // MODAL TAMBAH PT
-        function openAddCompanyModal() {
-            document.getElementById('addCompanyModal')?.classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
-        }
-
-        function closeAddCompanyModal() {
-            document.getElementById('addCompanyModal')?.classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
-        }
-
-        // MODAL EDIT PT
-        function openEditCompanyModal() {
-            const modal = document.getElementById('editCompanyModal');
-
-            if (!modal) return;
-
-            modal.classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
-        }
-
-        function closeEditCompanyModal() {
-            document.getElementById('editCompanyModal')?.classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
-        }
-
-
-        // TUTUP MODAL SAAT AREA GELAP DIKLIK
-        ['addCompanyModal', 'editCompanyModal'].forEach(function(id) {
-            const modal = document.getElementById(id);
-
-            if (modal) {
-                modal.addEventListener('click', function(event) {
-                    if (event.target !== modal) return;
-
-                    if (id === 'addCompanyModal') closeAddCompanyModal();
-                    if (id === 'editCompanyModal') closeEditCompanyModal();
-                });
-            }
-        });
-
-        // TUTUP MODAL PT DENGAN ESCAPE (MODAL BUKTI DITANGANI KOMPONEN)
-        document.addEventListener('keydown', function(event) {
-            if (event.key !== 'Escape') {
-                return;
-            }
-
-            closeAddCompanyModal();
-            closeEditCompanyModal();
-        });
     </script>
 
 </body>

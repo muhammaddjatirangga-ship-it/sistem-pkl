@@ -301,47 +301,18 @@
                             <div class="mt-2 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed whitespace-pre-line break-words">{{ $testing->laporan_testing ?: '-' }}</div>
                         </div>
 
-                        {{-- BUKTI --}}
+                        {{-- BUKTI: dibuka lewat modal pratinjau, sama seperti di tabel --}}
                         @if ($testing->bukti)
-                            @php
-                                $buktiUrl = asset('storage/'.$testing->bukti);
-                                $extension = strtolower(pathinfo($testing->bukti, PATHINFO_EXTENSION));
-                            @endphp
-
                             <div class="px-6 pb-6">
                                 <p class="text-xs font-semibold uppercase text-slate-400">
                                     Bukti Screenshot / Video
                                 </p>
 
-                                @if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif']))
-                                    {{-- BUKTI GAMBAR --}}
-                                    <div class="mt-3">
-                                        <a href="{{ $buktiUrl }}" target="_blank" rel="noopener noreferrer">
-                                            <img src="{{ $buktiUrl }}"
-                                                alt="Bukti Testing"
-                                                class="max-w-full max-h-96 rounded-xl border border-slate-200 object-contain"
-                                                onerror="this.style.display='none'">
-                                        </a>
-                                    </div>
-                                @elseif (in_array($extension, ['mp4', 'webm', 'mov']))
-                                    {{-- BUKTI VIDEO --}}
-                                    <video controls preload="metadata"
-                                        class="mt-3 w-full max-w-2xl max-h-96 rounded-xl bg-black">
-
-                                        <source src="{{ $buktiUrl }}">
-
-                                        Browser tidak mendukung video ini.
-                                    </video>
-                                @else
-                                    {{-- FILE LAIN --}}
-                                    <a href="{{ $buktiUrl }}"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="mt-3 inline-flex px-4 py-2 rounded-xl bg-blue-50 text-blue-700 text-sm font-semibold hover:bg-blue-100">
-
-                                        Buka File Bukti
-                                    </a>
-                                @endif
+                                <button type="button"
+                                    data-evidence-url="{{ asset('storage/'.$testing->bukti) }}"
+                                    class="js-view-evidence mt-3 text-sm font-semibold text-blue-600 hover:text-blue-800">
+                                    Lihat Bukti
+                                </button>
                             </div>
                         @else
                             <div class="px-6 pb-6">
@@ -380,6 +351,8 @@
         </main>
 
     </div>
+
+    <x-evidence-modal />
 
 </body>
 
