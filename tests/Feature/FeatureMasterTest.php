@@ -5,6 +5,7 @@ use App\Models\Order;
 use App\Models\User;
 use Database\Seeders\FeatureSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 
 uses(RefreshDatabase::class);
 
@@ -22,7 +23,8 @@ test('PM dapat melihat daftar feature dan dropdown feature pada buat order', fun
         ->assertOk()
         ->assertSee('Master Feature')
         ->assertSee('Button Submit')
-        ->assertSee('Print Data')
+        ->assertSee('Show')
+        ->assertDontSee('/pembimbing/features/print', false)
         ->assertSee('Tambah Data');
 
     $this->actingAs($pm)
@@ -34,7 +36,7 @@ test('PM dapat melihat daftar feature dan dropdown feature pada buat order', fun
         ->assertDontSee('Lainnya (Other)')
         ->assertDontSee('Lihat Daftar')
         ->assertDontSee('Tambah Baru')
-        ->assertDontSee(route('pembimbing.features.print'));
+        ->assertDontSee('/pembimbing/features/print', false);
 });
 
 test('dropdown feature langsung berisi feature bawaan tanpa menjalankan seeder', function () {
@@ -171,38 +173,40 @@ test('dropdown feature pada edit order tetap memuat feature lama yang belum ada 
         ->assertDontSee('Lainnya (Other)')
         ->assertDontSee('Lihat Daftar')
         ->assertDontSee('Tambah Baru')
-        ->assertDontSee(route('pembimbing.features.print'));
+        ->assertDontSee('/pembimbing/features/print', false);
 });
 
-test('halaman print data feature menampilkan daftar feature', function () {
-    $pm = User::factory()->pembimbing()->create();
-
-    Feature::create(['nama' => 'Form Input']);
-
-    $this->actingAs($pm)
-        ->get(route('pembimbing.features.print'))
-        ->assertOk()
-        ->assertSee('Daftar Master Feature')
-        ->assertSee('Form Input');
+test('halaman print data feature sudah tidak tersedia', function () {
+    expect(Route::has('pembimbing.features.print'))->toBeFalse();
 });
 
-test('paginasi feature mendukung semua data dan jumlah other', function () {
+test('paginasi feature memakai pilihan show 5 sampai 50', function () {
     $pm = User::factory()->pembimbing()->create();
-
-    $featureBawaan = Feature::count();
 
     Feature::factory()->count(12)->create();
 
-    $this->actingAs($pm)
-        ->get(route('pembimbing.features.index', ['show' => 'all']))
-        ->assertOk()
-        ->assertViewHas(
-            'features',
-            fn ($features) => $features->total() === $featureBawaan + 12 && $features->perPage() === $featureBawaan + 12
-        );
+    foreach ([5, 10, 25, 50] as $jumlah) {
+        $this->actingAs($pm)
+            ->get(route('pembimbing.features.index', ['show' => (string) $jumlah]))
+            ->assertOk()
+            ->assertViewHas('features', fn ($features) => $features->perPage() === $jumlah);
+    }
 
+    // Pilihan lama (all/other) tidak lagi dikenali dan jatuh ke default 10.
     $this->actingAs($pm)
         ->get(route('pembimbing.features.index', ['show' => 'other', 'jumlah' => 5]))
         ->assertOk()
-        ->assertViewHas('features', fn ($features) => $features->perPage() === 5);
+        ->assertViewHas('features', fn ($features) => $features->perPage() === 10);
+});
+
+test('PM dapat menghapus data feature', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $feature = Feature::create(['nama' => 'Feature Sementara']);
+
+    $this->actingAs($pm)
+        ->delete(route('pembimbing.features.destroy', $feature))
+        ->assertRedirect()
+        ->assertSessionHas('success');
+
+    expect(Feature::whereKey($feature->id)->exists())->toBeFalse();
 });

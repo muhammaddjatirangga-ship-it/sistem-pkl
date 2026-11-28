@@ -15,7 +15,7 @@ class FeatureController extends Controller
     /**
      * Pilihan jumlah data per halaman.
      */
-    private const PER_PAGE_OPTIONS = [10, 25, 50];
+    private const PER_PAGE_OPTIONS = [5, 10, 25, 50];
 
     /**
      * Daftar master feature (view list) beserta pencarian dan paginasi.
@@ -25,7 +25,7 @@ class FeatureController extends Controller
         $cari = trim((string) $request->input('cari', ''));
         $show = (string) $request->input('show', '10');
 
-        $perPage = $this->resolvePerPage($show, $request);
+        $perPage = $this->resolvePerPage($show);
 
         $query = Feature::query()
             ->withCount('orders')
@@ -34,10 +34,6 @@ class FeatureController extends Controller
             })
             ->orderBy('urutan')
             ->orderBy('id');
-
-        if ($perPage === 'all') {
-            $perPage = max(1, (clone $query)->count());
-        }
 
         $features = $query->paginate($perPage)->withQueryString();
 
@@ -102,37 +98,17 @@ class FeatureController extends Controller
     }
 
     /**
-     * Halaman cetak daftar feature.
+     * Hapus data feature.
      */
-    public function print(Request $request): View
+    public function destroy(Feature $feature): RedirectResponse
     {
-        $cari = trim((string) $request->input('cari', ''));
+        $feature->delete();
 
-        $features = Feature::query()
-            ->withCount('orders')
-            ->when($cari !== '', function ($builder) use ($cari) {
-                $builder->where('nama', 'like', "%{$cari}%");
-            })
-            ->orderBy('urutan')
-            ->orderBy('id')
-            ->get();
-
-        return view('pembimbing.features.print', [
-            'features' => $features,
-            'cari' => $cari,
-        ]);
+        return back()->with('success', 'Feature berhasil dihapus.');
     }
 
-    private function resolvePerPage(string $show, Request $request): int|string
+    private function resolvePerPage(string $show): int
     {
-        if ($show === 'all') {
-            return 'all';
-        }
-
-        if ($show === 'other') {
-            return max(1, min(500, $request->integer('jumlah', 10)));
-        }
-
         if (in_array($show, array_map('strval', self::PER_PAGE_OPTIONS), true)) {
             return (int) $show;
         }

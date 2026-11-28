@@ -253,9 +253,6 @@ Route::middleware('auth')->group(function () {
             ->name('pembimbing.modul.destroy');
 
         // MASTER FEATURE
-        Route::get('/pembimbing/features/print', [PembimbingFeatureController::class, 'print'])
-            ->name('pembimbing.features.print');
-
         Route::get('/pembimbing/features', [PembimbingFeatureController::class, 'index'])
             ->name('pembimbing.features.index');
 
@@ -264,6 +261,9 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/pembimbing/features/{feature}', [PembimbingFeatureController::class, 'update'])
             ->name('pembimbing.features.update');
+
+        Route::delete('/pembimbing/features/{feature}', [PembimbingFeatureController::class, 'destroy'])
+            ->name('pembimbing.features.destroy');
     });
 
     // =====================================================
