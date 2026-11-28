@@ -677,3 +677,40 @@
         padding: 32px 44px;
     }
 }
+/* =========================================================
+   PANEL RIWAYAT: area scroll dengan tinggi tetap
+   Dipakai di detail order (update progress & weekly meeting)
+   dan rincian push pada dashboard PM.
+========================================================= */
+
+.riwayat-scroll {
+    max-height: 8rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.riwayat-scroll--pendek {
+    max-height: 7rem;
+}
+
+.riwayat-scroll,
+.riwayat-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.riwayat-scroll::-webkit-scrollbar,
+.riwayat-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.riwayat-scroll::-webkit-scrollbar-thumb,
+.riwayat-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+}
+
+.riwayat-scroll::-webkit-scrollbar-track,
+.riwayat-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}

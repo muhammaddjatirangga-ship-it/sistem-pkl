@@ -4,12 +4,18 @@ namespace App\Http\Controllers\Pembimbing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Laporan;
-use App\Models\Testing;
+use App\Models\Order;
+use App\Models\OrderProgressLog;
 use App\Models\SaranPerbaikan;
+use App\Models\Testing;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
         $laporan = Laporan::whereHas('user', function ($query) {
             $query->where('role', 'siswa');
@@ -33,15 +39,98 @@ class DashboardController extends Controller
             ->with('user')
             ->latest('tanggal')
             ->latest('id')
-            ->take(5)
+            ->take(3)
             ->get();
+
+        // Beban kerja programmer: jumlah order Ongoing per programmer,
+        // diurutkan dari yang paling banyak agar mudah dibandingkan.
+        $programmerWorkload = User::query()
+            ->where('role', 'programmer')
+            ->withCount([
+                'ordersAssigned as ongoing_orders_count' => fn ($query) => $query
+                    ->where('status', Order::STATUS_ONGOING),
+                'ordersAssigned as total_orders_count',
+            ])
+            ->orderByDesc('ongoing_orders_count')
+            ->orderBy('name')
+            ->get();
+
+        $totalOngoingOrders = (int) $programmerWorkload->sum('ongoing_orders_count');
+        $maxOngoingOrders = (int) $programmerWorkload->max('ongoing_orders_count');
+
+        // Aktivitas push: setiap programmer yang mengubah status order menjadi
+        // Done Commit & Push meninggalkan satu baris OrderProgressLog. Satu
+        // order dihitung satu push per tanggal, walau statusnya di-push lebih
+        // dari sekali. Kartu dashboard memakai tanggal terpilih (default hari
+        // ini).
+        $tanggalPush = $this->resolveTanggalPush($request);
+
+        $pushTanggal = OrderProgressLog::query()
+            ->with('order:id,no_order,modul,feature')
+            ->where('status', Order::STATUS_COMMIT)
+            ->whereDate('created_at', $tanggalPush)
+            ->whereHas('user', fn ($query) => $query->where('role', 'programmer'))
+            ->latest('created_at')
+            ->get()
+            ->groupBy('user_id')
+            ->map(fn ($logs) => $logs->unique('order_id')->values());
+
+        $programmerPush = $programmerWorkload
+            ->map(function (User $programmer) use ($pushTanggal): array {
+                $logs = $pushTanggal->get($programmer->id, collect());
+
+                return [
+                    'nama' => $programmer->name,
+                    'total' => $logs->count(),
+                    'orders' => $logs->map(fn (OrderProgressLog $log): array => [
+                        'id' => $log->order_id,
+                        'no_order' => $log->order?->no_order ?? '-',
+                        'modul' => $log->order?->modul ?? '-',
+                        'feature' => $log->order?->feature ?? '-',
+                        'waktu' => $log->created_at?->format('H:i') ?? '-',
+                    ])->values()->all(),
+                ];
+            })
+            ->sortByDesc('total')
+            ->values();
+
+        $totalPushHariIni = (int) $programmerPush->sum('total');
+        $labelTanggalPush = $tanggalPush->translatedFormat('d M Y');
+        $tanggalPushTerpilih = $tanggalPush->toDateString();
+        $tanggalPushMaks = today()->toDateString();
+        $pushHariIni = $tanggalPush->isToday();
 
         return view('dashboard.pembimbing', compact(
             'totalLaporan',
             'totalTesting',
             'totalSaran',
             'totalAktivitas',
-            'laporanTerbaru'
+            'laporanTerbaru',
+            'programmerWorkload',
+            'totalOngoingOrders',
+            'maxOngoingOrders',
+            'programmerPush',
+            'totalPushHariIni',
+            'labelTanggalPush',
+            'tanggalPushTerpilih',
+            'tanggalPushMaks',
+            'pushHariIni'
         ));
+    }
+
+    /**
+     * Tanggal yang dipakai kartu aktivitas push (default hari ini).
+     */
+    private function resolveTanggalPush(Request $request): Carbon
+    {
+        $validated = $request->validate([
+            'tanggal' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        if (empty($validated['tanggal'])) {
+            return today();
+        }
+
+        return Carbon::createFromFormat('Y-m-d', $validated['tanggal'])->startOfDay();
     }
 }

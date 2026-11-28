@@ -206,7 +206,7 @@
                 </form>
             @endif
 
-            <div class="px-4 py-3 space-y-3 {{ $statusRoute ? 'border-t border-slate-100' : '' }}">
+            <div class="riwayat-scroll px-4 py-3 pr-3 space-y-3 {{ $statusRoute ? 'border-t border-slate-100' : '' }}">
                 @forelse ($order->progressLogs as $log)
                     @php
                         $logClass = match ($log->status) {
@@ -263,7 +263,7 @@
                 <h3 class="text-sm font-bold text-slate-900">Riwayat Weekly Meeting</h3>
             </div>
 
-            <div class="px-4 py-3 text-sm text-slate-600">
+            <div class="riwayat-scroll riwayat-scroll--pendek px-4 py-3 pr-3 text-sm text-slate-600">
                 @if ($order->weeklyMeetings->isNotEmpty())
                     <ul class="space-y-1.5">
                         @foreach ($order->weeklyMeetings->sortByDesc('agenda_date') as $meeting)

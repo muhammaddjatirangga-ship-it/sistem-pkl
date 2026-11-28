@@ -571,7 +571,8 @@
 
                                 <div class="space-y-3">
                                     @foreach ($laporanTerbaru as $laporan)
-                                        <div class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-200 hover:bg-blue-50/40 transition">
+                                        <a href="{{ route('siswa.laporan.show', $laporan) }}"
+                                            class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-200 hover:bg-blue-50/40 focus:outline-none focus:ring-2 focus:ring-blue-200 transition">
                                             <div class="min-w-0 flex-1">
                                                 <h4 class="text-sm font-semibold text-slate-800 truncate">
                                                     {{ $laporan->judul }}
@@ -585,7 +586,7 @@
                                                     {{ $laporan->tanggal?->format('d M Y') }}
                                                 </p>
                                             </div>
-                                        </div>
+                                        </a>
                                     @endforeach
                                 </div>
 

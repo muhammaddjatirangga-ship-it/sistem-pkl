@@ -206,8 +206,8 @@
 
                     <div class="space-y-3">
                         @foreach ($deadlineTerdekat as $order)
-                            <div
-                                class="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-200 hover:bg-blue-50/40 transition">
+                            <a href="{{ route('programmer.orders.show', $order) }}"
+                                class="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-200 hover:bg-blue-50/40 focus:outline-none focus:ring-2 focus:ring-blue-200 transition">
 
                                 <div class="min-w-0">
                                     <p class="text-sm font-semibold text-blue-700">{{ $order->no_order }}</p>
@@ -227,7 +227,7 @@
                                     </span>
                                 </div>
 
-                            </div>
+                            </a>
                         @endforeach
                     </div>
 

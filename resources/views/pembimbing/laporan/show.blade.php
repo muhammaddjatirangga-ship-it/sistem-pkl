@@ -48,6 +48,26 @@
                 transform: none;
             }
         }
+
+        /* Riwayat catatan PM: kotak scroll dengan tinggi tetap */
+        .catatan-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .catatan-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .catatan-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        .catatan-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
     </style>
 </head>
 
@@ -465,8 +485,12 @@
 
                             </div>
 
+                    @php
+                        $penggunaRiwayat = Auth::user();
+                        $tinggiRiwayat = $penggunaRiwayat?->role === 'pembimbing' ? 'max-h-56' : 'max-h-96';
+                    @endphp
 
-                            <div class="space-y-4">
+                            <div class="catatan-scroll space-y-4 overflow-y-auto pr-1 {{ $tinggiRiwayat }}">
 
                                 @foreach ($semuaCatatan as $catatan)
 

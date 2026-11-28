@@ -16,6 +16,10 @@
 
     <style>
 
+        [x-cloak] {
+            display: none !important;
+        }
+
         /* =========================================================
            ANIMASI DASHBOARD
         ========================================================= */
@@ -716,113 +720,369 @@
                 </a>
 
             </div>
-
-
-
             <!-- =================================================
-                 LAPORAN TERBARU
+                 LAPORAN TERBARU + BEBAN PROGRAMMER
             ================================================== -->
 
-            <div
-                class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden dashboard-enter">
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start mb-6">
 
+                <!-- LAPORAN TERBARU -->
+                <div class="dashboard-enter xl:col-span-2 bg-white border border-slate-200 rounded-2xl shadow-sm">
 
-                <!-- HEADER -->
+                    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
 
-                <div
-                    class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Laporan Terbaru</h3>
+                            <p class="text-xs text-slate-500 mt-1">Aktivitas laporan PKL terakhir</p>
+                        </div>
 
+                        <a href="{{ route('pembimbing.laporan.index') }}"
+                            class="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 hover:gap-2 transition-all">
+                            Lihat Semua
 
-                    <div>
-
-                        <h3
-                            class="text-base font-bold text-slate-900">
-
-                            Laporan Terbaru
-
-                        </h3>
-
-
-                        <p
-                            class="text-xs text-slate-500 mt-1">
-
-                            Aktivitas laporan PKL terbaru dari tester
-
-                        </p>
-
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
                     </div>
 
+                    <div class="p-5">
 
-                    <a
-                        href="{{ route('pembimbing.laporan.index') }}"
-                        class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition">
+                        @forelse ($laporanTerbaru as $laporan)
 
-                        Lihat Semua
+                            <a href="{{ route('pembimbing.laporan.show', $laporan) }}"
+                                class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-200 hover:bg-blue-50/40 focus:outline-none focus:ring-2 focus:ring-blue-200 transition {{ $loop->last ? '' : 'mb-3' }}">
 
-                        <i
-                            class="fa-solid fa-chevron-right text-xs">
-                        </i>
+                                <div class="min-w-0 flex-1">
+                                    <h4 class="text-sm font-semibold text-slate-800 truncate">
+                                        {{ $laporan->judul ?? 'Laporan PKL' }}
+                                    </h4>
 
-                    </a>
+                                    <p class="text-sm text-slate-500 mt-1 truncate">
+                                        {{ \Illuminate\Support\Str::limit($laporan->kegiatan ?? 'Tidak ada deskripsi kegiatan.', 90) }}
+                                    </p>
 
-                </div>
+                                    <p class="text-xs text-slate-400 mt-1">
+                                        {{ $laporan->tanggal ? \Carbon\Carbon::parse($laporan->tanggal)->translatedFormat('d M Y') : '-' }}
+                                        <span class="text-slate-300">&middot;</span>
+                                        {{ $laporan->user->name ?? 'Tester' }}
+                                    </p>
+                                </div>
+                            </a>
+                        @empty
 
+                            <div class="py-10 text-center">
+                                <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-400 flex items-center justify-center">
+                                    <i class="fa-regular fa-folder-open text-xl"></i>
+                                </div>
 
+                                <h4 class="mt-3 text-sm font-semibold text-slate-700">Belum ada laporan</h4>
 
-              
-                <!-- DAFTAR LAPORAN TERBARU -->
-
-                <div class="p-5">
-
-                    @forelse ($laporanTerbaru as $laporan)
-
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-b border-slate-100 last:border-b-0">
-
-                            <div class="min-w-0">
-                                <h4 class="font-semibold text-slate-800">
-                                    {{ $laporan->judul ?? 'Laporan PKL' }}
-                                </h4>
-
-                                <p class="text-sm text-slate-500 mt-1">
-                                    {{ $laporan->user->name ?? 'Tester' }}
-                                </p>
-
-                                <p class="text-sm text-slate-600 mt-2">
-                                    {{ \Illuminate\Support\Str::limit($laporan->kegiatan ?? 'Tidak ada deskripsi kegiatan.', 120) }}
+                                <p class="text-xs text-slate-500 mt-1">
+                                    Laporan dari tester bimbingan kamu akan tampil di sini.
                                 </p>
                             </div>
+                        @endforelse
 
-                            <div class="text-sm text-slate-400 shrink-0">
-                                 {{ $laporan->tanggal ? \Carbon\Carbon::parse($laporan->tanggal)->translatedFormat('d M Y') : '-' }}
-                            </div>
-
-                        </div>
-
-                    @empty
-
-                        <div class="py-10 sm:py-12 text-center">
-                            <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center">
-                                <i class="fa-regular fa-folder-open text-2xl"></i>
-                            </div>
-
-                            <h4 class="mt-4 text-sm font-semibold text-slate-700">
-                                Belum Ada Laporan Masuk
-                            </h4>
-
-                            <p class="text-xs text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
-                                Laporan harian atau catatan aktivitas dari tester bimbingan kamu akan tampil di bagian ini.
-                            </p>
-                        </div>
-
-                    @endforelse
-
+                    </div>
                 </div>
+
+                <!-- BEBAN PROGRAMMER -->
+                <div class="dashboard-enter bg-white border border-slate-200 rounded-2xl shadow-sm">
+
+                    <div class="px-5 py-4 border-b border-slate-200">
+                        <h3 class="text-base font-bold text-slate-900">Jumlah Total Order Programmer</h3>
+                        <p class="text-xs text-slate-500 mt-1">Distribusi order yang sedang dikerjakan</p>
+                    </div>
+
+                    <div class="p-5">
+
+                        <div class="flex items-center gap-3 p-4 rounded-xl bg-slate-50 border border-slate-100">
+
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+
+                            <div>
+                                <p class="text-xs text-slate-500">Total Order Ongoing</p>
+                                <p class="text-xl font-bold text-slate-900 leading-tight">{{ $totalOngoingOrders }}</p>
+                            </div>
+                        </div>
+
+                        @php
+                            $avatarColors = ['bg-blue-500', 'bg-purple-500', 'bg-teal-500', 'bg-amber-500', 'bg-rose-500'];
+                        @endphp
+
+                        @if ($programmerWorkload->isEmpty())
+
+                            <div class="py-8 text-center">
+                                <p class="text-sm font-medium text-slate-700">Belum ada programmer</p>
+                                <p class="text-xs text-slate-500 mt-1">Data akan tampil setelah akun programmer dibuat.</p>
+                            </div>
+                        @else
+
+                            <div class="mt-4 space-y-3">
+                                @foreach ($programmerWorkload as $programmer)
+                                    @php
+                                        $ongoing = (int) $programmer->ongoing_orders_count;
+                                        $barPercent = $maxOngoingOrders > 0
+                                            ? (int) round($ongoing / $maxOngoingOrders * 100)
+                                            : 0;
+                                        $inisial = \Illuminate\Support\Str::of($programmer->name)
+                                            ->explode(' ')
+                                            ->filter()
+                                            ->take(2)
+                                            ->map(fn (string $bagian): string => \Illuminate\Support\Str::substr($bagian, 0, 1))
+                                            ->implode('');
+                                    @endphp
+
+                                    <div class="flex items-center gap-3">
+
+                                        <span class="w-9 h-9 shrink-0 rounded-full text-white text-xs font-bold uppercase flex items-center justify-center {{ $avatarColors[$loop->index % count($avatarColors)] }}">
+                                            {{ $inisial }}
+                                        </span>
+
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-slate-800 truncate">
+                                                {{ $programmer->name }}
+                                            </p>
+
+                                            <div class="mt-1.5 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                                <div class="h-full rounded-full {{ $ongoing > 0 ? 'bg-blue-500' : 'bg-transparent' }}"
+                                                    style="width: {{ $barPercent }}%"></div>
+                                            </div>
+                                        </div>
+
+                                        <span class="text-sm font-medium text-slate-700 shrink-0 whitespace-nowrap {{ $ongoing > 0 ? '' : 'text-slate-400' }}">
+                                            {{ $ongoing }} Order
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                    </div>
+                </div>
+
+            </div>
+
 
 
 
             <!-- =================================================
                  FOOTER
             ================================================== -->
+
+            <!-- =================================================
+                 AKTIVITAS PUSH PROGRAMMER
+            ================================================== -->
+
+            <div class="dashboard-enter bg-white border border-slate-200 rounded-2xl shadow-sm mb-6">
+
+                <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Aktivitas Push Programmer</h3>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Jumlah order yang di-push (Done Commit &amp; Push) per programmer, 1 order dihitung 1 push &middot; {{ $labelTanggalPush }}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+
+                        <form method="GET" action="{{ route('pembimbing.dashboard') }}"
+                            class="flex items-center gap-1.5">
+
+                            <label for="tanggal-push" class="sr-only">Tanggal</label>
+
+                            <input type="date" id="tanggal-push" name="tanggal"
+                                value="{{ $tanggalPushTerpilih }}" max="{{ $tanggalPushMaks }}"
+                                class="h-8 rounded-lg border border-slate-300 px-2 text-xs text-slate-700 focus:border-indigo-500 focus:ring-indigo-500">
+
+                            <button type="submit"
+                                class="h-8 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700">
+                                Lihat
+                            </button>
+                        </form>
+
+                        <span
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                            <i class="fa-solid fa-code-branch"></i>
+                            {{ $totalPushHariIni }} push
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="p-5">
+
+                    @if ($programmerPush->isEmpty())
+
+                        <div class="py-8 text-center">
+                            <p class="text-sm font-medium text-slate-700">Belum ada programmer</p>
+                            <p class="text-xs text-slate-500 mt-1">Data push akan tampil setelah akun programmer dibuat.</p>
+                        </div>
+                    @else
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                            @foreach ($programmerPush as $push)
+                                @php
+                                    $inisialPush = \Illuminate\Support\Str::of($push['nama'])
+                                        ->explode(' ')
+                                        ->filter()
+                                        ->take(2)
+                                        ->map(fn (string $bagian): string => \Illuminate\Support\Str::substr($bagian, 0, 1))
+                                        ->implode('');
+                                    $punyaPush = $push['total'] > 0;
+                                @endphp
+
+                                <div x-data="{
+                                    open: false,
+                                    cari: '',
+                                    cocok(haystack) {
+                                        const kata = this.cari.trim().toLowerCase();
+
+                                        return kata === '' || haystack.includes(kata);
+                                    },
+                                    hasilKosong() {
+                                        return [...this.$refs.daftar.querySelectorAll('[data-cari]')]
+                                            .every((baris) => !this.cocok(baris.dataset.cari));
+                                    },
+                                }">
+
+                                    <div
+                                        @if ($punyaPush) @click="open = true" role="button" tabindex="0"
+                                            @keydown.enter="open = true" @keydown.space.prevent="open = true" @endif
+                                        class="flex items-center gap-3 p-3 rounded-xl border transition {{ $punyaPush ? 'border-indigo-100 bg-indigo-50/40 cursor-pointer hover:border-indigo-300 hover:shadow-sm' : 'border-slate-200 bg-slate-50' }}">
+
+                                        <span
+                                            class="w-9 h-9 shrink-0 rounded-full text-white text-xs font-bold uppercase flex items-center justify-center {{ $punyaPush ? 'bg-indigo-500' : 'bg-slate-400' }}">
+                                            {{ $inisialPush }}
+                                        </span>
+
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-slate-800 truncate">
+                                                {{ $push['nama'] }}
+                                            </p>
+                                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                                {{ $punyaPush
+                                                    ? ($pushHariIni ? 'Sudah push hari ini' : 'Sudah push pada tanggal ini')
+                                                    : ($pushHariIni ? 'Belum ada push hari ini' : 'Belum ada push pada tanggal ini') }}
+                                            </p>
+                                            @if ($punyaPush)
+                                                <p class="text-[11px] font-semibold text-indigo-600 mt-1">
+                                                    Klik untuk lihat rincian
+                                                </p>
+                                            @endif
+                                        </div>
+
+                                        <span
+                                            class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full {{ $punyaPush ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200 text-slate-500' }}">
+                                            {{ $push['total'] }} push
+                                        </span>
+
+                                    </div>
+
+                                    @if ($punyaPush)
+
+                                        <div x-show="open" x-cloak
+                                            x-effect="document.body.classList.toggle('overflow-hidden', open)"
+                                            @keydown.escape.window="open = false"
+                                            class="fixed inset-0 z-50 flex items-center justify-center p-4">
+
+                                            <div class="fixed inset-0 bg-slate-900/50" @click="open = false"></div>
+
+                                            <div class="relative mx-auto w-full max-w-lg max-h-[85vh] bg-white rounded-2xl shadow-xl flex flex-col overflow-hidden">
+
+                                                <div class="shrink-0 flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200">
+                                                    <div>
+                                                        <h4 class="text-base font-bold text-slate-900">
+                                                            Rincian Push - {{ $push['nama'] }}
+                                                        </h4>
+                                                        <p class="text-xs text-slate-500 mt-1">
+                                                            {{ $push['total'] }} order di-push &middot; {{ $labelTanggalPush }}
+                                                        </p>
+                                                    </div>
+
+                                                    <button type="button" @click="open = false"
+                                                        class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center">
+                                                        <i class="fa-solid fa-xmark"></i>
+                                                    </button>
+                                                </div>
+
+                                                <div class="shrink-0 px-5 py-3 border-b border-slate-200">
+                                                    <input type="search" x-model="cari"
+                                                        aria-label="Cari order"
+                                                        placeholder="Cari no order, modul, atau feature..."
+                                                        class="w-full h-9 rounded-lg border border-slate-300 px-3 text-xs text-slate-700 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-indigo-500">
+                                                </div>
+
+                                                <div x-ref="daftar"
+                                                    class="riwayat-scrollbar flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-slate-100">
+
+                                                    @foreach ($push['orders'] as $pushOrder)
+                                                        <a href="{{ route('pembimbing.orders.show', $pushOrder['id']) }}"
+                                                            data-cari="{{ \Illuminate\Support\Str::lower($pushOrder['no_order'].' '.$pushOrder['modul'].' '.$pushOrder['feature']) }}"
+                                                            x-show="cocok($el.dataset.cari)"
+                                                            class="flex items-start gap-3 px-5 py-3 hover:bg-slate-50">
+
+                                                            <div class="flex-1 min-w-0">
+                                                                <p class="text-sm font-semibold text-slate-800">
+                                                                    {{ $pushOrder['no_order'] }}
+                                                                </p>
+                                                                <p class="text-xs text-slate-500 mt-0.5 truncate">
+                                                                    {{ $pushOrder['modul'] }} &middot; {{ $pushOrder['feature'] }}
+                                                                </p>
+                                                            </div>
+
+                                                            <span
+                                                                class="shrink-0 text-[11px] font-semibold px-2 py-1 rounded-full bg-indigo-50 text-indigo-700">
+                                                                {{ $pushOrder['waktu'] }}
+                                                            </span>
+
+                                                        </a>
+                                                    @endforeach
+
+                                                    <p x-show="hasilKosong()" x-cloak
+                                                        class="px-5 py-6 text-center text-sm text-slate-500">
+                                                        Order tidak ditemukan.
+                                                    </p>
+
+                                                </div>
+
+                                                <div class="shrink-0 px-5 py-3 border-t border-slate-200 text-right">
+                                                    <button type="button" @click="open = false"
+                                                        class="h-8 rounded-lg bg-slate-100 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-200">
+                                                        Tutup
+                                                    </button>
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    @endif
+
+                                </div>
+                            @endforeach
+
+                        </div>
+                    @endif
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 FOOTER
+            ================================================== -->
+
 
             <div
                 class="mt-6 text-center">

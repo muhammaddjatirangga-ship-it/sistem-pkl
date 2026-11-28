@@ -1593,6 +1593,42 @@ test('semua halaman PM dapat dibuka tanpa error', function () {
     $this->actingAs($pm)->get(route('pembimbing.weekly.index'))->assertOk();
 });
 
+test('dashboard PM menampilkan jumlah order ongoing setiap programmer', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmerSibuk = User::factory()->programmer()->create(['name' => 'Raka Programmer']);
+    $programmerSenggang = User::factory()->programmer()->create(['name' => 'Dina Programmer']);
+
+    Order::factory()->count(2)->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmerSibuk->id,
+        'status' => Order::STATUS_ONGOING,
+    ]);
+
+    Order::factory()->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmerSibuk->id,
+        'status' => Order::STATUS_LIVE,
+    ]);
+
+    Order::factory()->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmerSenggang->id,
+        'status' => Order::STATUS_ONGOING,
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.dashboard'))
+        ->assertOk()
+        ->assertSee('Jumlah Total Order Programmer')
+        ->assertSee('Total Order Ongoing')
+        ->assertSeeInOrder([
+            'Raka Programmer',
+            '2 Order',
+            'Dina Programmer',
+            '1 Order',
+        ]);
+});
+
 test('PM dapat memfilter daftar order berdasarkan programmer', function () {
     $pm = User::factory()->pembimbing()->create();
     $programmerDipilih = User::factory()->programmer()->create(['name' => 'Programmer Pilihan']);
