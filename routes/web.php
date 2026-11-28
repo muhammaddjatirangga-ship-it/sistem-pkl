@@ -242,8 +242,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/pembimbing/weekly-meeting', [PembimbingWeeklyMeetingController::class, 'store'])
             ->name('pembimbing.weekly.store');
 
-        Route::post('/pembimbing/weekly-meeting/{weeklyMeeting}/orders/{order}/status', [PembimbingWeeklyMeetingController::class, 'updateStatus'])
-            ->name('pembimbing.weekly.status');
+        Route::post('/pembimbing/weekly-meeting/{weeklyMeeting}/orders/{order}', [PembimbingWeeklyMeetingController::class, 'updateOrder'])
+            ->name('pembimbing.weekly.update');
 
         // MASTER MODUL
         Route::post('/pembimbing/modul', [PembimbingModulController::class, 'store'])

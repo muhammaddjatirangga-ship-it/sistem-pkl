@@ -63,7 +63,7 @@
                 </a>
             </div>
 
-            {{-- FILTER: pencarian, PT, dan status --}}
+            {{-- FILTER: pencarian, PT, status, dan programmer --}}
             <form method="GET" action="{{ route('pembimbing.orders.index') }}" class="sp-filter">
 
                 <input type="hidden" name="jenis" value="bug">
@@ -96,9 +96,26 @@
                     @endforeach
                 </select>
 
+                <select name="weekly" class="sp-select" onchange="this.form.submit()">
+                    <option value="">Semua Weekly Meeting</option>
+                    <option value="belum_dibahas" @selected($weeklyFilter === 'belum_dibahas')>Belum Dibahas</option>
+                    @foreach (\App\Models\Order::weeklyStatusOptions() as $value => $label)
+                        <option value="{{ $value }}" @selected($weeklyFilter === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+
+                <select name="programmer" class="sp-select" onchange="this.form.submit()">
+                    <option value="">Semua Programmer</option>
+                    @foreach ($programmers as $programmer)
+                        <option value="{{ $programmer->id }}" @selected((string) $programmerFilter === (string) $programmer->id)>
+                            {{ $programmer->name }}
+                        </option>
+                    @endforeach
+                </select>
+
                 <button type="submit" class="sp-gobtn">Cari</button>
 
-                @if ($cari || $statusFilter || $companyFilter)
+                @if ($cari || $statusFilter || $companyFilter || $programmerFilter || $weeklyFilter)
                     <a href="{{ route('pembimbing.orders.index', ['jenis' => 'bug']) }}" class="sp-reset">Reset</a>
                 @endif
 
@@ -111,6 +128,8 @@
                 <input type="hidden" name="jenis" value="bug">
                 <input type="hidden" name="cari" value="{{ $cari }}">
                 <input type="hidden" name="status" value="{{ $statusFilter }}">
+                <input type="hidden" name="programmer" value="{{ $programmerFilter }}">
+                <input type="hidden" name="weekly" value="{{ $weeklyFilter }}">
 
                 <label class="sp-show" style="font-weight:600;color:#1e3a5f;">
                     Pilih PT
