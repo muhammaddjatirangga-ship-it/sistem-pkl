@@ -133,7 +133,9 @@ class LaporanController extends Controller
     }
 
     /**
-     * Menyimpan / memperbarui catatan pembimbing
+     * Menyimpan / memperbarui catatan pembimbing.
+     * Pembimbing hanya dapat mengubah catatannya sendiri, sedangkan super
+     * admin dapat menambah catatan baru atau mengubah catatan PM mana pun.
      */
     public function updateCatatan(Request $request, Laporan $laporan)
     {
@@ -144,8 +146,10 @@ class LaporanController extends Controller
             abort(403);
         }
 
-        // Pastikan yang mengakses adalah pembimbing
-        if (Auth::user()->role !== 'pembimbing') {
+        $user = Auth::user();
+
+        // Pastikan yang mengakses adalah pembimbing atau super admin
+        if (! $user->isSuperAdmin() && $user->role !== 'pembimbing') {
             abort(403);
         }
 
@@ -167,16 +171,28 @@ class LaporanController extends Controller
                 ->withInput();
         }
 
-        // Cek apakah pembimbing sudah memiliki catatan
-        $catatanLama = CatatanPembimbing::where('laporan_id', $laporan->id)
-            ->where('pembimbing_id', Auth::id())
-            ->first();
+        // Super admin boleh memilih catatan PM mana pun lewat catatan_id.
+        $catatanId = $user->isSuperAdmin() ? $request->integer('catatan_id') : 0;
 
-        // Simpan atau update
+        $query = CatatanPembimbing::where('laporan_id', $laporan->id);
+
+        if ($catatanId > 0) {
+            $query->whereKey($catatanId);
+        } else {
+            $query->where('pembimbing_id', $user->id);
+        }
+
+        $catatanLama = $query->first();
+
+        if ($catatanId > 0 && ! $catatanLama) {
+            abort(404);
+        }
+
+        // Simpan atau update, penulis catatan tetap pemilik catatan sebelumnya
         CatatanPembimbing::updateOrCreate(
             [
                 'laporan_id' => $laporan->id,
-                'pembimbing_id' => Auth::id(),
+                'pembimbing_id' => $catatanLama?->pembimbing_id ?? $user->id,
             ],
             [
                 'catatan' => $catatan,
@@ -194,20 +210,29 @@ class LaporanController extends Controller
     }
 
     /**
-     * Menghapus catatan milik pembimbing yang sedang login
+     * Menghapus catatan pembimbing.
+     * Super admin dapat menghapus catatan PM mana pun pada laporan ini.
      */
-    public function deleteCatatan(Laporan $laporan)
+    public function deleteCatatan(Request $request, Laporan $laporan)
     {
-        // Cari hanya catatan milik pembimbing yang sedang login
-        $catatan = CatatanPembimbing::where('laporan_id', $laporan->id)
-            ->where('pembimbing_id', Auth::id())
-            ->first();
+        $user = Auth::user();
+        $catatanId = $user->isSuperAdmin() ? $request->integer('catatan_id') : 0;
+
+        $query = CatatanPembimbing::where('laporan_id', $laporan->id);
+
+        if ($catatanId > 0) {
+            $query->whereKey($catatanId);
+        } else {
+            $query->where('pembimbing_id', $user->id);
+        }
+
+        $catatan = $query->first();
 
         // Kalau catatan tidak ditemukan
         if (! $catatan) {
             return redirect()
                 ->route('pembimbing.laporan.show', $laporan)
-                ->with('error', 'Catatan Anda tidak ditemukan.');
+                ->with('error', 'Catatan tidak ditemukan.');
         }
 
         // Hapus catatan
@@ -215,6 +240,6 @@ class LaporanController extends Controller
 
         return redirect()
             ->route('pembimbing.laporan.show', $laporan)
-            ->with('success', 'Catatan Anda berhasil dihapus.');
+            ->with('success', 'Catatan berhasil dihapus.');
     }
 }

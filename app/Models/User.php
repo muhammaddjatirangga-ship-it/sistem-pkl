@@ -42,12 +42,20 @@ class User extends Authenticatable
         return $this->hasMany(OrderComment::class);
     }
 
+    /**
+     * Role admin adalah super admin yang dapat mengakses seluruh halaman.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
     public function roleLabel(): string
     {
         return match ($this->role) {
             'pembimbing' => 'PM',
             'programmer' => 'Programmer',
-            'admin' => 'Admin',
+            'admin' => 'Super Admin',
             default => 'Tester',
         };
     }

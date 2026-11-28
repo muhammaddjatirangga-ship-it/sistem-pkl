@@ -39,16 +39,6 @@
             transform: translateX(4px);
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            .page-enter {
-                animation: none;
-            }
-
-            .menu-link:hover {
-                transform: none;
-            }
-        }
-
         /* Riwayat catatan PM: kotak scroll dengan tinggi tetap */
         .catatan-scroll {
             scrollbar-width: thin;
@@ -68,6 +58,15 @@
             background: transparent;
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            .page-enter {
+                animation: none;
+            }
+
+            .menu-link:hover {
+                transform: none;
+            }
+        }
     </style>
 </head>
 
@@ -464,6 +463,11 @@
          RIWAYAT CATATAN
     ================================================== -->
 
+                    @php
+                        $penggunaRiwayat = Auth::user();
+                        $tinggiRiwayat = $penggunaRiwayat?->role === 'pembimbing' ? 'max-h-56' : 'max-h-96';
+                    @endphp
+
                     <div class="p-4">
 
                         @if ($semuaCatatan->count() > 0)
@@ -485,10 +489,6 @@
 
                             </div>
 
-                    @php
-                        $penggunaRiwayat = Auth::user();
-                        $tinggiRiwayat = $penggunaRiwayat?->role === 'pembimbing' ? 'max-h-56' : 'max-h-96';
-                    @endphp
 
                             <div class="catatan-scroll space-y-4 overflow-y-auto pr-1 {{ $tinggiRiwayat }}">
 
@@ -545,9 +545,9 @@
                                         </div>
 
 
-                                        <!-- AKSI CATATAN SENDIRI -->
+                                        <!-- AKSI CATATAN (milik sendiri atau super admin) -->
 
-                                        @if ($catatan->pembimbing_id == Auth::id())
+                                        @if (Auth::user()->isSuperAdmin() || $catatan->pembimbing_id == Auth::id())
 
                                         <div class="flex items-center gap-2 flex-shrink-0">
 
@@ -574,6 +574,8 @@
                                                 @csrf
 
                                                 @method('DELETE')
+
+                                                <input type="hidden" name="catatan_id" value="{{ $catatan->id }}">
 
                                                 <button
                                                     type="button"
@@ -615,7 +617,7 @@
                                  FORM EDIT INLINE
                             ================================================== -->
 
-                                    @if ($catatan->pembimbing_id == Auth::id())
+                                    @if (Auth::user()->isSuperAdmin() || $catatan->pembimbing_id == Auth::id())
 
                                     <div class="catatan-edit hidden">
 
@@ -627,6 +629,7 @@
 
                                             @method('PUT')
 
+                                            <input type="hidden" name="catatan_id" value="{{ $catatan->id }}">
 
                                             <textarea
                                                 name="catatan"
@@ -902,10 +905,8 @@
                     <p
                         class="text-sm text-slate-500 text-center mt-2 leading-relaxed">
 
-                        Apakah Anda yakin ingin menghapus catatan Anda?
-
+                                                Apakah Anda yakin ingin menghapus catatan ini?
                         <br>
-
                         Catatan yang dihapus tidak dapat dikembalikan.
 
                     </p>

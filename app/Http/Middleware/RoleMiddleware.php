@@ -12,7 +12,16 @@ class RoleMiddleware
     {
         $user = $request->user();
 
-        if (!$user || !in_array($user->role, $roles, true)) {
+        if (! $user) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
+
+        // Super admin memiliki akses ke seluruh halaman di sistem.
+        if ($user->isSuperAdmin()) {
+            return $next($request);
+        }
+
+        if (! in_array($user->role, $roles, true)) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
