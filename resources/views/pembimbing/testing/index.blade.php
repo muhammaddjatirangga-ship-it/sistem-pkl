@@ -556,7 +556,8 @@
                                         <form
                                             action="{{ route('pembimbing.testing.company.destroy', $company->id) }}"
                                             method="POST"
-                                            onsubmit="return confirm('Yakin ingin menghapus PT {{ $company->nama_pt }}? PT yang masih memiliki laporan tidak dapat dihapus.')"
+                                            data-confirm="Yakin ingin menghapus PT {{ $company->nama_pt }}? PT yang masih memiliki laporan tidak dapat dihapus."
+                                            data-confirm-title="Hapus PT?"
                                         >
 
                                             @csrf
@@ -1202,6 +1203,7 @@
     });
 </script>
 
+<x-confirm-modal />
 </body>
 
 </html>

@@ -129,7 +129,8 @@
                                 </td>
 
                                 <td class="px-3 py-2.5">
-                                    <span class="inline-flex px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                                    <span
+                                        class="inline-flex whitespace-nowrap px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">
                                         {{ $testing->level ?: '-' }}
                                     </span>
                                 </td>
@@ -196,7 +197,8 @@
                                                 </form>
 
                                                 <form action="{{ route('pembimbing.temuan.reject', $testing) }}" method="POST"
-                                                    onsubmit="return confirm('Tolak temuan ini?')">
+                                                    data-confirm="Tolak temuan ini?" data-confirm-title="Tolak Temuan?"
+                                                    data-confirm-ok="Ya, Tolak">
                                                     @csrf
                                                     <button type="submit"
                                                         class="px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-[10px] font-semibold hover:bg-red-100">

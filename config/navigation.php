@@ -7,9 +7,9 @@ return [
     | Sidebar Navigation
     |--------------------------------------------------------------------------
     |
-    | Setiap role melihat seluruh menu di bawah ini. Menu yang tidak memiliki
-    | route untuk role tersebut ditampilkan dalam keadaan terkunci. Admin
-    | merupakan superuser sehingga seluruh menu terbuka.
+    | Setiap role hanya melihat menu yang menjadi haknya. Menu tanpa route
+    | untuk role tersebut tidak ditampilkan. Admin merupakan superuser
+    | sehingga seluruh menu terbuka.
     |
     */
 
@@ -81,6 +81,16 @@ return [
                 'admin' => 'pembimbing.weekly.index',
             ],
             'active' => ['pembimbing.weekly.*', 'programmer.weekly.*'],
+        ],
+        [
+            'key' => 'feature',
+            'label' => 'Master Feature',
+            'icon' => 'feature',
+            'roles' => ['admin'],
+            'routes' => [
+                'admin' => 'pembimbing.features.index',
+            ],
+            'active' => ['pembimbing.features.*'],
         ],
         [
             'key' => 'user',

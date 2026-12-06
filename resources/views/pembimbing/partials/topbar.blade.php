@@ -32,13 +32,7 @@
     @isset($tautanMobile)
         <nav class="lg:hidden flex gap-1.5 overflow-x-auto px-3 pb-2">
             @foreach ($tautanMobile as $itemMobile)
-                @if ($itemMobile['locked'])
-                    <span
-                        class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-medium bg-slate-100 text-slate-400 cursor-not-allowed"
-                        title="Hanya untuk {{ $itemMobile['allowed_roles'] }}">
-                        {{ $itemMobile['label'] }}
-                    </span>
-                @else
+                @if (! $itemMobile['locked'])
                     <a href="{{ $itemMobile['url'] }}"
                         class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-medium
                             {{ $itemMobile['active']

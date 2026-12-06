@@ -272,7 +272,7 @@
                                                         </a>
 
                                                         <form method="POST" action="{{ route('siswa.saran.destroy', $item) }}"
-                                                            onsubmit="return confirm('Hapus saran ini?');">
+                                                            data-confirm="Hapus saran ini?" data-confirm-title="Hapus Saran?">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="sp-btn sp-del" title="Hapus" aria-label="Hapus">
@@ -469,6 +469,7 @@
         });
     </script>
 
+<x-confirm-modal />
 </body>
 
 </html>

@@ -416,7 +416,8 @@
                                                             <form
                                                                 action="{{ route('siswa.testing.destroy', $testing->id) }}"
                                                                 method="POST"
-                                                                onsubmit="return confirm('Yakin ingin menghapus laporan ini?')">
+                                                                data-confirm="Yakin ingin menghapus laporan ini?"
+                                                                data-confirm-title="Hapus Laporan?">
 
                                                                 @csrf
                                                                 @method('DELETE')
@@ -520,6 +521,7 @@
         }
     </script>
 
+<x-confirm-modal />
 </body>
 
 </html>

@@ -96,6 +96,14 @@
                     @endforeach
                 </select>
 
+                <select name="weekly" class="sp-select" onchange="this.form.submit()">
+                    <option value="">Semua Weekly Meeting</option>
+                    <option value="belum_dibahas" @selected($weeklyFilter === 'belum_dibahas')>Belum Dibahas</option>
+                    @foreach (\App\Models\Order::weeklyStatusOptions() as $value => $label)
+                        <option value="{{ $value }}" @selected($weeklyFilter === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+
                 <select name="programmer" class="sp-select" onchange="this.form.submit()">
                     <option value="">Semua Programmer</option>
                     @foreach ($programmers as $programmer)
@@ -107,7 +115,7 @@
 
                 <button type="submit" class="sp-gobtn">Cari</button>
 
-                @if ($cari || $statusFilter || $companyFilter || $programmerFilter)
+                @if ($cari || $statusFilter || $companyFilter || $programmerFilter || $weeklyFilter)
                     <a href="{{ route('pembimbing.orders.index', ['jenis' => 'bug']) }}" class="sp-reset">Reset</a>
                 @endif
 
@@ -121,6 +129,7 @@
                 <input type="hidden" name="cari" value="{{ $cari }}">
                 <input type="hidden" name="status" value="{{ $statusFilter }}">
                 <input type="hidden" name="programmer" value="{{ $programmerFilter }}">
+                <input type="hidden" name="weekly" value="{{ $weeklyFilter }}">
 
                 <label class="sp-show" style="font-weight:600;color:#1e3a5f;">
                     Pilih PT
@@ -271,7 +280,8 @@
                                             {{-- HAPUS --}}
                                             <form method="POST"
                                                 action="{{ route('pembimbing.orders.destroy', $order) }}"
-                                                onsubmit="return confirm('Yakin ingin menghapus order ini? Semua lampiran, riwayat progres, dan diskusi akan ikut terhapus.');">
+                                                data-confirm="Yakin ingin menghapus order ini? Semua lampiran, riwayat progres, dan diskusi akan ikut terhapus."
+                                                data-confirm-title="Hapus Order?">
                                                 @csrf
                                                 @method('DELETE')
 

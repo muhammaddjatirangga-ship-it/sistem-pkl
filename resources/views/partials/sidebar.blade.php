@@ -49,23 +49,7 @@
         </p>
 
         @foreach ($menuSidebar as $item)
-            @if ($item['locked'])
-                <button type="button" data-locked-menu="{{ $item['label'] }}"
-                    data-locked-roles="{{ $item['allowed_roles'] }}" aria-disabled="true"
-                    title="Tidak ada akses. Hanya untuk {{ $item['allowed_roles'] }}."
-                    class="w-full relative flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-xs text-left text-slate-400 hover:bg-white/5 hover:text-slate-300 transition cursor-not-allowed">
-
-                    <x-menu-icon :name="$item['icon']" class="w-4 h-4 flex-shrink-0 opacity-50" />
-
-                    <span class="truncate">{{ $item['label'] }}</span>
-
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 flex-shrink-0 ml-auto text-amber-400"
-                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <rect x="5" y="11" width="14" height="10" rx="2" />
-                        <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
-                    </svg>
-                </button>
-            @else
+            @if (! $item['locked'])
                 <a href="{{ $item['url'] }}"
                     class="relative flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-xs transition
                         {{ $item['active']
@@ -125,5 +109,3 @@
     </div>
 
 </aside>
-
-@include('partials.sidebar-lock-toast')

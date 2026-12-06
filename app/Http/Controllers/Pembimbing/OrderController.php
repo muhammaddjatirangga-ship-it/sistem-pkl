@@ -46,6 +46,7 @@ class OrderController extends Controller
         $statusFilter = (string) $request->input('status');
         $companyFilter = (string) $request->input('company');
         $programmerFilter = (string) $request->input('programmer');
+        $weeklyFilter = (string) $request->input('weekly');
 
         $perPage = (int) $request->query('show', 5);
 
@@ -93,6 +94,10 @@ class OrderController extends Controller
                 $query->where('assigned_programmer_id', $programmerFilter);
             }
 
+            if ($weeklyFilter !== '') {
+                $query->where('weekly_meeting_status', $weeklyFilter);
+            }
+
             if ($cari !== '') {
                 $query->where(function ($subQuery) use ($cari) {
                     $subQuery->where('no_order', 'like', "%{$cari}%")
@@ -122,6 +127,7 @@ class OrderController extends Controller
             'statusFilter' => $statusFilter,
             'companyFilter' => $companyFilter,
             'programmerFilter' => $programmerFilter,
+            'weeklyFilter' => $weeklyFilter,
             'programmers' => $this->programmers(),
             'cari' => $cari,
         ]);
@@ -337,7 +343,8 @@ class OrderController extends Controller
      * Update progress order: Ongoing / Done – To Dev / Done – To Live.
      *
      * Dipakai PM dari halaman detail order (termasuk aksi Weekly Meeting),
-     * sama seperti programmer memperbarui progres order miliknya.
+     * sama seperti programmer memperbarui progres order miliknya. Status
+     * Done – To Live ikut menandai weekly meeting order menjadi Done.
      */
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
@@ -374,9 +381,38 @@ class OrderController extends Controller
             'attachment' => $attachment,
         ]);
 
+        $this->syncWeeklyMeeting($order, $validated['status']);
+
         return redirect()
             ->route('pembimbing.orders.show', $order)
             ->with('success', 'Status order berhasil diperbarui.');
+    }
+
+    /**
+     * Sinkronkan status agenda weekly meeting order dari detail order.
+     *
+     * Hanya status Done – To Live yang otomatis menandai weekly meeting Done;
+     * status lain dibiarkan apa adanya supaya status yang sudah diatur PM di
+     * halaman Weekly Meeting tidak tertimpa.
+     */
+    private function syncWeeklyMeeting(Order $order, string $status): void
+    {
+        if ($status !== Order::STATUS_LIVE) {
+            return;
+        }
+
+        $meeting = $order->weeklyMeetings()
+            ->orderByDesc('agenda_date')
+            ->orderByDesc('weekly_meetings.id')
+            ->first();
+
+        if ($meeting !== null) {
+            $meeting->markOrder($order, Order::WEEKLY_DONE);
+
+            return;
+        }
+
+        $order->update(['weekly_meeting_status' => Order::WEEKLY_DONE]);
     }
 
     /**

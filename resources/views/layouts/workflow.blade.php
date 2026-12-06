@@ -52,13 +52,7 @@
                 {{-- NAVIGASI MOBILE --}}
                 <nav class="lg:hidden flex gap-1.5 overflow-x-auto px-3 pb-2">
                     @foreach ($menu as $item)
-                        @if ($item['locked'])
-                            <span
-                                class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-medium bg-slate-100 text-slate-400 cursor-not-allowed"
-                                title="Hanya untuk {{ $item['allowed_roles'] }}">
-                                {{ $item['label'] }}
-                            </span>
-                        @else
+                        @if (! $item['locked'])
                             <a href="{{ $item['url'] }}"
                                 class="whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-medium
                                     {{ $item['active']
@@ -101,6 +95,7 @@
             </main>
         </div>
     </div>
+<x-confirm-modal />
 </body>
 
 </html>

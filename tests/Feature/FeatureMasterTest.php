@@ -22,8 +22,9 @@ test('PM dapat melihat daftar feature dan dropdown feature pada buat order', fun
         ->assertOk()
         ->assertSee('Master Feature')
         ->assertSee('Button Submit')
-        ->assertSee('Print Data')
-        ->assertSee('Tambah Data');
+        ->assertSee('Tambah Data')
+        // Tombol Print Data sudah dihapus, sama seperti sistem-pkl.
+        ->assertDontSee(route('pembimbing.features.print'), false);
 
     $this->actingAs($pm)
         ->get(route('pembimbing.orders.create'))
@@ -172,6 +173,28 @@ test('dropdown feature pada edit order tetap memuat feature lama yang belum ada 
         ->assertDontSee('Lihat Daftar')
         ->assertDontSee('Tambah Baru')
         ->assertDontSee(route('pembimbing.features.print'));
+});
+
+test('PM dapat menghapus data feature', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $feature = Feature::create(['nama' => 'Feature Hapus']);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.features.index'))
+        ->assertOk()
+        ->assertSee(route('pembimbing.features.destroy', $feature), false)
+        ->assertSee('Hapus Data')
+        ->assertSee('data-confirm="Hapus feature ini?"', false)
+        ->assertSee('id="confirm-modal"', false)
+        ->assertDontSee('return confirm(', false);
+
+    $this->actingAs($pm)
+        ->from(route('pembimbing.features.index'))
+        ->delete(route('pembimbing.features.destroy', $feature))
+        ->assertRedirect(route('pembimbing.features.index'))
+        ->assertSessionHas('success');
+
+    expect(Feature::where('nama', 'Feature Hapus')->exists())->toBeFalse();
 });
 
 test('halaman print data feature menampilkan daftar feature', function () {

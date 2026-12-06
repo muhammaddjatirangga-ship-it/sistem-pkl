@@ -32,6 +32,11 @@
             <path stroke-linecap="round" d="M8 2v4M16 2v4M3 9h18" />
         @break
 
+        @case('feature')
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+        @break
+
         @case('user')
             <path stroke-linecap="round" stroke-linejoin="round"
                 d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />

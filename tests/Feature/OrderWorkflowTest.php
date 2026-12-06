@@ -833,6 +833,46 @@ test('PM dapat update progress order dari detail order weekly meeting', function
     $disk->assertExists($progress->attachment);
 });
 
+test('hanya status Done – To Live yang menandai weekly meeting Done', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    $agenda = WeeklyMeeting::firstOrFail();
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.weekly.status', [$agenda, $order]), ['status' => Order::WEEKLY_ON_PROGRESS]);
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_ON_PROGRESS);
+
+    // Done – To Dev tidak boleh menimpa status weekly meeting pilihan PM.
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), ['status' => Order::STATUS_DEV])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_ON_PROGRESS);
+
+    // Done – To Live otomatis menandai weekly meeting Done pada agenda terbaru.
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), ['status' => Order::STATUS_LIVE])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $pivotStatus = $agenda->fresh()->orders()
+        ->where('orders.id', $order->id)
+        ->first()?->pivot->status;
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DONE)
+        ->and($pivotStatus)->toBe(Order::WEEKLY_DONE);
+});
+
 test('programmer tidak dapat mengubah order milik programmer lain', function () {
     $programmer = User::factory()->programmer()->create();
     $programmerLain = User::factory()->programmer()->create();
@@ -1012,6 +1052,43 @@ test('status weekly meeting tampil di kolom weekly meeting tabel bug request PM'
         ->assertSee($order->no_order)
         ->assertSee('Weekly Meeting')
         ->assertSee('Qc Reject');
+});
+
+test('filter status weekly meeting menyaring bug request PM', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+    $onQc = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+        'weekly_meeting_status' => Order::WEEKLY_ON_QC,
+    ]);
+    $belumDibahas = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+        'weekly_meeting_status' => Order::WEEKLY_NOT_DISCUSSED,
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.index', ['jenis' => 'bug', 'weekly' => Order::WEEKLY_ON_QC]))
+        ->assertOk()
+        ->assertSee($onQc->no_order)
+        ->assertDontSee($belumDibahas->no_order);
+});
+
+test('filter status weekly meeting menyaring bug request programmer', function () {
+    $programmer = User::factory()->programmer()->create();
+    $done = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+        'weekly_meeting_status' => Order::WEEKLY_DONE,
+    ]);
+    $overdue = Order::factory()->create([
+        'assigned_programmer_id' => $programmer->id,
+        'weekly_meeting_status' => Order::WEEKLY_OVERDUE,
+    ]);
+
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index', ['jenis' => 'bug', 'weekly' => Order::WEEKLY_DONE]))
+        ->assertOk()
+        ->assertSee($done->no_order)
+        ->assertDontSee($overdue->no_order);
 });
 
 test('status weekly meeting di luar pilihan ditolak', function () {
@@ -1931,8 +2008,8 @@ test('Done Commit & Push ikut memperbarui Bug / Request dan weekly meeting progr
         ])
         ->assertRedirect(route('programmer.orders.show', $order));
 
-    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DONE)
-        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_DONE);
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_ON_QC)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_ON_QC);
 
     // Bug / Request programmer menampilkan progres dan status weekly meeting terbaru.
     $this->actingAs($programmer)
@@ -1940,7 +2017,7 @@ test('Done Commit & Push ikut memperbarui Bug / Request dan weekly meeting progr
         ->assertOk()
         ->assertSee($order->no_order)
         ->assertSee('Done Commit & Push')
-        ->assertSee(Order::weeklyStatusLabelFor(Order::WEEKLY_DONE));
+        ->assertSee(Order::weeklyStatusLabelFor(Order::WEEKLY_ON_QC));
 
     // Halaman weekly meeting menyembunyikan order yang sudah selesai (bukan ongoing).
     $this->actingAs($programmer)
