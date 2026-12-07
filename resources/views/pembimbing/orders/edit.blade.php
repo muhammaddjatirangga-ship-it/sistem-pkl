@@ -139,7 +139,6 @@
                                             </button>
 
                                             <button type="submit" form="form-hapus-modul-{{ $modul->id }}"
-                                                onclick="return confirm('Hapus modul {{ addslashes($modul->nama) }}?')"
                                                 class="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100">
                                                 Hapus
                                             </button>
@@ -335,7 +334,8 @@
         {{-- Form hapus modul, di luar form order. --}}
         @foreach ($moduls as $modul)
             <form id="form-hapus-modul-{{ $modul->id }}" action="{{ route('pembimbing.modul.destroy', $modul) }}"
-                method="POST" hidden>
+                method="POST" hidden data-confirm="Hapus modul {{ $modul->nama }}?"
+                data-confirm-title="Hapus Modul?">
                 @csrf
                 @method('DELETE')
             </form>

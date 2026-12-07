@@ -135,7 +135,7 @@
 
                                         <form method="POST"
                                             action="{{ route('pembimbing.saran.catatan.delete', $item) }}"
-                                            onsubmit="return confirm('Hapus catatan Anda?');">
+                                            data-confirm="Hapus catatan Anda?" data-confirm-title="Hapus Catatan?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="dm-tool dm-tool-del" title="Hapus catatan"

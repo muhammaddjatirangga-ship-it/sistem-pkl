@@ -53,17 +53,6 @@
             </div>
 
             <div class="ft-toolbar">
-                <a href="{{ route('pembimbing.features.print', request()->only('cari')) }}" target="_blank"
-                    rel="noopener" class="ft-btn">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-4a2 2 0 012-2h16a2 2 0 012 2v4a2 2 0 01-2 2h-2" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 14h12v7H6z" />
-                    </svg>
-                    Print Data
-                </a>
-
                 <button type="button" class="ft-btn ft-btn-add" onclick="toggleFormFeature()">
                     <span style="font-size:14px;line-height:1">+</span>
                     Tambah Data
@@ -117,20 +106,13 @@
                 </div>
 
                 <div class="ft-perpage">
-                    <label for="show">Tampil</label>
+                    <label for="show">Show</label>
 
-                    <select id="show" name="show" class="sp-select" onchange="toggleJumlah(this)">
+                    <select id="show" name="show" class="sp-select">
                         @foreach ($perPageOptions as $option)
                             <option value="{{ $option }}" @selected($show === (string) $option)>{{ $option }}</option>
                         @endforeach
-
-                        <option value="all" @selected($show === 'all')>Semua</option>
-                        <option value="other" @selected($show === 'other')>Other</option>
                     </select>
-
-                    <input type="number" id="jumlah" name="jumlah" min="1" max="500"
-                        value="{{ $show === 'other' ? $perPage : '' }}"
-                        class="ft-jumlah {{ $show === 'other' ? '' : 'hidden' }}" placeholder="Jumlah">
 
                     <span>data</span>
                 </div>
@@ -181,6 +163,22 @@
                                                         d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z" />
                                                 </svg>
                                             </button>
+
+                                            <form method="POST"
+                                                action="{{ route('pembimbing.features.destroy', $feature) }}"
+                                                data-confirm="Hapus feature ini?" data-confirm-title="Hapus Feature?">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="sp-btn sp-del" title="Hapus Data"
+                                                    aria-label="Hapus Data">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5" />
+                                                    </svg>
+                                                </button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
@@ -267,17 +265,6 @@
 
             if (isOpen) {
                 form.querySelector('input[name="nama"]').focus();
-            }
-        }
-
-        function toggleJumlah(select) {
-            const input = document.getElementById('jumlah');
-            const isOther = select.value === 'other';
-
-            input.classList.toggle('hidden', !isOther);
-
-            if (isOther) {
-                input.focus();
             }
         }
 

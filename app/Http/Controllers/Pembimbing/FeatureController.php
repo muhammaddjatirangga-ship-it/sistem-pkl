@@ -102,6 +102,16 @@ class FeatureController extends Controller
     }
 
     /**
+     * Hapus data feature.
+     */
+    public function destroy(Feature $feature): RedirectResponse
+    {
+        $feature->delete();
+
+        return back()->with('success', 'Feature berhasil dihapus.');
+    }
+
+    /**
      * Halaman cetak daftar feature.
      */
     public function print(Request $request): View

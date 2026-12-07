@@ -17,16 +17,38 @@ class WeeklyMeetingController extends Controller
      */
     public function index(Request $request): View
     {
+        // Agenda tanpa order yang ditugaskan tidak perlu muncul sebagai
+        // pilihan tanggal di akun programmer.
         $agendaDates = WeeklyMeeting::query()
             ->where('programmer_id', Auth::id())
+            ->whereHas('orders')
             ->orderByDesc('agenda_date')
             ->pluck('agenda_date')
             ->map(fn ($date) => $date->toDateString())
             ->unique()
             ->values();
 
+        // Filter tanggal dikelompokkan per minggu supaya dropdown tidak
+        // bertambah panjang mengikuti jumlah agenda yang tersimpan.
+        $agendaWeeks = WeeklyMeeting::weeksFromDates($agendaDates);
+
         $selectedDate = $request->query('tanggal');
-        $selectedDate = $agendaDates->contains($selectedDate) ? $selectedDate : $agendaDates->first();
+        $selectedDate = is_string($selectedDate) && $agendaDates->contains($selectedDate)
+            ? $selectedDate
+            : null;
+
+        // Minggu terpilih: dari tanggal langsung, atau dari pilihan minggu.
+        $selectedWeekStart = $selectedDate !== null
+            ? WeeklyMeeting::weekStartFor($selectedDate)
+            : ($agendaWeeks->firstWhere('start', $request->query('minggu'))['start'] ?? null);
+
+        // Default tetap agenda terbaru milik programmer yang login.
+        if ($selectedWeekStart === null) {
+            $selectedDate = $agendaDates->first();
+            $selectedWeekStart = $selectedDate !== null
+                ? WeeklyMeeting::weekStartFor($selectedDate)
+                : null;
+        }
 
         $testingCompanies = TestingCompany::query()
             ->orderBy('nama_pt')
@@ -49,7 +71,11 @@ class WeeklyMeetingController extends Controller
                 ->where('programmer_id', Auth::id())
                 ->whereDate('agenda_date', $selectedDate)
                 ->first()
-            : null;
+            : ($selectedWeekStart !== null
+                ? WeeklyMeeting::findForWeek(Auth::id(), $selectedWeekStart)
+                : null);
+
+        $selectedDate = $meeting?->agenda_date?->toDateString() ?? $selectedDate;
 
         // Tabel agenda hanya menampilkan order yang masih ongoing.
         $ordersQuery = $meeting?->orders()
@@ -68,8 +94,10 @@ class WeeklyMeetingController extends Controller
             'orders' => $orders,
             'totalOrder' => $totalOrder,
             'agendaDates' => $agendaDates,
+            'agendaWeeks' => $agendaWeeks,
             'programmers' => collect(),
             'selectedDate' => $selectedDate,
+            'selectedWeekStart' => $selectedWeekStart,
             'selectedProgrammerId' => Auth::id(),
             'testingCompanies' => $testingCompanies,
             'selectedPtId' => $selectedPtId,

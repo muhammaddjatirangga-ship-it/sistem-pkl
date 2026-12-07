@@ -45,6 +45,8 @@ class OrderController extends Controller
         $cari = trim((string) $request->input('cari'));
         $statusFilter = (string) $request->input('status');
         $companyFilter = (string) $request->input('company');
+        $programmerFilter = (string) $request->input('programmer');
+        $weeklyFilter = (string) $request->input('weekly');
 
         $perPage = (int) $request->query('show', 5);
 
@@ -88,6 +90,14 @@ class OrderController extends Controller
                 $query->where('testing_company_id', $companyFilter);
             }
 
+            if ($programmerFilter !== '') {
+                $query->where('assigned_programmer_id', $programmerFilter);
+            }
+
+            if ($weeklyFilter !== '') {
+                $query->where('weekly_meeting_status', $weeklyFilter);
+            }
+
             if ($cari !== '') {
                 $query->where(function ($subQuery) use ($cari) {
                     $subQuery->where('no_order', 'like', "%{$cari}%")
@@ -100,14 +110,25 @@ class OrderController extends Controller
             $orders = $query->paginate($perPage)->withQueryString();
         }
 
+        $companies = TestingCompany::orderBy('nama_pt')->get();
+
+        // PT yang sedang dipilih pada filter, sekaligus target tombol Edit / Hapus PT.
+        $selectedCompany = $companies->first(
+            fn (TestingCompany $company): bool => (string) $company->id === $companyFilter
+        );
+
         return view('pembimbing.orders.index', [
             'jenis' => $jenis,
             'orders' => $orders,
             'saran' => $saran,
             'perPage' => $perPage,
-            'companies' => TestingCompany::orderBy('nama_pt')->get(),
+            'companies' => $companies,
+            'selectedCompany' => $selectedCompany,
             'statusFilter' => $statusFilter,
             'companyFilter' => $companyFilter,
+            'programmerFilter' => $programmerFilter,
+            'weeklyFilter' => $weeklyFilter,
+            'programmers' => $this->programmers(),
             'cari' => $cari,
         ]);
     }
@@ -275,17 +296,24 @@ class OrderController extends Controller
             }
         }
 
-        $order->update([
-            'testing_company_id' => $validated['testing_company_id'],
-            'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
-            'modul' => $validated['modul'],
-            'feature' => $validated['feature'],
-            'laporan_testing' => $validated['laporan_testing'],
-            'bukti' => $bukti,
-            'level' => $validated['level'],
-            'priority' => $validated['priority'],
-            'deadline' => $validated['deadline'] ?? null,
-        ]);
+        $previousProgrammerId = $order->assigned_programmer_id;
+
+        DB::transaction(function () use ($order, $validated, $bukti, $previousProgrammerId): void {
+            $order->update([
+                'testing_company_id' => $validated['testing_company_id'],
+                'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
+                'modul' => $validated['modul'],
+                'feature' => $validated['feature'],
+                'laporan_testing' => $validated['laporan_testing'],
+                'bukti' => $bukti,
+                'level' => $validated['level'],
+                'priority' => $validated['priority'],
+                'deadline' => $validated['deadline'] ?? null,
+            ]);
+
+            // Agenda mengikuti programmer yang bertanggung jawab sekarang.
+            $order->reassignWeeklyMeetings($previousProgrammerId);
+        });
 
         return redirect()
             ->route('pembimbing.orders.show', $order)
@@ -315,7 +343,8 @@ class OrderController extends Controller
      * Update progress order: Ongoing / Done – To Dev / Done – To Live.
      *
      * Dipakai PM dari halaman detail order (termasuk aksi Weekly Meeting),
-     * sama seperti programmer memperbarui progres order miliknya.
+     * sama seperti programmer memperbarui progres order miliknya. Status
+     * Done – To Live ikut menandai weekly meeting order menjadi Done.
      */
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
@@ -352,9 +381,38 @@ class OrderController extends Controller
             'attachment' => $attachment,
         ]);
 
+        $this->syncWeeklyMeeting($order, $validated['status']);
+
         return redirect()
             ->route('pembimbing.orders.show', $order)
             ->with('success', 'Status order berhasil diperbarui.');
+    }
+
+    /**
+     * Sinkronkan status agenda weekly meeting order dari detail order.
+     *
+     * Hanya status Done – To Live yang otomatis menandai weekly meeting Done;
+     * status lain dibiarkan apa adanya supaya status yang sudah diatur PM di
+     * halaman Weekly Meeting tidak tertimpa.
+     */
+    private function syncWeeklyMeeting(Order $order, string $status): void
+    {
+        if ($status !== Order::STATUS_LIVE) {
+            return;
+        }
+
+        $meeting = $order->weeklyMeetings()
+            ->orderByDesc('agenda_date')
+            ->orderByDesc('weekly_meetings.id')
+            ->first();
+
+        if ($meeting !== null) {
+            $meeting->markOrder($order, Order::WEEKLY_DONE);
+
+            return;
+        }
+
+        $order->update(['weekly_meeting_status' => Order::WEEKLY_DONE]);
     }
 
     /**

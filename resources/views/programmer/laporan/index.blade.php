@@ -523,7 +523,7 @@
                                     <td class="lh-act">
                                         @if ($laporan->user_id === auth()->id())
                                             <form method="POST" action="{{ route('programmer.laporan.destroy', $laporan) }}"
-                                                onsubmit="return confirm('Hapus laporan ini?');">
+                                                data-confirm="Hapus laporan ini?" data-confirm-title="Hapus Laporan?">
                                                 @csrf
                                                 @method('DELETE')
 
