@@ -20,6 +20,10 @@ class PasswordController extends Controller
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
+        if (Hash::check($validated['password'], $request->user()->password)) {
+            return back();
+        }
+
         $request->user()->update([
             'password' => Hash::make($validated['password']),
         ]);

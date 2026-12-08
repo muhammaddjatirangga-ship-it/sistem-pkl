@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Login | Sistem Informasi Bug/Request Tracking</title>
+    <title>Login | MIU Order App</title>
 
     {{-- Font --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,7 +57,7 @@
                     </div>
 
                     <div class="login-company-text">
-                        <span>Praktik Kerja Lapangan</span>
+                        <span>MIU Order App</span>
                         {{-- Ganti dengan nama PT kamu --}}
                         <strong>PT Mitra Inovasi Unggul</strong>
                     </div>
@@ -65,7 +65,7 @@
 
                 <div class="login-pill">
                     <span class="login-pill-dot"></span>
-                    Sistem Informasi Bug/Request Tracking
+                    MIU Order App · Bug &amp; Request Tracking
                 </div>
 
                 <h2 class="login-brand-title">
@@ -122,7 +122,7 @@
             </div>
 
             <div class="login-brand-footer">
-                © {{ date('Y') }} Sistem Informasi Bug/Request Tracking
+                © {{ date('Y') }} MIU Order App
             </div>
 
         </div>
@@ -264,11 +264,6 @@
                             <span>Ingat saya</span>
                         </label>
 
-                        @if (Route::has('password.request'))
-                            <a href="{{ route('password.request') }}" class="login-forgot">
-                                Lupa password?
-                            </a>
-                        @endif
 
                     </div>
 
@@ -286,7 +281,7 @@
 
 
                 <div class="login-copyright">
-                    Sistem Informasi Bug/Request Tracking
+                    MIU Order App
                 </div>
 
             </div>
@@ -317,6 +312,7 @@
     });
 </script>
 
+    @include('components.notification-modal')
 </body>
 
 </html>
