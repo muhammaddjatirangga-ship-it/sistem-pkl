@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Detail Bug / Testing | Sistem Informasi PKL</title>
+    <title>Detail Bug / Testing | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -93,7 +93,7 @@
                             </h1>
 
                             <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-2xl">
-                                Lihat detail hasil testing siswa dan berikan catatan kepada tester.
+                                Lihat detail hasil testing dan berikan catatan kepada tester.
                             </p>
 
                         </div>
@@ -102,30 +102,6 @@
 
                 </div>
 
-                <!-- SUCCESS -->
-                @if(session('success'))
-
-                    <div
-                        id="flash-success"
-                        class="mb-6 flex items-start gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">
-
-                        <i class="fa-solid fa-circle-check mt-0.5"></i>
-
-                        <div>
-
-                            <p class="font-semibold">
-                                Berhasil
-                            </p>
-
-                            <p class="text-sm">
-                                {{ session('success') }}
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                @endif
 
                 <!-- ERROR -->
                 @if($errors->any())
@@ -227,7 +203,7 @@
 
                             </div>
 
-                            <!-- SISWA -->
+                            <!-- TESTER -->
                             <div>
 
                                 <p class="text-sm text-slate-500 mb-1">
@@ -417,7 +393,7 @@
 
                 </div>
 
-                <!-- CATATAN PEMBIMBING -->
+                <!-- CATATAN PM -->
                 <div
                     id="catatan-section"
                     class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mt-6 page-enter">
@@ -586,7 +562,7 @@
                                                         <form
                                                             method="POST"
                                                             action="{{ route('pembimbing.testing.catatan.destroy', [$testing, $comment]) }}"
-                                                            onsubmit="return confirm('Hapus catatan ini?')">
+                                                            data-confirm="Hapus catatan ini?">
 
                                                             @csrf
                                                             @method('DELETE')
@@ -723,7 +699,7 @@
                 <div class="mt-8 text-center">
 
                     <p class="text-[10px] text-slate-400">
-                        Sistem Informasi Laporan PKL • 2026
+                        MIU Order App • 2026
                     </p>
 
                 </div>
@@ -748,6 +724,7 @@
         }
     </script>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

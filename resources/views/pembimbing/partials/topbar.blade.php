@@ -6,7 +6,7 @@
 <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="h-14 px-4 sm:px-6 flex items-center justify-between gap-3">
         <div class="min-w-0">
-            <p class="text-[10px] text-slate-500 leading-tight">Sistem Informasi PKL</p>
+            <p class="text-[10px] text-slate-500 leading-tight">MIU Order App</p>
             <h2 class="text-sm sm:text-base font-semibold text-slate-800 leading-tight mt-0.5 truncate">
                 {{ $judulTopbar }}
             </h2>

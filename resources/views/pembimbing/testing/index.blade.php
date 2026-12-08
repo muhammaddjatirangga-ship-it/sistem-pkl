@@ -9,7 +9,7 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>Bug / Testing | Sistem Informasi PKL</title>
+    <title>Bug / Testing | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -117,7 +117,7 @@
                         </h1>
 
                         <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-2xl">
-                            Pantau laporan bug dan hasil testing siswa berdasarkan kelompok dalam satu halaman.
+                            Pantau laporan bug dan hasil testing dari tester berdasarkan kelompok dalam satu halaman.
                         </p>
 
                     </div>
@@ -127,66 +127,7 @@
             </div>
 
 
-            {{-- SUCCESS MESSAGE --}}
-
-            @if(session('success'))
-
-                <div
-                    class="mb-6 px-5 py-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm"
-                >
-
-                    <div class="flex items-center gap-2">
-
-                        <i class="fa-solid fa-circle-check"></i>
-
-                        <span>
-                            {{ session('success') }}
-                        </span>
-
-                    </div>
-
-                </div>
-
-            @endif
-
-
-            {{-- VALIDATION ERROR --}}
-
-            @if($errors->any())
-
-                <div
-                    class="mb-6 px-5 py-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm"
-                >
-
-                    <div class="flex items-start gap-3">
-
-                        <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
-
-                        <div>
-
-                            <p class="font-semibold mb-1">
-                                Terjadi kesalahan.
-                            </p>
-
-                            <ul class="list-disc list-inside space-y-1">
-
-                                @foreach($errors->all() as $error)
-
-                                    <li>
-                                        {{ $error }}
-                                    </li>
-
-                                @endforeach
-
-                            </ul>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            @endif
+            
 
 
             {{-- FILTER --}}
@@ -556,7 +497,7 @@
                                         <form
                                             action="{{ route('pembimbing.testing.company.destroy', $company->id) }}"
                                             method="POST"
-                                            onsubmit="return confirm('Yakin ingin menghapus PT {{ $company->nama_pt }}? PT yang masih memiliki laporan tidak dapat dihapus.')"
+                                            data-confirm="Yakin ingin menghapus PT {{ $company->nama_pt }}? PT yang masih memiliki laporan tidak dapat dihapus."
                                         >
 
                                             @csrf
@@ -1051,7 +992,7 @@
             <div class="mt-8 text-center">
 
                 <p class="text-[10px] text-slate-400">
-                    Sistem Informasi Laporan PKL • 2026
+                    MIU Order App • 2026
                 </p>
 
             </div>
@@ -1202,6 +1143,7 @@
     });
 </script>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

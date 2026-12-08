@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Kelola User | Sistem Informasi PKL</title>
+    <title>Kelola User | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -110,25 +110,6 @@
             <section class="p-4 sm:p-5">
 
 
-                {{-- SUCCESS --}}
-                @if (session('success'))
-
-                    <div class="sp-alert">
-
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor" stroke-width="2">
-
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-
-                        </svg>
-
-                        <span>
-                            {{ session('success') }}
-                        </span>
-
-                    </div>
-
-                @endif
 
 
                 {{-- TABLE --}}
@@ -292,7 +273,7 @@
                                                     {{-- HAPUS --}}
                                                     <form method="POST"
                                                         action="{{ route('admin.user.destroy', $user) }}"
-                                                        onsubmit="return confirm('Apakah kamu yakin ingin menghapus user ini?');">
+                                                        data-confirm="Apakah kamu yakin ingin menghapus user ini?">
 
                                                         @csrf
                                                         @method('DELETE')
@@ -370,7 +351,7 @@
                 <div class="mt-4 text-center">
 
                     <p class="text-xs text-slate-400">
-                        Sistem Informasi Laporan PKL • 2026
+                        MIU Order App • 2026
                     </p>
 
                 </div>
@@ -405,6 +386,7 @@
 
     </div>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

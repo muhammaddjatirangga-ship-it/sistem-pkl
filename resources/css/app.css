@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* =========================================================
-   LOGIN PAGE - SISTEM INFORMASI PKL
+   LOGIN PAGE - MIU ORDER APP
    ========================================================= */
 
 .login-page {
@@ -713,4 +713,117 @@
 .riwayat-scroll::-webkit-scrollbar-track,
 .riwayat-scrollbar::-webkit-scrollbar-track {
     background: transparent;
+}
+
+/* =========================================================
+   DROPDOWN SELECT: panel scroll agar daftar panjang tetap ringkas
+   Dipakai oleh enhancement global untuk seluruh <select> native.
+========================================================= */
+
+.scroll-select-panel {
+    position: fixed;
+    z-index: 10060;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px -18px rgba(15, 23, 42, .35), 0 8px 18px -12px rgba(15, 23, 42, .2);
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 transparent;
+    animation: scroll-select-in .12s cubic-bezier(.22, 1, .36, 1);
+}
+
+.scroll-select-panel[data-placement="top"] {
+    transform-origin: bottom center;
+}
+
+.scroll-select-panel[data-placement="bottom"] {
+    transform-origin: top center;
+}
+
+.scroll-select-panel::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scroll-select-panel::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 9999px;
+}
+
+.scroll-select-panel::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+.scroll-select-panel::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scroll-select-option {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #334155;
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.35;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+.scroll-select-option:hover,
+.scroll-select-option.is-active {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.scroll-select-option[aria-selected="true"] {
+    background: #eaf2ff;
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+.scroll-select-option[aria-selected="true"]::after {
+    content: "✓";
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.scroll-select-option:disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+    opacity: .65;
+}
+
+.scroll-select-empty {
+    padding: 8px 10px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+@keyframes scroll-select-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-select-panel {
+        animation: none;
+    }
 }

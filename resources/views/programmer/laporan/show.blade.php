@@ -38,7 +38,7 @@
                 </h1>
 
                 <p class="mt-1 max-w-2xl text-sm text-blue-100/80">
-                    Lihat detail aktivitas PKL dan catatan dari pembimbing.
+                    Lihat detail aktivitas harian dan catatan dari PM.
                 </p>
             </div>
 
@@ -89,7 +89,7 @@
                         Informasi Laporan
                     </h2>
                     <p class="text-xs text-slate-500">
-                        Rincian aktivitas harian selama PKL.
+                        Rincian aktivitas harian.
                     </p>
                 </div>
 
@@ -135,7 +135,7 @@
 
         </div>
 
-        {{-- PANEL CATATAN PEMBIMBING --}}
+        {{-- PANEL CATATAN PM --}}
         <div id="panelCatatan" class="hidden p-4">
 
             <div class="mb-5 flex items-center gap-3">
@@ -149,7 +149,7 @@
                         Catatan PM
                     </h2>
                     <p class="text-xs text-slate-500">
-                        Masukan dan evaluasi dari pembimbing PKL.
+                        Masukan dan evaluasi dari PM.
                     </p>
                 </div>
 
@@ -162,7 +162,7 @@
                     @foreach ($semuaCatatan as $catatan)
                         <div class="rounded-xl border border-slate-200 p-3">
 
-                            {{-- IDENTITAS PEMBIMBING --}}
+                            {{-- IDENTITAS PM --}}
                             <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
 
                                 <div class="flex items-center gap-3">

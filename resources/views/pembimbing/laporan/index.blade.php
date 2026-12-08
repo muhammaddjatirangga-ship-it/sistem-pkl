@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Laporan Harian {{ $modeLaporan }} | Sistem Informasi PKL</title>
+    <title>Laporan Harian {{ $modeLaporan }} | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -345,7 +345,7 @@
 
                                 <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
 
-                                Aktivitas PKL
+                                Aktivitas Harian
 
                             </div>
 
@@ -355,9 +355,9 @@
 
                             <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
                                 @if ($modeLaporan === 'Programmer')
-                                Pantau aktivitas PKL programmer dalam satu halaman.
+                                Pantau aktivitas harian programmer dalam satu halaman.
                                 @else
-                                Pantau aktivitas PKL siswa berdasarkan kelompok dalam satu halaman.
+                                Pantau aktivitas harian tester berdasarkan kelompok dalam satu halaman.
                                 @endif
                             </p>
 
@@ -880,7 +880,7 @@
                 <div class="mt-8 text-center">
 
                     <p class="text-[10px] text-slate-400">
-                        Sistem Informasi Laporan PKL • 2026
+                        MIU Order App • 2026
                     </p>
 
                 </div>
@@ -891,6 +891,7 @@
 
     </div>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

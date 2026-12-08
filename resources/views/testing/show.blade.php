@@ -1,359 +1,110 @@
-<!DOCTYPE html>
-<html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Detail Bug / Request | Sistem Informasi PKL</title>
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-
-<body class="bg-slate-100 text-slate-800">
-
-    <div class="min-h-screen flex">
-
-{{-- SIDEBAR --}}
-<aside
-    class="hidden lg:flex w-56 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
-
-    {{-- LOGO --}}
-    <div class="h-14 flex items-center px-3 border-b border-white/10">
-        <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center mr-2 p-1 flex-shrink-0">
-            <img src="{{ asset('images/logo pt miu.png') }}"
-                alt="Logo PT Mitra Inovasi Unggul"
-                class="w-full h-full object-contain">
-        </div>
-
-        <div class="min-w-0">
-            <h1 class="font-bold text-xs leading-tight truncate">
-                PT Mitra Inovasi Unggul
-            </h1>
-            <p class="text-[10px] text-blue-300">
-                Sistem Informasi PKL
-            </p>
-        </div>
-    </div>
-
-    {{-- MENU --}}
-    <nav class="flex-1 px-2.5 py-3 space-y-1">
-
-        <p class="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-            Menu Utama
-        </p>
-
-        {{-- DASHBOARD --}}
-        <a href="{{ route('siswa.dashboard') }}"
-            class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-slate-300 hover:bg-white/10 hover:text-white transition">
-
-            <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M3 12l9-9 9 9M5 10v10h14V10M9 20v-6h6v6" />
-            </svg>
-
-            Dashboard
-        </a>
-
-        {{-- LAPORAN HARIAN --}}
-        <a href="{{ route('siswa.laporan') }}"
-            class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-slate-300 hover:bg-white/10 hover:text-white transition">
-
-            <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor" stroke-width="1.8">
-                <path stroke-linecap="round"
-                    d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-                <path stroke-linecap="round"
-                    d="M9 8h6M9 12h6M9 16h4" />
-            </svg>
-
-            Laporan Harian
-        </a>
-
-        {{-- BUG / TESTING AKTIF --}}
-        <a href="{{ route('siswa.testing.index') }}"
-            class="relative flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md">
-
-            <span class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-white rounded-r-full"></span>
-
-            <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
-                <circle cx="12" cy="12" r="4" />
-            </svg>
-
-            <span class="font-medium">Bug / Request</span>
-        </a>
-
-    </nav>
-
-    {{-- PROFIL --}}
-    <div class="p-2.5 border-t border-white/10">
-        @auth
-            <div class="flex items-center gap-2 px-2 py-2 rounded-lg bg-white/5">
-
-                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center font-bold text-xs shrink-0">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                </div>
-
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold truncate">
-                        {{ auth()->user()->name }}
-                    </p>
-
-                    <p class="text-[10px] text-slate-400 truncate">
-                        Tester • {{ auth()->user()->kelompok }}
-                    </p>
-                </div>
-
-            </div>
-        @endauth
-    </div>
-
-    {{-- LOGOUT --}}
-    <form method="POST" action="{{ route('logout') }}" class="px-2.5 pb-3">
-        @csrf
-
-        <button type="submit"
-            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition">
-
-            <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M10 17l5-5-5-5" />
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M15 12H3" />
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M13 5V4a1 1 0 011-1h5a2 2 0 012 2v14a2 2 0 01-1-1v-1" />
-            </svg>
-
-            <span>Keluar</span>
-        </button>
-    </form>
-
-</aside>
-
-       {{-- MAIN --}}
-<main class="flex-1 lg:ml-56 min-w-0">
-
-    {{-- HEADER --}}
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div class="h-12 px-4 sm:px-5 flex items-center justify-between">
-            <div class="min-w-0">
-                <p class="text-[9px] sm:text-[10px] text-slate-500">
-                    Sistem Informasi PKL / Bug / Request
-                </p>
-
-                <h2 class="text-sm sm:text-base font-bold text-slate-800">
-                    Detail Bug / Request
-                </h2>
-            </div>
-
-            <div class="hidden sm:flex items-center gap-2.5 shrink-0">
-                <div class="text-right">
-                    <p class="text-xs font-semibold text-slate-800">
-                        {{ auth()->user()->name }}
-                    </p>
-                    <p class="text-[10px] text-slate-500">
-                        Tester
-                    </p>
-                </div>
-
-                <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                </div>
-            </div>
-        </div>
-    </header>
-
-            {{-- CONTENT --}}
-            <section class="p-5 sm:p-8">
-                <div class="max-w-5xl mx-auto">
-
-                    {{-- DETAIL TESTING --}}
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-
-                        {{-- JUDUL --}}
-                        <div class="px-6 py-5 border-b border-slate-200">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-
-                                <div>
-                                    <h1 class="text-xl font-bold text-slate-900">
-                                        {{ $testing->modul }}
-                                    </h1>
-
-                                    <p class="text-sm text-slate-500 mt-1">
-                                        {{ $testing->testingCompany->nama_pt ?? '-' }}
-                                    </p>
-                                </div>
-
-                            </div>
-                        </div>
-
-                        {{-- INFORMASI TESTING --}}
-                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                            {{-- MODUL --}}
-                            <div>
-                                <p class="text-xs font-semibold uppercase text-slate-400">
-                                    Modul
-                                </p>
-
-                                <p class="mt-1 font-medium text-slate-800">
-                                    {{ $testing->modul ?: '-' }}
-                                </p>
-                            </div>
-
-                            {{-- FEATURE --}}
-                            <div>
-                                <p class="text-xs font-semibold uppercase text-slate-400">
-                                    Feature
-                                </p>
-
-                                <p class="mt-1 font-medium text-slate-800">
-                                    {{ $testing->feature ?: '-' }}
-                                </p>
-                            </div>
-
-                            {{-- LEVEL --}}
-                            <div>
-                                <p class="text-xs font-semibold uppercase text-slate-400">
-                                    Level
-                                </p>
-
-                                @php
-                                    $level = $testing->level;
-                                    $levelClass = match ($level) {
-                                        'Low' => 'bg-emerald-100 text-emerald-700',
-                                        'Medium' => 'bg-amber-100 text-amber-700',
-                                        'High' => 'bg-orange-100 text-orange-700',
-                                        'Critical' => 'bg-red-100 text-red-700',
-                                        default => 'bg-slate-100 text-slate-700',
-                                    };
-                                @endphp
-
-                                <div class="mt-2">
-                                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-semibold {{ $levelClass }}">
-                                        {{ $level ?: '-' }}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {{-- PRIORITY --}}
-                            <div>
-                                <p class="text-xs font-semibold uppercase text-slate-400">
-                                    Priority
-                                </p>
-
-                                @php
-                                    $priority = $testing->priority;
-                                    $priorityClass = match ($priority) {
-                                        'Low' => 'bg-slate-100 text-slate-700',
-                                        'Medium' => 'bg-blue-100 text-blue-700',
-                                        'High' => 'bg-orange-100 text-orange-700',
-                                        default => 'bg-slate-100 text-slate-700',
-                                    };
-                                @endphp
-
-                                <div class="mt-2">
-                                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-semibold {{ $priorityClass }}">
-                                        {{ $priority ?: '-' }}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {{-- TESTER NAME --}}
-                            <div>
-                                <p class="text-xs font-semibold uppercase text-slate-400">
-                                    Tester Name
-                                </p>
-
-                                <p class="mt-1 font-medium text-slate-800">
-                                    {{ $testing->tester_name ?: ($testing->user->name ?? '-') }}
-                                </p>
-                            </div>
-
-                            {{-- DATE FOUND --}}
-                            <div>
-                                <p class="text-xs font-semibold uppercase text-slate-400">
-                                    Date Found
-                                </p>
-
-                                <p class="mt-1 font-medium text-slate-800">
-                                    @if ($testing->date_found)
-                                        {{ \Illuminate\Support\Carbon::parse($testing->date_found)->format('d-m-Y') }}
-                                    @else
-                                        -
-                                    @endif
-                                </p>
-                            </div>
-
-                        </div>
-
-                        {{-- PENJELASAN --}}
-                        <div class="px-6 pb-6">
-                            <p class="text-xs font-semibold uppercase text-slate-400">
-                                Penjelasan Temuan / Saran
-                            </p>
-
-                            <div class="mt-2 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm leading-relaxed whitespace-pre-line break-words">{{ $testing->laporan_testing ?: '-' }}</div>
-                        </div>
-
-                        {{-- BUKTI: dibuka lewat modal pratinjau, sama seperti di tabel --}}
-                        @if ($testing->bukti)
-                            <div class="px-6 pb-6">
-                                <p class="text-xs font-semibold uppercase text-slate-400">
-                                    Bukti Screenshot / Video
-                                </p>
-
-                                <button type="button"
-                                    data-evidence-url="{{ asset('storage/'.$testing->bukti) }}"
-                                    class="js-view-evidence mt-3 text-sm font-semibold text-blue-600 hover:text-blue-800">
-                                    Lihat Bukti
-                                </button>
-                            </div>
-                        @else
-                            <div class="px-6 pb-6">
-                                <p class="text-xs font-semibold uppercase text-slate-400">
-                                    Bukti Screenshot / Video
-                                </p>
-
-                                <p class="mt-2 text-sm text-slate-400">
-                                    Belum ada bukti yang diunggah.
-                                </p>
-                            </div>
-                        @endif
-
+@extends('layouts.workflow')
+
+@section('title', 'Detail Bug / Request')
+
+@section('content')
+    <div class="max-w-5xl mx-auto space-y-4">
+        <div>
+            <a href="{{ route('siswa.testing.index', ['company' => $testing->testing_company_id]) }}"
+                class="text-xs font-semibold text-blue-600 hover:text-blue-800">
+                &larr; Kembali ke Bug / Request
+            </a>
+
+            <div class="mt-2 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-xl font-bold text-slate-900">{{ $testing->modul ?: 'Tanpa modul' }}</h1>
+                        <span
+                            class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-semibold {{ $testing->approvalStatusBadgeClass() }}">
+                            {{ $testing->approvalStatusLabel() }}
+                        </span>
                     </div>
 
-                    {{-- KEMBALI --}}
-                    <div class="mt-6">
-
-                        <a href="{{ route('siswa.testing.index', ['company' => $testing->testing_company_id]) }}"
-                            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
-
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M15 19l-7-7 7-7" />
-                            </svg>
-
-                            Kembali ke Testing
-                        </a>
-
-                    </div>
-
+                    <p class="text-sm text-slate-500 mt-1">
+                        {{ $testing->testingCompany->nama_pt ?? '-' }}
+                    </p>
                 </div>
-            </section>
+            </div>
+        </div>
 
-        </main>
+        {{-- INFORMASI BUG / REQUEST --}}
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200">
+                <h3 class="text-sm font-bold text-slate-900">Informasi Bug / Request</h3>
+            </div>
 
+            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3 px-4 py-4 text-sm">
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Modul</dt>
+                    <dd class="text-slate-700 mt-0.5">{{ $testing->modul ?: '-' }}</dd>
+                </div>
+
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Feature</dt>
+                    <dd class="text-slate-700 mt-0.5">{{ $testing->feature ?: '-' }}</dd>
+                </div>
+
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Level / Priority</dt>
+                    <dd class="text-slate-700 mt-0.5">{{ $testing->level ?: '-' }} / {{ $testing->priority ?: '-' }}</dd>
+                </div>
+
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Tester</dt>
+                    <dd class="text-slate-700 mt-0.5">
+                        {{ $testing->tester_name ?: $testing->user->name ?? '-' }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Tanggal Temuan</dt>
+                    <dd class="text-slate-700 mt-0.5">
+                        {{ $testing->date_found?->format('d/m/Y') ?? '-' }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Status</dt>
+                    <dd class="text-slate-700 mt-0.5">
+                        <span
+                            class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-semibold {{ $testing->approvalStatusBadgeClass() }}">
+                            {{ $testing->approvalStatusLabel() }}
+                        </span>
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+        {{-- PENJELASAN --}}
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200">
+                <h3 class="text-sm font-bold text-slate-900">Penjelasan Temuan / Saran</h3>
+            </div>
+
+            <div class="px-4 pb-4">
+                <div
+                    class="mt-4 rounded-lg bg-slate-50 border border-slate-100 px-3 py-2.5 text-sm text-slate-700 whitespace-pre-line break-words">{{ $testing->laporan_testing ?: '-' }}</div>
+            </div>
+        </div>
+
+        {{-- BUKTI --}}
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200">
+                <h3 class="text-sm font-bold text-slate-900">Bukti Screenshot / Video</h3>
+            </div>
+
+            <div class="px-4 py-4">
+                @if ($testing->bukti)
+                    <button type="button" data-evidence-url="{{ asset('storage/'.$testing->bukti) }}"
+                        class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
+                        Lihat Bukti
+                    </button>
+                @else
+                    <p class="text-[12px] text-slate-400">Belum ada bukti yang diunggah.</p>
+                @endif
+            </div>
+        </div>
     </div>
 
     <x-evidence-modal />
-
-</body>
-
-</html>
+@endsection

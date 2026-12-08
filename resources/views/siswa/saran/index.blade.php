@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Saran Perbaikan | Sistem Informasi PKL</title>
+    <title>Saran Perbaikan | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -89,7 +89,7 @@
                     </h1>
 
                     <p class="text-[10px] text-blue-300 mt-0.5">
-                        Sistem Informasi PKL
+                        MIU Order App
                     </p>
                 </div>
             </div>
@@ -191,7 +191,7 @@
                     {{-- TITLE --}}
                     <div class="min-w-0">
                         <p class="text-[9px] sm:text-[10px] text-slate-500 leading-tight">
-                            Sistem Informasi PKL
+                            MIU Order App
                         </p>
 
                         <h2 class="text-sm sm:text-base font-semibold text-slate-800 leading-tight mt-0.5">
@@ -208,7 +208,7 @@
                             </p>
 
                             <p class="text-[9px] text-slate-500 leading-tight mt-0.5">
-                                Tester PKL
+                                Tester
                             </p>
                         </div>
 
@@ -249,7 +249,7 @@
 
                             <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
 
-                            Masukan PKL
+                            Masukan Tester
 
                         </div>
 
@@ -258,7 +258,7 @@
                         </h1>
 
                         <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
-                            Catat saran perbaikan dari hasil testing dan pengamatan kamu selama PKL.
+                            Catat saran perbaikan dari hasil testing dan pengamatan kamu.
                         </p>
 
                     </div>
@@ -423,7 +423,7 @@
                                                         </a>
 
                                                         <form method="POST" action="{{ route('siswa.saran.destroy', $item) }}"
-                                                            onsubmit="return confirm('Hapus saran ini?');">
+                                                            data-confirm="Hapus saran ini?">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="sp-btn sp-del" title="Hapus" aria-label="Hapus">
@@ -620,6 +620,7 @@
         });
     </script>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

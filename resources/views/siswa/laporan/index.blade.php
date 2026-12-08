@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Laporan Harian | Sistem Informasi PKL</title>
+    <title>Laporan Harian | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -470,7 +470,7 @@
                     </h1>
 
                     <p class="text-[10px] text-blue-300 mt-0.5">
-                        Sistem Informasi PKL
+                        MIU Order App
                     </p>
                 </div>
             </div>
@@ -572,7 +572,7 @@
                     {{-- TITLE --}}
                     <div class="min-w-0">
                         <p class="text-[9px] sm:text-[10px] text-slate-500 leading-tight">
-                            Sistem Informasi PKL
+                            MIU Order App
                         </p>
 
                         <h2 class="text-sm sm:text-base font-semibold text-slate-800 leading-tight mt-0.5">
@@ -589,7 +589,7 @@
                             </p>
 
                             <p class="text-[9px] text-slate-500 leading-tight mt-0.5">
-                                Tester PKL
+                                Tester
                             </p>
                         </div>
 
@@ -614,105 +614,7 @@
             <section class="p-4 sm:p-5">
 
 
-                {{-- =====================================================
-     TOAST NOTIFICATION
-====================================================== --}}
-
-                @if (session('success'))
-                    <div id="success-toast"
-                        class="fixed top-6 right-6 z-[9999] w-[calc(100%-2rem)] sm:w-auto sm:min-w-[360px] max-w-md">
-
-                        <div
-                            class="flex items-start gap-3 px-5 py-4 rounded-2xl bg-white border border-emerald-200 shadow-xl shadow-slate-900/10">
-
-                            {{-- ICON --}}
-                            <div
-                                class="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-
-                                </svg>
-
-                            </div>
-
-
-                            {{-- TEXT --}}
-                            <div class="flex-1 min-w-0">
-
-                                <p class="text-sm font-bold text-slate-800">
-                                    Berhasil!
-                                </p>
-
-                                <p class="text-sm text-slate-500 mt-0.5 leading-relaxed">
-                                    {{ session('success') }}
-                                </p>
-
-                            </div>
-
-
-                            {{-- CLOSE --}}
-                            <button type="button" onclick="closeSuccessToast()"
-                                class="flex-shrink-0 text-slate-400 hover:text-slate-600 transition">
-
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-
-                                </svg>
-
-                            </button>
-
-                        </div>
-
-
-                        {{-- PROGRESS BAR --}}
-                        <div class="mt-[-4px] mx-4 h-1 bg-emerald-100 rounded-b-full overflow-hidden">
-
-                            <div id="success-progress" class="h-full bg-emerald-500 rounded-full"
-                                style="width: 100%; transition: width 4s linear;">
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <script>
-                        function closeSuccessToast() {
-                            const toast = document.getElementById('success-toast');
-
-                            if (toast) {
-                                toast.style.opacity = '0';
-                                toast.style.transform = 'translateX(20px)';
-                                toast.style.transition = 'all 0.3s ease';
-
-                                setTimeout(() => {
-                                    toast.remove();
-                                }, 300);
-                            }
-                        }
-
-                        document.addEventListener('DOMContentLoaded', function() {
-
-                            const progress = document.getElementById('success-progress');
-
-                            if (progress) {
-                                setTimeout(() => {
-                                    progress.style.width = '0%';
-                                }, 100);
-                            }
-
-                            setTimeout(() => {
-                                closeSuccessToast();
-                            }, 4000);
-
-                        });
-                    </script>
-                @endif
+                
 
 
                 {{-- HERO --}}
@@ -735,7 +637,7 @@
 
                                 <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
 
-                                Aktivitas PKL
+                                Aktivitas Harian
 
                             </div>
 
@@ -747,7 +649,7 @@
 
                             <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
 
-                                Catat kegiatan PKL harian kamu dalam satu halaman.
+                                Catat aktivitas kerja harian kamu dalam satu halaman.
 
                             </p>
 
@@ -897,7 +799,10 @@
                                                 <td class="lh-act">
                                                     <form method="POST"
                                                         action="{{ route('siswa.laporan.destroy', $laporan) }}"
-                                                        class="delete-form">
+                                                        class="delete-form"
+                                                        data-confirm="Hapus laporan &quot;{{ $laporan->judul }}&quot;? Data yang sudah dihapus tidak dapat dikembalikan."
+                                                        data-confirm-title="Hapus Laporan?"
+                                                        data-confirm-button="Ya, Hapus">
                                                         @csrf
                                                         @method('DELETE')
 
@@ -1012,8 +917,8 @@
                                         @if (request()->hasAny(['search', 'bulan']))
                                             Tidak ada laporan yang sesuai dengan filter yang dipilih.
                                         @else
-                                            Belum ada kegiatan PKL yang tercatat.
-                                            Mulai buat laporan harian untuk menyimpan aktivitas PKL kamu.
+                                            Belum ada aktivitas kerja yang tercatat.
+                                            Mulai buat laporan harian untuk menyimpan aktivitas kerja kamu.
                                         @endif
                                     </p>
 
@@ -1112,177 +1017,13 @@
 
 
                 {{-- =====================================================
-     MODAL KONFIRMASI HAPUS
-====================================================== --}}
-
-                <div id="delete-modal" class="fixed inset-0 z-[9998] hidden items-center justify-center p-4">
-
-                    {{-- BACKDROP --}}
-                    <div id="delete-backdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm">
-                    </div>
-
-
-                    {{-- MODAL --}}
-                    <div id="delete-modal-content"
-                        class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 opacity-0 scale-95 transition-all duration-200">
-
-                        {{-- ICON --}}
-                        <div class="w-14 h-14 mx-auto rounded-2xl bg-red-50 flex items-center justify-center">
-
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-red-500" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4" />
-
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 17h.01" />
-
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M10.3 4.5L2.9 17.2A2 2 0 004.6 20h14.8a2 2 0 001.7-2.8L13.7 4.5a2 2 0 00-3.4 0z" />
-
-                            </svg>
-
-                        </div>
-
-
-                        {{-- TITLE --}}
-                        <div class="text-center mt-5">
-
-                            <h3 class="text-lg font-bold text-slate-800">
-                                Hapus Laporan?
-                            </h3>
-
-                            <p class="text-sm text-slate-500 mt-2 leading-relaxed">
-                                Apakah kamu yakin ingin menghapus laporan ini?
-                                Data yang sudah dihapus tidak dapat dikembalikan.
-                            </p>
-
-                        </div>
-
-
-                        {{-- BUTTON --}}
-                        <div class="flex gap-3 mt-6">
-
-                            <button type="button" id="cancel-delete"
-                                class="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">
-
-                                Batal
-
-                            </button>
-
-
-                            <button type="button" id="confirm-delete"
-                                class="flex-1 px-4 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition">
-
-                                Hapus
-
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <script>
-                    document.addEventListener('DOMContentLoaded', function() {
-
-                        const modal = document.getElementById('delete-modal');
-                        const modalContent = document.getElementById('delete-modal-content');
-                        const cancelButton = document.getElementById('cancel-delete');
-                        const confirmButton = document.getElementById('confirm-delete');
-                        const backdrop = document.getElementById('delete-backdrop');
-
-                        let selectedForm = null;
-
-
-                        // BUKA MODAL
-                        document.querySelectorAll('.delete-form').forEach(form => {
-
-                            form.addEventListener('submit', function(event) {
-
-                                event.preventDefault();
-
-                                selectedForm = this;
-
-                                modal.classList.remove('hidden');
-                                modal.classList.add('flex');
-
-                                setTimeout(() => {
-                                    modalContent.classList.remove('opacity-0', 'scale-95');
-                                    modalContent.classList.add('opacity-100', 'scale-100');
-                                }, 10);
-
-                            });
-
-                        });
-
-
-                        // TUTUP MODAL
-                        function closeDeleteModal() {
-
-                            modalContent.classList.remove('opacity-100', 'scale-100');
-                            modalContent.classList.add('opacity-0', 'scale-95');
-
-                            setTimeout(() => {
-
-                                modal.classList.remove('flex');
-                                modal.classList.add('hidden');
-
-                                selectedForm = null;
-
-                            }, 200);
-
-                        }
-
-
-                        // TOMBOL BATAL
-                        cancelButton.addEventListener('click', function() {
-                            closeDeleteModal();
-                        });
-
-
-                        // KLIK BACKDROP
-                        backdrop.addEventListener('click', function() {
-                            closeDeleteModal();
-                        });
-
-
-                        // TOMBOL HAPUS
-                        confirmButton.addEventListener('click', function() {
-
-                            if (selectedForm) {
-
-                                selectedForm.submit();
-
-                            }
-
-                        });
-
-
-                        // ESCAPE
-                        document.addEventListener('keydown', function(event) {
-
-                            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
-
-                                closeDeleteModal();
-
-                            }
-
-                        });
-
-                    });
-                </script>
-
-
-                {{-- =====================================================
                  FOOTER
             ====================================================== --}}
 
                 <div class="mt-4 text-center">
 
                     <p class="text-xs text-slate-400">
-                        Sistem Informasi Laporan PKL • 2026
+                        MIU Order App • 2026
                     </p>
 
                 </div>
@@ -1293,6 +1034,7 @@
 
     </div>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Buat Laporan | Sistem Informasi PKL</title>
+    <title>Buat Laporan | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -45,7 +45,7 @@
 
                         <span class="w-2 h-2 rounded-full bg-blue-500"></span>
 
-                        Aktivitas PKL
+                        Aktivitas Harian
 
                     </div>
 
@@ -55,7 +55,7 @@
                     </h1>
 
                     <p class="text-sm text-slate-500 mt-1">
-                        Catat kegiatan PKL yang kamu lakukan hari ini.
+                        Catat kegiatan kerja yang kamu lakukan hari ini.
                     </p>
 
                 </div>
@@ -99,7 +99,7 @@
                             </h2>
 
                             <p class="text-xs text-slate-500 mt-0.5">
-                                Isi data laporan sesuai kegiatan PKL kamu.
+                                Isi data laporan sesuai kegiatan kerja kamu.
                             </p>
 
                         </div>
@@ -238,7 +238,7 @@
                             <textarea
                                 name="kegiatan"
                                 rows="9"
-                                placeholder="Jelaskan kegiatan PKL yang kamu lakukan hari ini secara singkat dan jelas..."
+                                placeholder="Jelaskan kegiatan kerja yang kamu lakukan hari ini secara singkat dan jelas..."
                                 class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-400 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-50 outline-none transition resize-y min-h-[180px]"
                                 required>{{ old('kegiatan') }}</textarea>
 
@@ -327,7 +327,7 @@
             <div class="mt-6 text-center">
 
                 <p class="text-xs text-slate-400">
-                    Sistem Informasi Laporan PKL • 2026
+                    MIU Order App • 2026
                 </p>
 
             </div>
@@ -353,6 +353,7 @@
         updateCharCount();
     </script>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Dashboard Tester | Sistem Informasi PKL</title>
+    <title>Dashboard Tester | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -199,7 +199,7 @@
             </h1>
 
             <p class="text-[10px] text-blue-300 mt-0.5">
-                Sistem Informasi PKL
+                MIU Order App
             </p>
         </div>
     </div>
@@ -261,7 +261,7 @@
 
     </nav>
 
-    {{-- PROFIL SISWA --}}
+    {{-- PROFIL TESTER --}}
     <div class="border-t border-white/10 p-2.5">
         @auth
             <div class="flex items-center gap-2 px-2 py-2 mb-2 rounded-lg bg-white/5">
@@ -322,7 +322,7 @@
             {{-- JUDUL --}}
             <div class="min-w-0">
                 <p class="text-[9px] text-slate-500 sm:text-[10px]">
-                    Sistem Informasi PKL
+                    MIU Order App
                 </p>
 
                 <h2 class="text-sm font-bold text-slate-800 sm:text-base">
@@ -387,7 +387,7 @@
                         </h1>
 
                         <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
-                            Pantau aktivitas dan laporan PKL kamu melalui dashboard Tester.
+                            Pantau aktivitas dan laporan harian kamu melalui dashboard Tester.
                         </p>
 
                         <div class="mt-3 inline-flex items-center px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-white">
@@ -411,7 +411,7 @@
                                 <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $totalLaporan }}
                                 </p>
-                                <p class="text-xs text-slate-400 mt-2">Total laporan PKL</p>
+                                <p class="text-xs text-slate-400 mt-2">Total laporan harian</p>
                             </div>
 
                             <div class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/25 flex items-center justify-center"
@@ -498,7 +498,7 @@
                                 <p class="stat-card-number text-2xl font-bold text-slate-900 mt-2">
                                     {{ $totalAktivitas }}
                                 </p>
-                                <p class="text-xs text-slate-400 mt-2">Semua aktivitas PKL</p>
+                                <p class="text-xs text-slate-400 mt-2">Semua aktivitas harian</p>
                             </div>
 
                             <div class="stat-icon-pulse w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 text-white shadow-md shadow-purple-500/25 flex items-center justify-center"
@@ -525,7 +525,7 @@
                         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
                             <div>
                                 <h3 class="text-base font-bold text-slate-900">Laporan Terbaru</h3>
-                                <p class="text-xs text-slate-500 mt-1">Aktivitas laporan PKL terakhir</p>
+                                <p class="text-xs text-slate-500 mt-1">Aktivitas laporan terakhir</p>
                             </div>
 
                             <a href="{{ route('siswa.laporan') }}"
@@ -599,7 +599,7 @@
 
                         <div class="px-5 py-4 border-b border-slate-200">
                             <h3 class="text-base font-bold text-slate-900">Aksi Cepat</h3>
-                            <p class="text-xs text-slate-500 mt-1">Mulai aktivitas PKL kamu</p>
+                            <p class="text-xs text-slate-500 mt-1">Mulai aktivitas harian kamu</p>
                         </div>
 
                         <div class="p-5 space-y-3">
@@ -614,7 +614,7 @@
 
                                 <div>
                                     <p class="text-sm font-semibold">Buat Laporan Harian</p>
-                                    <p class="text-xs text-blue-100 mt-0.5">Catat kegiatan PKL hari ini</p>
+                                    <p class="text-xs text-blue-100 mt-0.5">Catat kegiatan hari ini</p>
                                 </div>
                             </a>
 
@@ -658,7 +658,7 @@
                 {{-- FOOTER --}}
                 <div class="mt-6 text-center">
                     <p class="text-xs text-slate-400">
-                        Sistem Informasi Laporan PKL • 2026
+                        MIU Order App • 2026
                     </p>
                 </div>
 
@@ -699,5 +699,6 @@
         });
     </script>
 
+    @include('components.notification-modal')
 </body>
 </html>

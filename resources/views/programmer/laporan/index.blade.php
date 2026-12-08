@@ -373,7 +373,7 @@
                     class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
                     <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
 
-                    Aktivitas PKL
+                    Aktivitas Harian
                 </div>
 
                 <h1 class="text-lg sm:text-xl font-bold">
@@ -381,7 +381,7 @@
                 </h1>
 
                 <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
-                    Catat dan pantau laporan kegiatan harian Anda selama PKL.
+                    Catat dan pantau laporan kegiatan harian Anda.
                 </p>
             </div>
         </div>
@@ -523,7 +523,7 @@
                                     <td class="lh-act">
                                         @if ($laporan->user_id === auth()->id())
                                             <form method="POST" action="{{ route('programmer.laporan.destroy', $laporan) }}"
-                                                onsubmit="return confirm('Hapus laporan ini?');">
+                                                data-confirm="Hapus laporan ini?">
                                                 @csrf
                                                 @method('DELETE')
 

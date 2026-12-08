@@ -2,6 +2,8 @@
     $pengguna = auth()->user();
     $menu = \App\Support\SidebarMenu::for($pengguna);
     $active = $active ?? '';
+    // Judul topbar: variabel $title dari controller, atau @section('title') dari view.
+    $judulHalaman = trim((string) ($title ?? '')) !== '' ? $title : trim($__env->yieldContent('title'));
 @endphp
 
 <!DOCTYPE html>
@@ -10,7 +12,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Sistem Informasi PKL' }} | Sistem Informasi PKL</title>
+    <title>{{ $judulHalaman !== '' ? $judulHalaman.' | ' : '' }}MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -26,14 +28,14 @@
         {{-- KONTEN --}}
         <div class="flex-1 min-w-0 lg:ml-60">
             @if ($pengguna->role === 'pembimbing')
-                @include('pembimbing.partials.topbar', ['judul' => $title ?? '', 'tautanMobile' => $menu])
+                @include('pembimbing.partials.topbar', ['judul' => $judulHalaman, 'tautanMobile' => $menu])
             @else
             <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
                 <div class="h-14 px-4 sm:px-6 flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-[10px] text-slate-500 leading-tight">Sistem Informasi PKL</p>
+                        <p class="text-[10px] text-slate-500 leading-tight">MIU Order App</p>
                         <h2 class="text-sm sm:text-base font-semibold text-slate-800 leading-tight mt-0.5 truncate">
-                            {{ $title ?? '' }}
+                            {{ $judulHalaman }}
                         </h2>
                     </div>
 
@@ -66,32 +68,10 @@
             @endif
 
             <main class="p-4 sm:p-6">
-                @if (session('success') || session('status'))
-                    <div
-                        class="mb-4 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
-                        {{ session('success') ?? session('status') }}
-                    </div>
-                @endif
-
-                @if (session('error'))
-                    <div class="mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                        {{ session('error') }}
-                    </div>
-                @endif
-
-                @if ($errors->any())
-                    <div class="mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                        <p class="font-semibold mb-1">Terjadi kesalahan:</p>
-                        <ul class="list-disc pl-5 space-y-1">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
                 @yield('content')
             </main>
+
+            @include('components.notification-modal')
         </div>
     </div>
 </body>

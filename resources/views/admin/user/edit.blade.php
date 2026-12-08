@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Edit User | Sistem Informasi PKL</title>
+    <title>Edit User | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -345,6 +345,7 @@
 
     </script>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

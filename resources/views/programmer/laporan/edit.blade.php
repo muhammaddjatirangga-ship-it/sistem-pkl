@@ -25,7 +25,7 @@
             <div
                 class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-xs font-semibold">
                 <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                Aktivitas PKL
+                Aktivitas Harian
             </div>
 
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-3">

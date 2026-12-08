@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Detail Laporan | Sistem Informasi PKL</title>
+    <title>Detail Laporan | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -34,7 +34,7 @@ text-white shadow-xl lg:flex">
                         PT Mitra Inovasi Unggul
                     </h1>
                     <p class="text-[10px] text-blue-300">
-                        Sistem Informasi PKL
+                        MIU Order App
                     </p>
                 </div>
             </div>
@@ -97,7 +97,7 @@ text-white shadow-xl lg:flex">
 
             </nav>
 
-            {{-- PROFIL SISWA --}}
+            {{-- PROFIL TESTER --}}
             <div class="border-t border-white/10 p-2.5">
                 @auth
                     <div class="flex items-center gap-2 rounded-lg bg-white/5 px-2 py-2">
@@ -114,7 +114,7 @@ text-white shadow-xl lg:flex">
                             </p>
 
                             <p class="truncate text-[10px] text-slate-400">
-                                Siswa • {{ auth()->user()->kelompok }}
+                                Tester • {{ auth()->user()->kelompok }}
                             </p>
                         </div>
 
@@ -158,7 +158,7 @@ text-white shadow-xl lg:flex">
                 {{-- JUDUL HALAMAN --}}
                 <div class="min-w-0">
                     <p class="text-[9px] text-slate-500 sm:text-[10px]">
-                        Sistem Informasi PKL / Laporan Harian
+                        MIU Order App / Laporan Harian
                     </p>
 
                     <h2 class="text-sm font-bold text-slate-800">
@@ -177,11 +177,11 @@ text-white shadow-xl lg:flex">
 
                     <div class="hidden sm:block">
                         <p class="text-xs font-semibold text-slate-700">
-                            {{ auth()->user()->name ?? 'Siswa' }}
+                            {{ auth()->user()->name ?? 'Tester' }}
                         </p>
 
                         <p class="text-[10px] text-slate-400">
-                            Siswa PKL
+                            Tester
                         </p>
                     </div>
 
@@ -218,14 +218,14 @@ text-white shadow-xl lg:flex">
                             h-40 w-40 rounded-full bg-white/5"></span>
 
                         <div class="relative z-10">
-                            <p class="mb-1 text-xs text-blue-200">Siswa</p>
+                            <p class="mb-1 text-xs text-blue-200">Tester</p>
 
                             <h1 class="text-lg font-bold sm:text-xl">
                                 Detail Laporan Harian
                             </h1>
 
                             <p class="mt-1 max-w-2xl text-sm text-blue-100/80">
-                                Lihat detail aktivitas PKL dan catatan dari pembimbing.
+                                Lihat detail aktivitas harian dan catatan dari PM.
                             </p>
                         </div>
 
@@ -319,7 +319,7 @@ text-white shadow-xl lg:flex">
                                     Informasi Laporan
                                 </h2>
                                 <p class="text-xs text-slate-500">
-                                    Rincian aktivitas harian selama PKL.
+                                    Rincian aktivitas harian.
                                 </p>
                             </div>
                         </div>
@@ -372,7 +372,7 @@ text-white shadow-xl lg:flex">
                         </div>
                     </div>
 
-                    {{-- PANEL CATATAN PEMBIMBING --}}
+                    {{-- PANEL CATATAN PM --}}
                     <div id="panelCatatan" class="hidden p-4">
 
                         <div class="mb-5 flex items-center gap-3">
@@ -387,7 +387,7 @@ text-white shadow-xl lg:flex">
                                     Catatan PM
                                 </h2>
                                 <p class="text-xs text-slate-500">
-                                    Masukan dan evaluasi dari pembimbing PKL.
+                                    Masukan dan evaluasi dari PM.
                                 </p>
                             </div>
                         </div>
@@ -399,7 +399,7 @@ text-white shadow-xl lg:flex">
                                 @foreach ($semuaCatatan as $catatan)
                                     <div class="rounded-xl border border-slate-200 p-3">
 
-                                        {{-- IDENTITAS PEMBIMBING --}}
+                                        {{-- IDENTITAS PM --}}
                                         <div
                                             class="mb-3 flex flex-wrap items-start
                                             justify-between gap-3">
@@ -512,6 +512,7 @@ text-white shadow-xl lg:flex">
         }
     </script>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

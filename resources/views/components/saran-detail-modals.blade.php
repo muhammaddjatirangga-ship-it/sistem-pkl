@@ -1,4 +1,4 @@
-@props(['saran', 'canReview' => false, 'reviewerLabel' => 'Pembimbing'])
+@props(['saran', 'canReview' => false, 'reviewerLabel' => 'PM'])
 
 {{-- =====================================================
      POP-UP DETAIL SARAN, RIWAYAT CATATAN & UBAH STATUS
@@ -84,7 +84,7 @@
 
 
                 {{-- =========================================
-                     RIWAYAT CATATAN PEMBIMBING
+                     RIWAYAT CATATAN PM
                 ========================================== --}}
                 <div class="dm-section">
 
@@ -108,7 +108,7 @@
                                     <div class="dm-note-avatar">{{ strtoupper(substr($note->pembimbing->name ?? 'P', 0, 1)) }}</div>
                                     <div>
                                         <p class="dm-name">
-                                            {{ $note->pembimbing->name ?? 'Pembimbing' }}
+                                            {{ $note->pembimbing->name ?? 'PM' }}
                                             @if ($canReview && $isMine)
                                                 <span class="dm-badge-me">Anda</span>
                                             @endif
@@ -135,7 +135,7 @@
 
                                         <form method="POST"
                                             action="{{ route('pembimbing.saran.catatan.delete', $item) }}"
-                                            onsubmit="return confirm('Hapus catatan Anda?');">
+                                            data-confirm="Hapus catatan Anda?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="dm-tool dm-tool-del" title="Hapus catatan"

@@ -132,129 +132,6 @@
                 </div>
 
 
-                <!-- =====================================================
-                     TOAST SUCCESS
-                ====================================================== -->
-
-                @if (session('success'))
-
-                <div
-                    id="success-toast"
-                    class="fixed top-6 right-6 z-[9999] w-[calc(100%-2rem)] sm:w-auto sm:min-w-[360px] max-w-md">
-
-                    <div
-                        class="flex items-start gap-3 px-5 py-4 rounded-2xl bg-white border border-emerald-200 shadow-xl shadow-slate-900/10">
-
-                        <div
-                            class="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="w-5 h-5 text-emerald-600"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                stroke-width="2">
-
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M5 13l4 4L19 7" />
-
-                            </svg>
-
-                        </div>
-
-                        <div class="flex-1 min-w-0">
-
-                            <p class="text-sm font-bold text-slate-800">
-                                Berhasil!
-                            </p>
-
-                            <p class="text-sm text-slate-500 mt-0.5 leading-relaxed">
-                                {{ session('success') }}
-                            </p>
-
-                        </div>
-
-                        <button
-                            type="button"
-                            onclick="closeSuccessToast()"
-                            class="flex-shrink-0 text-slate-400 hover:text-slate-600 transition">
-
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="w-5 h-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                stroke-width="2">
-
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M6 18L18 6M6 6l12 12" />
-
-                            </svg>
-
-                        </button>
-
-                    </div>
-
-                    <div
-                        class="mt-[-4px] mx-4 h-1 bg-emerald-100 rounded-b-full overflow-hidden">
-
-                        <div
-                            id="success-progress"
-                            class="h-full bg-emerald-500 rounded-full"
-                            style="width: 100%; transition: width 4s linear;">
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <script>
-                    function closeSuccessToast() {
-
-                        const toast = document.getElementById('success-toast');
-
-                        if (toast) {
-
-                            toast.style.opacity = '0';
-                            toast.style.transform = 'translateX(20px)';
-                            toast.style.transition = 'all 0.3s ease';
-
-                            setTimeout(() => {
-                                toast.remove();
-                            }, 300);
-
-                        }
-
-                    }
-
-                    document.addEventListener('DOMContentLoaded', function() {
-
-                        const progress = document.getElementById('success-progress');
-
-                        if (progress) {
-
-                            setTimeout(() => {
-                                progress.style.width = '0%';
-                            }, 100);
-
-                        }
-
-                        setTimeout(() => {
-                            closeSuccessToast();
-                        }, 4000);
-
-                    });
-                </script>
-
-                @endif
-
 
                 <!-- =====================================================
                      DETAIL KELOMPOK
@@ -569,7 +446,10 @@
                                             <form
                                                 method="POST"
                                                 action="{{ route('pembimbing.laporan.catatan.delete', $laporan) }}"
-                                                class="delete-catatan-form">
+                                                class="delete-catatan-form"
+                                                data-confirm="Hapus catatan ini? Catatan yang dihapus tidak dapat dikembalikan."
+                                                data-confirm-title="Hapus Catatan?"
+                                                data-confirm-button="Ya, Hapus">
 
                                                 @csrf
 
@@ -578,8 +458,7 @@
                                                 <input type="hidden" name="catatan_id" value="{{ $catatan->id }}">
 
                                                 <button
-                                                    type="button"
-                                                    onclick="openDeleteCatatanModal(this)"
+                                                    type="submit"
                                                     class="w-9 h-9 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition"
                                                     title="Hapus catatan">
 
@@ -863,87 +742,6 @@
     <div class="mt-8 text-center">
 
 
-        <!-- =====================================================
-         MODAL KONFIRMASI HAPUS CATATAN
-    ====================================================== -->
-
-        <div
-            id="delete-catatan-modal"
-            class="fixed inset-0 z-[9998] hidden items-center justify-center px-4">
-
-            <!-- BACKDROP -->
-
-            <div
-                class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
-                onclick="closeDeleteCatatanModal()">
-            </div>
-
-
-            <!-- MODAL -->
-
-            <div
-                class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-
-                <div class="p-6">
-
-                    <div
-                        class="mx-auto w-14 h-14 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-4">
-
-                        <i class="fa-solid fa-trash text-xl"></i>
-
-                    </div>
-
-
-                    <h3
-                        class="text-lg font-bold text-slate-900 text-center">
-
-                        Hapus Catatan?
-
-                    </h3>
-
-
-                    <p
-                        class="text-sm text-slate-500 text-center mt-2 leading-relaxed">
-
-                                                Apakah Anda yakin ingin menghapus catatan ini?
-                        <br>
-                        Catatan yang dihapus tidak dapat dikembalikan.
-
-                    </p>
-
-
-                    <div class="mt-6 flex flex-col-reverse sm:flex-row gap-3">
-
-                        <button
-                            type="button"
-                            onclick="closeDeleteCatatanModal()"
-                            class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-semibold transition">
-
-                            <i class="fa-solid fa-xmark"></i>
-
-                            Batal
-
-                        </button>
-
-
-                        <button
-                            type="button"
-                            onclick="submitDeleteCatatan()"
-                            class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition shadow-sm">
-
-                            <i class="fa-solid fa-trash"></i>
-
-                            Hapus
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
 
 
         <script>
@@ -1047,64 +845,6 @@
             }
 
 
-            // ==========================================
-            // FORM HAPUS CATATAN
-            // ==========================================
-
-            let deleteCatatanForm = null;
-
-
-            function openDeleteCatatanModal(button) {
-
-                const modal = document.getElementById('delete-catatan-modal');
-
-                if (!modal) return;
-
-                // Ambil form hapus dari tombol yang diklik
-                deleteCatatanForm = button.closest('.delete-catatan-form');
-
-                if (!deleteCatatanForm) {
-
-                    console.error('Form hapus catatan tidak ditemukan.');
-
-                    return;
-
-                }
-
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-
-            }
-
-
-            function closeDeleteCatatanModal() {
-
-                const modal = document.getElementById('delete-catatan-modal');
-
-                if (!modal) return;
-
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-
-                deleteCatatanForm = null;
-
-            }
-
-
-            function submitDeleteCatatan() {
-
-                if (!deleteCatatanForm) {
-
-                    console.error('Form hapus catatan tidak ditemukan.');
-
-                    return;
-
-                }
-
-                deleteCatatanForm.submit();
-
-            }
-
 
             // ==========================================
             // ESC UNTUK MENUTUP MODAL
@@ -1115,7 +855,6 @@
                 if (event.key !== 'Escape') return;
 
                 closeAddCatatanModal();
-                closeDeleteCatatanModal();
 
             });
         </script>
@@ -1167,6 +906,7 @@
         </script>
 
 
+    @include('components.notification-modal')
 </body>
 
 </html>

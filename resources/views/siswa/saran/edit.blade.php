@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Edit Saran Perbaikan | Sistem Informasi PKL</title>
+    <title>Edit Saran Perbaikan | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -77,7 +77,7 @@
                         PT Mitra Inovasi Unggul
                     </h1>
                     <p class="text-[10px] text-blue-300 mt-0.5">
-                        Sistem Informasi PKL
+                        MIU Order App
                     </p>
                 </div>
             </div>
@@ -167,7 +167,7 @@
                     {{-- TITLE --}}
                     <div class="min-w-0">
                         <p class="text-[9px] sm:text-[10px] text-slate-500 leading-tight">
-                            Sistem Informasi PKL
+                            MIU Order App
                         </p>
 
                         <h2 class="text-sm sm:text-base font-semibold text-slate-800 leading-tight mt-0.5">
@@ -183,7 +183,7 @@
                                 {{ auth()->user()->name }}
                             </p>
                             <p class="text-[9px] text-slate-500 leading-tight mt-0.5">
-                                Tester PKL
+                                Tester
                             </p>
                         </div>
 
@@ -383,7 +383,7 @@
                 {{-- FOOTER --}}
                 <div class="mt-5 text-center">
                     <p class="text-[10px] sm:text-xs text-slate-400">
-                        Sistem Informasi Laporan PKL • 2026
+                        MIU Order App • 2026
                     </p>
                 </div>
 
@@ -391,6 +391,7 @@
         </main>
     </div>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

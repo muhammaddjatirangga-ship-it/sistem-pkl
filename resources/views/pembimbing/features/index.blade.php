@@ -166,7 +166,7 @@
 
                                             <form method="POST"
                                                 action="{{ route('pembimbing.features.destroy', $feature) }}"
-                                                onsubmit="return confirm('Hapus feature ini?')">
+                                                data-confirm="Hapus feature ini?">
                                                 @csrf
                                                 @method('DELETE')
 

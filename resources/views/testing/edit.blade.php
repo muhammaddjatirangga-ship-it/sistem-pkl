@@ -43,7 +43,7 @@
                         PT Mitra Inovasi Unggul
                     </h1>
                     <p class="text-[10px] text-blue-300 mt-0.5">
-                        Sistem Informasi PKL
+                        MIU Order App
                     </p>
                 </div>
             </div>
@@ -154,7 +154,7 @@
 
                     <div class="min-w-0">
                         <p class="text-[9px] sm:text-[10px] text-slate-500 leading-tight">
-                            Sistem Informasi PKL
+                            MIU Order App
                         </p>
 
                         <h2 class="text-sm sm:text-base font-semibold text-slate-800 leading-tight mt-0.5">
@@ -424,6 +424,7 @@
 
     </div>
 
+    @include('components.notification-modal')
 </body>
 
 </html>

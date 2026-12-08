@@ -61,7 +61,7 @@ test('daftar modul bawaan tampil sebagai saran pada form buat bug request', func
 
     expect(Modul::DAFTAR_MODUL)->toHaveCount(65)
         ->and(Modul::query()->count())->toBe(65)
-        ->and(substr_count($response->getContent(), 'data-modul="'))->toBe(65)
+        ->and(substr_count($response->getContent(), 'role="option"'))->toBe(65)
         ->and(substr_count($response->getContent(), 'form="form-hapus-modul-'))->toBe(65);
 });
 
@@ -80,7 +80,7 @@ test('tester dapat menghapus modul dari halaman buat bug request', function () {
     $this->actingAs($siswa)
         ->get(route('siswa.testing.create', ['company' => $company->id]))
         ->assertOk()
-        ->assertDontSee('data-modul="(Set) Users"', false);
+        ->assertDontSee('data-label="(Set) Users"', false);
 });
 
 test('tester dapat menghapus modul yang baru ditambahkan', function () {

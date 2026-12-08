@@ -34,7 +34,7 @@
                 PT Mitra Inovasi Unggul
             </h1>
             <p class="text-[10px] text-blue-300 mt-0.5">
-                Sistem Informasi PKL
+                MIU Order App
             </p>
         </div>
 

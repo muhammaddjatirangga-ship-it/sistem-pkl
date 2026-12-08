@@ -196,7 +196,7 @@
                                                 </form>
 
                                                 <form action="{{ route('pembimbing.temuan.reject', $testing) }}" method="POST"
-                                                    onsubmit="return confirm('Tolak temuan ini?')">
+                                                    data-confirm="Tolak temuan ini?" data-confirm-title="Konfirmasi Tolak" data-confirm-button="Ya, Tolak">
                                                     @csrf
                                                     <button type="submit"
                                                         class="px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-[10px] font-semibold hover:bg-red-100">

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Dashboard Admin | Sistem Informasi PKL</title>
+    <title>Dashboard Admin | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -182,8 +182,8 @@
 
                         <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
 
-                            Kelola akun pengguna dan pantau data pengguna
-                            Sistem Informasi PKL melalui dashboard administrator.
+                            Kelola akun pengguna dan pantau aktivitas pengguna
+                            MIU Order App melalui dashboard administrator.
 
                         </p>
 
@@ -264,7 +264,7 @@
                     </div>
 
 
-                    {{-- TOTAL SISWA --}}
+                    {{-- TOTAL TESTER --}}
 
                     <div
                         class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
@@ -323,7 +323,7 @@
                     </div>
 
 
-                    {{-- PEMBIMBING --}}
+                    {{-- PM --}}
 
                     <div
                         class="stat-card relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
@@ -679,7 +679,7 @@
 
                     <p class="text-xs text-slate-400">
 
-                        Sistem Informasi Laporan PKL • 2026
+                        MIU Order App • 2026
 
                     </p>
 
@@ -1098,6 +1098,7 @@
 
     </script>
 
+    @include('components.notification-modal')
 </body>
 
 </html>
