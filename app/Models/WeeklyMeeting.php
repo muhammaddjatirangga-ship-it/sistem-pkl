@@ -7,9 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 class WeeklyMeeting extends Model
 {
@@ -56,87 +53,10 @@ class WeeklyMeeting extends Model
     }
 
     /**
-     * Awal minggu (Senin) dari sebuah tanggal agenda.
-     */
-    public static function weekStartFor(string $agendaDate): string
-    {
-        return Carbon::parse($agendaDate)->startOfWeek(Carbon::MONDAY)->toDateString();
-    }
-
-    /**
-     * Daftar minggu (Senin–Minggu) yang memiliki agenda, terbaru lebih dulu.
+     * Tarik otomatis order ongoing programmer agenda ini yang belum terdaftar.
      *
-     * @param  Collection<int, string>  $agendaDates
-     * @return Collection<int, array{start: string, end: string, label: string}>
-     */
-    public static function weeksFromDates(Collection $agendaDates): Collection
-    {
-        return $agendaDates
-            ->unique()
-            ->groupBy(fn (string $agendaDate) => static::weekStartFor($agendaDate))
-            ->map(function (Collection $dates, string $weekStart): array {
-                $start = Carbon::parse($weekStart);
-                $end = $start->copy()->endOfWeek(Carbon::SUNDAY);
-
-                return [
-                    'start' => $start->toDateString(),
-                    'end' => $end->toDateString(),
-                    'label' => static::formatWeekRange($start, $end),
-                ];
-            })
-            ->sortByDesc('start')
-            ->values();
-    }
-
-    /**
-     * Agenda programmer pada minggu tertentu (Senin–Minggu).
-     *
-     * Kalau satu minggu punya lebih dari satu agenda, agenda terbaru yang dipakai.
-     */
-    public static function findForWeek(?int $programmerId, string $weekStart): ?self
-    {
-        $start = Carbon::parse($weekStart)->startOfWeek(Carbon::MONDAY);
-        $end = $start->copy()->endOfWeek(Carbon::SUNDAY);
-
-        return static::query()
-            ->where('programmer_id', $programmerId)
-            ->whereBetween('agenda_date', [$start->toDateString(), $end->toDateString()])
-            ->latest('agenda_date')
-            ->latest('id')
-            ->first();
-    }
-
-    /**
-     * Label rentang minggu, misalnya "23–29 November 2026".
-     */
-    protected static function formatWeekRange(Carbon $start, Carbon $end): string
-    {
-        $start->locale('id');
-        $end->locale('id');
-
-        if ($start->year !== $end->year) {
-            return $start->translatedFormat('j F Y').' – '.$end->translatedFormat('j F Y');
-        }
-
-        if ($start->month !== $end->month) {
-            return $start->translatedFormat('j F').' – '.$end->translatedFormat('j F Y');
-        }
-
-        return $start->translatedFormat('j').'–'.$end->translatedFormat('j F Y');
-    }
-
-    /**
-     * Tarik otomatis order programmer yang belum terdaftar di agenda ini.
-     *
-     * Hanya agenda terbaru milik programmer yang ikut ditarik, sehingga order
-     * yang baru dibuat masuk ke agenda yang sedang berjalan tanpa bocor ke
-     * agenda-agenda sebelumnya.
-     *
-     * Order dengan Status Meeting di agenda sebelumnya selain Done dibawa ke
-     * agenda ini beserta statusnya, sehingga status minggu lalu tidak
-     * ter-reset (riwayat agenda lama tidak diubah). Order yang belum pernah
-     * masuk agenda hanya ikut kalau status ordernya ongoing, dan mulai dari
-     * "Belum Dibahas".
+     * Order yang baru masuk agenda selalu mulai dari status
+     * "Belum Dibahas", sehingga status ikut ter-reset di agenda baru.
      */
     public function syncOngoingOrders(): int
     {
@@ -144,68 +64,39 @@ class WeeklyMeeting extends Model
             return 0;
         }
 
-        if (! $this->isLatestAgenda()) {
-            return 0;
-        }
-
-        // Status meeting terakhir tiap order pada agenda-agenda sebelumnya.
-        $previousStatuses = DB::table('weekly_meeting_order')
-            ->join('weekly_meetings', 'weekly_meetings.id', '=', 'weekly_meeting_order.weekly_meeting_id')
-            ->where('weekly_meetings.programmer_id', $this->programmer_id)
-            ->whereDate('weekly_meetings.agenda_date', '<', $this->agenda_date->toDateString())
-            ->orderByDesc('weekly_meetings.agenda_date')
-            ->orderByDesc('weekly_meetings.id')
-            ->get(['weekly_meeting_order.order_id', 'weekly_meeting_order.status'])
-            ->unique('order_id')
-            ->keyBy(fn (object $meetingOrder) => (int) $meetingOrder->order_id);
+        $this->syncWeeklyStatuses();
 
         $orders = Order::query()
+            ->where('status', Order::STATUS_ONGOING)
             ->where('assigned_programmer_id', $this->programmer_id)
             ->whereDoesntHave('weeklyMeetings', function ($query) {
                 $query->where('weekly_meetings.id', $this->id);
             })
             ->get();
 
-        $carried = 0;
-
         foreach ($orders as $order) {
-            $previous = $previousStatuses->get($order->id);
-
-            // Order baru (belum pernah masuk agenda) hanya ikut kalau ongoing.
-            if ($previous === null && $order->status !== Order::STATUS_ONGOING) {
-                continue;
-            }
-
-            $meetingStatus = $previous->status ?? Order::WEEKLY_NOT_DISCUSSED;
-
-            // Status meeting Done berarti order sudah selesai dibahas.
-            if ($meetingStatus === Order::WEEKLY_DONE) {
-                continue;
-            }
-
             $this->orders()->attach($order->id, [
-                'status' => $meetingStatus,
+                'status' => Order::WEEKLY_NOT_DISCUSSED,
             ]);
 
             $order->update([
-                'weekly_meeting_status' => $meetingStatus,
+                'weekly_meeting_status' => Order::WEEKLY_NOT_DISCUSSED,
             ]);
-
-            $carried++;
         }
 
-        return $carried;
+        return $orders->count();
     }
 
     /**
-     * Agenda ini adalah agenda terbaru milik programmernya.
+     * Samakan status mingguan pada order dengan status pertemuan agenda ini.
      */
-    public function isLatestAgenda(): bool
+    private function syncWeeklyStatuses(): void
     {
-        return ! static::query()
-            ->where('programmer_id', $this->programmer_id)
-            ->whereDate('agenda_date', '>', $this->agenda_date->toDateString())
-            ->exists();
+        $this->orders()->get()->each(function (Order $order) {
+            $order->update([
+                'weekly_meeting_status' => $order->pivot->status,
+            ]);
+        });
     }
 
     /**

@@ -264,6 +264,11 @@
                             <span>Ingat saya</span>
                         </label>
 
+                        @if (Route::has('password.request'))
+                            <a href="{{ route('password.request') }}" class="login-forgot">
+                                Lupa password?
+                            </a>
+                        @endif
 
                     </div>
 

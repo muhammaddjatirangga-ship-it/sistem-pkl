@@ -6,10 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Testing;
 use App\Models\TestingComment;
 use App\Models\TestingCompany;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 
 class TestingController extends Controller
 {
@@ -474,82 +472,5 @@ class TestingController extends Controller
             'success',
             'Catatan pembimbing berhasil dihapus.'
         );
-    }
-
-    /**
-     * Tambah PT dari halaman Bug / Testing PM.
-     */
-    public function storeCompany(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'nama_pt' => ['required', 'string', 'max:255'],
-            'singkatan' => [
-                'required',
-                'string',
-                'max:20',
-                'unique:testing_companies,singkatan',
-            ],
-        ]);
-
-        $company = TestingCompany::create($validated);
-
-        return $this->redirectAfterCompanyChange($request, $company)
-            ->with('success', 'PT berhasil ditambahkan.');
-    }
-
-    /**
-     * Perbarui PT dari halaman Bug / Testing PM.
-     */
-    public function updateCompany(Request $request, TestingCompany $company): RedirectResponse
-    {
-        $validated = $request->validate([
-            'nama_pt' => ['required', 'string', 'max:255'],
-            'singkatan' => [
-                'required',
-                'string',
-                'max:20',
-                Rule::unique('testing_companies', 'singkatan')
-                    ->ignore($company->id),
-            ],
-        ]);
-
-        $company->update($validated);
-
-        return $this->redirectAfterCompanyChange($request, $company)
-            ->with('success', 'Data PT berhasil diperbarui.');
-    }
-
-    /**
-     * Hapus PT yang belum memiliki laporan Bug / Request.
-     */
-    public function destroyCompany(Request $request, TestingCompany $company): RedirectResponse
-    {
-        if ($company->testings()->exists()) {
-            return $this->redirectAfterCompanyChange($request)
-                ->with('error', 'PT tidak dapat dihapus karena masih memiliki laporan.');
-        }
-
-        $company->delete();
-
-        return $this->redirectAfterCompanyChange($request)
-            ->with('success', 'PT berhasil dihapus.');
-    }
-
-    /**
-     * Kembalikan PM ke halaman asal pengelolaan PT.
-     * Halaman Bug / Request mengirim "redirect=orders" agar tidak berpindah menu.
-     */
-    private function redirectAfterCompanyChange(Request $request, ?TestingCompany $company = null): RedirectResponse
-    {
-        if ($request->input('redirect') === 'orders') {
-            return redirect()->route('pembimbing.orders.index', array_filter([
-                'jenis' => 'bug',
-                'company' => $company?->id,
-            ]));
-        }
-
-        return redirect()->route('pembimbing.testing.index', array_filter([
-            'pt' => $company?->id,
-        ]));
     }
 }

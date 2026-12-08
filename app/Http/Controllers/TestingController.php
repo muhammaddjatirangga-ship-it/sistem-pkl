@@ -73,42 +73,23 @@ class TestingController extends Controller
             $perPage = 5;
         }
 
-        // Filter status persetujuan pada daftar Bug / Request.
-        $bugStatus = (string) $request->query('status', '');
+        if ($jenis === 'bug' && $request->filled('company')) {
+            $selectedCompany = TestingCompany::find($request->query('company'));
 
-        $statusTersedia = [
-            Testing::APPROVAL_PENDING,
-            Testing::APPROVAL_APPROVED,
-            Testing::APPROVAL_REJECTED,
-        ];
-
-        if (! in_array($bugStatus, $statusTersedia, true)) {
-            $bugStatus = '';
-        }
-
-        if ($jenis === 'bug') {
-            if ($request->filled('company')) {
-                $selectedCompany = TestingCompany::find($request->query('company'));
+            if ($selectedCompany) {
+                $testings = Testing::with([
+                    'user',
+                    'testingCompany',
+                ])
+                    ->withCount('comments')
+                    ->where('testing_company_id', $selectedCompany->id)
+                    ->whereHas('user', function ($query) use ($kelompok) {
+                        $query->where('kelompok', $kelompok);
+                    })
+                    ->orderBy('id')
+                    ->paginate($perPage)
+                    ->withQueryString();
             }
-
-            // Tanpa pilihan PT ("Semua PT"), seluruh Bug / Request kelompok tetap ditampilkan.
-            $testings = Testing::with([
-                'user',
-                'testingCompany',
-            ])
-                ->withCount('comments')
-                ->when($selectedCompany, function ($query) use ($selectedCompany) {
-                    $query->where('testing_company_id', $selectedCompany->id);
-                })
-                ->when($bugStatus !== '', function ($query) use ($bugStatus) {
-                    $query->where('approval_status', $bugStatus);
-                })
-                ->whereHas('user', function ($query) use ($kelompok) {
-                    $query->where('kelompok', $kelompok);
-                })
-                ->orderBy('id')
-                ->paginate($perPage)
-                ->withQueryString();
         }
 
         // Data Saran Perbaikan dari kelompok pengguna.
@@ -145,7 +126,6 @@ class TestingController extends Controller
             'jenis',
             'perPage',
             'cari',
-            'bugStatus',
             'statusFilter'
         ));
     }
@@ -432,5 +412,55 @@ class TestingController extends Controller
                 'company' => $companyId,
             ])
             ->with('success', 'Bug / Request berhasil dihapus.');
+    }
+
+    /**
+     * Tambah perusahaan.
+     */
+    public function storeCompany(Request $request)
+    {
+        $validated = $request->validate([
+            'nama_pt' => ['required', 'string', 'max:255'],
+            'singkatan' => [
+                'required',
+                'string',
+                'max:20',
+                'unique:testing_companies,singkatan',
+            ],
+        ]);
+
+        TestingCompany::create($validated);
+
+        return redirect()
+            ->route('siswa.testing.index', ['jenis' => 'bug'])
+            ->with('success', 'PT berhasil ditambahkan.');
+    }
+
+    /**
+     * Perbarui perusahaan.
+     */
+    public function updateCompany(
+        Request $request,
+        TestingCompany $company
+    ) {
+        $validated = $request->validate([
+            'nama_pt' => ['required', 'string', 'max:255'],
+            'singkatan' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('testing_companies', 'singkatan')
+                    ->ignore($company->id),
+            ],
+        ]);
+
+        $company->update($validated);
+
+        return redirect()
+            ->route('siswa.testing.index', [
+                'jenis' => 'bug',
+                'company' => $company->id,
+            ])
+            ->with('success', 'Data PT berhasil diperbarui.');
     }
 }

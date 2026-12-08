@@ -159,6 +159,7 @@
                                             </button>
 
                                             <button type="submit" form="form-hapus-modul-{{ $modul->id }}"
+                                                onclick="return confirm('Hapus modul {{ addslashes($modul->nama) }}?')"
                                                 class="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100">
                                                 Hapus
                                             </button>
@@ -270,8 +271,6 @@
                 </div>
 
                 {{-- BUKTI & NAMA PM: posisi sama seperti form tester. --}}
-                @php($buktiLama = $testing?->bukti ?: $order?->bukti)
-
                 <div class="md:col-span-2">
                     <label for="bukti" class="block text-sm font-semibold text-slate-700 mb-1.5">
                         Bukti
@@ -284,16 +283,6 @@
                     <p class="text-[11px] text-slate-500 mt-1">
                         Screenshot atau video MP4. Maksimal 20 MB.
                     </p>
-
-                    @if ($buktiLama)
-                        <div class="mt-2">
-                            <button type="button"
-                                data-evidence-url="{{ asset('storage/'.$buktiLama) }}"
-                                class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
-                                Lihat Bukti
-                            </button>
-                        </div>
-                    @endif
 
                     @error('bukti')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -348,8 +337,7 @@
         {{-- Form hapus modul, di luar form order. --}}
         @foreach ($moduls as $modul)
             <form id="form-hapus-modul-{{ $modul->id }}" action="{{ route('pembimbing.modul.destroy', $modul) }}"
-                method="POST" hidden data-confirm="Hapus modul {{ $modul->nama }}?"
-                data-confirm-title="Hapus Modul?">
+                method="POST" hidden>
                 @csrf
                 @method('DELETE')
             </form>
@@ -467,6 +455,4 @@
             bukaDaftarModul();
         });
     </script>
-
-    <x-evidence-modal />
 @endsection

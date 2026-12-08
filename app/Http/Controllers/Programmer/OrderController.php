@@ -42,7 +42,6 @@ class OrderController extends Controller
         $cari = trim((string) $request->input('cari'));
         $statusFilter = (string) $request->input('status');
         $companyFilter = (string) $request->input('company');
-        $weeklyFilter = (string) $request->input('weekly');
 
         $perPage = (int) $request->query('show', 5);
 
@@ -87,10 +86,6 @@ class OrderController extends Controller
                 $query->where('testing_company_id', $companyFilter);
             }
 
-            if ($weeklyFilter !== '') {
-                $query->where('weekly_meeting_status', $weeklyFilter);
-            }
-
             if ($cari !== '') {
                 $query->where(function ($subQuery) use ($cari) {
                     $subQuery->where('no_order', 'like', "%{$cari}%")
@@ -110,7 +105,6 @@ class OrderController extends Controller
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'statusFilter' => $statusFilter,
             'companyFilter' => $companyFilter,
-            'weeklyFilter' => $weeklyFilter,
             'cari' => $cari,
         ]);
     }
@@ -226,8 +220,7 @@ class OrderController extends Controller
 
     /**
      * Aksi Done Commit & Push ikut memperbarui agenda weekly meeting programmer:
-     * order masuk ke agenda terbaru dan status meetingnya disesuaikan menjadi
-     * On QC agar masih menunggu pengecekan, bukan langsung Done.
+     * order masuk ke agenda terbaru dan status meetingnya disesuaikan.
      */
     private function syncWeeklyMeeting(Order $order, string $status): void
     {
@@ -246,7 +239,7 @@ class OrderController extends Controller
         }
 
         $meeting->markOrder($order, $status === Order::STATUS_COMMIT
-            ? Order::WEEKLY_ON_QC
+            ? Order::WEEKLY_DONE
             : Order::WEEKLY_ON_PROGRESS);
     }
 

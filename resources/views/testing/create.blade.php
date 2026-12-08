@@ -5,161 +5,499 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Buat Bug | Sistem Informasi PKL</title>
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <title>Buat Laporan Testing</title>
 
     <style>
-        #modul-options li[hidden] {
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f5f9;
+            color: #172033;
+        }
+
+        .page {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #193f7c, #215dc1);
+            color: white;
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #dbeafe;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            border: 1px solid #dce4ef;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+
+        .label-row label {
+            margin-bottom: 0;
+        }
+
+        .btn-mini {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 7px;
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-mini:hover {
+            background: #dbeafe;
+        }
+
+        .modul-add {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px dashed #bfdbfe;
+            border-radius: 9px;
+            background: #f8fbff;
+        }
+
+        .modul-add[hidden] {
             display: none;
+        }
+
+        .modul-add input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .modul-select {
+            position: relative;
+        }
+
+        .modul-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5deea;
+            border-radius: 9px;
+            background: white;
+            font-family: inherit;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .modul-trigger:focus {
+            border-color: #347cf1;
+        }
+
+        .modul-trigger .placeholder {
+            color: #94a3b8;
+        }
+
+        .modul-trigger .chevron {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .modul-options {
+            position: absolute;
+            z-index: 20;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #d5deea;
+            border-radius: 9px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+        }
+
+        .modul-options[hidden] {
+            display: none;
+        }
+
+        .modul-options input {
+            border: 0;
+            border-bottom: 1px solid #e2e8f0;
+            border-radius: 0;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+
+        .modul-options ul {
+            list-style: none;
+            margin: 0;
+            padding: 4px 0;
+            max-height: 230px;
+            overflow-y: auto;
+        }
+
+        .modul-options li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px 4px 4px;
+        }
+
+        .modul-options li[hidden] {
+            display: none;
+        }
+
+        .modul-option {
+            flex: 1;
+            min-width: 0;
+            padding: 7px 8px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #172033;
+            font-family: inherit;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+            overflow-wrap: anywhere;
+        }
+
+        .modul-option:hover,
+        .modul-option.selected {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .modul-options .empty {
+            padding: 10px 12px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .btn-hapus {
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-hapus:hover {
+            background: #fee2e2;
+        }
+
+        .success-box {
+            margin-bottom: 20px;
+            padding: 14px 16px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            color: #047857;
+            font-size: 13px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid #d5deea;
+            border-radius: 9px;
+            padding: 12px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #347cf1;
+        }
+
+        input[readonly] {
+            background: #f1f5f9;
+            color: #475569;
+            cursor: not-allowed;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .help-text {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .error-box {
+            margin-top: 20px;
+            padding: 14px 16px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            color: #b91c1c;
+            font-size: 13px;
+        }
+
+        .error-box strong {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .error-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border-radius: 9px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .cancel {
+            border: 1px solid #d5deea;
+            background: white;
+            color: #172033;
+        }
+
+        .cancel:hover {
+            background: #f8fafc;
+        }
+
+        .save {
+            border: 0;
+            background: #2563eb;
+            color: white;
+        }
+
+        .save:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 700px) {
+            .page {
+                margin: 20px auto;
+                padding: 14px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+            }
         }
     </style>
 </head>
 
-<body class="bg-slate-100 text-slate-800 antialiased">
+<body>
 
-    <main class="p-4 sm:p-6">
-        <div class="max-w-4xl mx-auto">
+    <div class="page">
 
-            <div class="mb-4">
-                <a href="{{ route('siswa.testing.index', array_filter(['jenis' => 'bug', 'company' => $selectedCompanyId ?? request('company')])) }}"
-                    class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke daftar Bug</a>
+        <div class="header">
+            <h1>Buat Laporan Testing</h1>
+            <p>Tambahkan hasil testing aplikasi.</p>
+        </div>
 
-                <h1 class="text-xl font-bold text-slate-900 mt-2">Buat Bug</h1>
-                <p class="text-sm text-slate-500 mt-1">
-                    Tambahkan hasil testing aplikasi. Kolom bertanda wajib harus diisi sebelum menyimpan.
-                </p>
-            </div>
+        <div class="card">
 
             @if (session('success'))
-                <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                    {{ session('success') }}
-                </div>
+                <div class="success-box">{{ session('success') }}</div>
             @endif
 
-            <form id="form-buat-testing" action="{{ route('siswa.testing.store') }}" method="POST"
-                enctype="multipart/form-data"
-                class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-5">
+            <form action="{{ route('siswa.testing.store') }}" method="POST" enctype="multipart/form-data"
+                id="form-buat-testing">
+
                 @csrf
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid">
+
 
                     {{-- PERUSAHAAN --}}
-                    <div>
-                        <label for="testing_company_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Perusahaan
-                        </label>
+                    <div class="form-group">
+                        <label for="testing_company_id">Perusahaan</label>
 
-                        <select name="testing_company_id" id="testing_company_id" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <select name="testing_company_id" id="testing_company_id" required>
                             <option value="">Pilih PT</option>
 
                             @foreach ($companies as $company)
                                 <option value="{{ $company->id }}"
-                                    {{ (string) old('testing_company_id', $selectedCompanyId ?? request('company')) === (string) $company->id ? 'selected' : '' }}>
+                                    {{ old('testing_company_id', $selectedCompanyId ?? request('company')) == $company->id ? 'selected' : '' }}>
                                     {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
                                 </option>
                             @endforeach
                         </select>
 
                         @error('testing_company_id')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                            <div class="error">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    {{-- MODUL --}}
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-1.5">
-                            <label for="modul" class="block text-sm font-semibold text-slate-700">Modul</label>
 
-                            <button type="button" id="btn-tambah-modul" aria-controls="modul-add"
-                                aria-expanded="{{ $errors->has('nama') ? 'true' : 'false' }}"
-                                class="text-xs font-semibold text-blue-600 hover:text-blue-800">
+                    {{-- MODUL --}}
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label for="modul">Modul</label>
+
+                            <button type="button" class="btn-mini" id="btn-tambah-modul"
+                                aria-controls="modul-add" aria-expanded="{{ $errors->has('nama') ? 'true' : 'false' }}">
                                 + Tambah Modul
                             </button>
                         </div>
 
                         {{-- Form tambah modul dipisah dari form utama (atribut form) agar tidak bersarang. --}}
-                        <div id="modul-add"
-                            class="mb-2 items-center gap-2 rounded-lg border border-dashed border-blue-200 bg-blue-50/60 p-2 {{ $errors->has('nama') ? 'flex' : 'hidden' }}">
+                        <div class="modul-add" id="modul-add" @if (! $errors->has('nama')) hidden @endif>
                             <input type="text" name="nama" form="form-tambah-modul" value="{{ old('nama') }}"
-                                placeholder="Nama modul baru" required
-                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                placeholder="Nama modul baru" required>
 
-                            <button type="submit" form="form-tambah-modul"
-                                class="whitespace-nowrap rounded-lg border border-blue-200 bg-blue-100 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-200">
+                            <button type="submit" form="form-tambah-modul" class="btn-mini">
                                 Simpan
                             </button>
                         </div>
 
                         @error('nama')
-                            <p class="text-xs text-red-600 mb-1.5">{{ $message }}</p>
+                            <div class="error">{{ $message }}</div>
                         @enderror
 
-                        <div id="modul-select" class="relative">
+                        <div class="modul-select" id="modul-select">
                             <input type="hidden" name="modul" id="modul" value="{{ old('modul') }}">
 
-                            <button type="button" id="btn-modul" aria-haspopup="listbox" aria-expanded="false"
-                                aria-controls="modul-options"
-                                class="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-left text-sm focus:border-blue-500 focus:ring-blue-500">
-                                <span id="modul-label" class="{{ old('modul') ? 'text-slate-900' : 'text-slate-400' }}">
+                            <button type="button" class="modul-trigger" id="btn-modul"
+                                aria-haspopup="listbox" aria-expanded="false" aria-controls="modul-options">
+                                <span id="modul-label" class="{{ old('modul') ? '' : 'placeholder' }}">
                                     {{ old('modul') ?: 'Pilih modul' }}
                                 </span>
 
-                                <span class="text-[10px] text-slate-500">&#9662;</span>
+                                <span class="chevron">&#9662;</span>
                             </button>
 
-                            <div id="modul-options" hidden
-                                class="absolute z-20 mt-1.5 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
-                                <input type="text" id="modul-search" placeholder="Cari modul..." autocomplete="off"
-                                    aria-label="Cari modul"
-                                    class="w-full border-0 border-b border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:ring-0">
+                            <div class="modul-options" id="modul-options" hidden>
+                                <input type="text" id="modul-search" placeholder="Cari modul..."
+                                    autocomplete="off" aria-label="Cari modul">
 
-                                <ul role="listbox" aria-label="Daftar modul" class="max-h-56 overflow-y-auto py-1">
+                                <ul role="listbox" aria-label="Daftar modul">
                                     @forelse ($moduls as $modul)
-                                        {{-- Utility display sengaja tidak dipasang di <li> agar atribut
-                                             hidden (dipakai saat pencarian) tetap menyembunyikan baris. --}}
                                         <li>
-                                            <div class="flex items-center gap-2 px-1 py-0.5">
-                                                <button type="button" role="option" data-modul="{{ $modul->nama }}"
-                                                    class="modul-option flex-1 rounded-md px-2 py-1.5 text-left text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700">
-                                                    {{ $modul->nama }}
-                                                </button>
+                                            <button type="button" class="modul-option" role="option"
+                                                data-modul="{{ $modul->nama }}">
+                                                {{ $modul->nama }}
+                                            </button>
 
-                                                <button type="submit" form="form-hapus-modul-{{ $modul->id }}"
-                                                    class="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100">
-                                                    Hapus
-                                                </button>
-                                            </div>
+                                            <button type="submit" class="btn-hapus"
+                                                form="form-hapus-modul-{{ $modul->id }}"
+                                                onclick="return confirm('Hapus modul {{ addslashes($modul->nama) }}?')">
+                                                Hapus
+                                            </button>
                                         </li>
                                     @empty
-                                        <li class="px-3 py-2 text-sm text-slate-500">
-                                            Belum ada modul. Tambahkan modul baru terlebih dahulu.
-                                        </li>
+                                        <li class="empty">Belum ada modul. Tambahkan modul baru terlebih dahulu.</li>
                                     @endforelse
                                 </ul>
                             </div>
                         </div>
 
-                        <p class="text-xs text-red-600 mt-1" id="modul-client-error" hidden>
+                        <div class="error" id="modul-client-error" hidden>
                             Modul wajib dipilih.
-                        </p>
+                        </div>
 
-                        <p class="text-[11px] text-slate-500 mt-1">
+                        <small class="help-text">
                             Pilih modul dari daftar, atau tambahkan modul baru.
-                        </p>
+                        </small>
 
                         @error('modul')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                            <div class="error">{{ $message }}</div>
                         @enderror
                     </div>
 
                     {{-- FEATURE --}}
-                    <div>
-                        <label for="feature" class="block text-sm font-semibold text-slate-700 mb-1.5">Feature</label>
+                    <div class="form-group">
+                        <label for="feature">Feature</label>
 
-                        <select name="feature" id="feature" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <select name="feature" id="feature" required>
                             @foreach ($features as $feature)
                                 <option value="{{ $feature }}" {{ old('feature') === $feature ? 'selected' : '' }}>
                                     {{ $feature }}
@@ -167,21 +505,34 @@
                             @endforeach
                         </select>
 
-                        <p class="text-[11px] text-slate-500 mt-1">
+                        <small class="help-text">
                             Pilihan feature mengikuti master feature milik PM.
-                        </p>
+                        </small>
 
                         @error('feature')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                            <div class="error">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    {{-- LEVEL --}}
-                    <div>
-                        <label for="level" class="block text-sm font-semibold text-slate-700 mb-1.5">Level</label>
+                    {{-- PENJELASAN --}}
+                    <div class="form-group full">
+                        <label for="laporan_testing">Penjelasan</label>
 
-                        <select name="level" id="level" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <textarea name="laporan_testing" id="laporan_testing" placeholder="Jelaskan hasil atau masalah yang ditemukan..."
+                            required>{{ old('laporan_testing') }}</textarea>
+
+                        @error('laporan_testing')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+
+
+                    {{-- LEVEL --}}
+                    <div class="form-group">
+                        <label for="level">Level</label>
+
+                        <select name="level" id="level" required>
                             <option value="">Pilih Level</option>
 
                             @foreach (['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'] as $level)
@@ -192,99 +543,111 @@
                         </select>
 
                         @error('level')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                            <div class="error">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    {{-- PRIORITY --}}
-                    <div>
-                        <label for="priority" class="block text-sm font-semibold text-slate-700 mb-1.5">Priority</label>
 
-                        <select name="priority" id="priority" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+
+                    {{-- PRIORITY --}}
+                    <div class="form-group">
+                        <label for="priority">Priority</label>
+
+                        <select name="priority" id="priority" required>
                             <option value="">Pilih Priority</option>
 
                             @foreach (['Low', 'Medium', 'High'] as $priority)
-                                <option value="{{ $priority }}" {{ old('priority') == $priority ? 'selected' : '' }}>
+                                <option value="{{ $priority }}"
+                                    {{ old('priority') == $priority ? 'selected' : '' }}>
                                     {{ $priority }}
                                 </option>
                             @endforeach
                         </select>
 
                         @error('priority')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    {{-- PENJELASAN --}}
-                    <div class="md:col-span-2">
-                        <label for="laporan_testing" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Penjelasan
-                        </label>
-
-                        <textarea name="laporan_testing" id="laporan_testing" rows="5" required
-                            placeholder="Jelaskan hasil atau masalah yang ditemukan..."
-                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">{{ old('laporan_testing') }}</textarea>
-
-                        @error('laporan_testing')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                            <div class="error">{{ $message }}</div>
                         @enderror
                     </div>
 
                     {{-- BUKTI --}}
-                    <div class="md:col-span-2">
-                        <label for="bukti" class="block text-sm font-semibold text-slate-700 mb-1.5">Bukti</label>
+                    <div class="form-group">
+                        <label for="bukti">Bukti</label>
 
                         <input type="file" name="bukti" id="bukti"
-                            accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm"
-                            class="block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
+                            accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm">
 
-                        <p class="text-[11px] text-slate-500 mt-1">
+                        <small class="help-text">
                             Screenshot atau video MP4. Maksimal 20 MB.
-                        </p>
+                        </small>
 
                         @error('bukti')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                            <div class="error">{{ $message }}</div>
                         @enderror
                     </div>
 
                     {{-- TESTER OTOMATIS --}}
-                    <div>
-                        <label for="tester_name" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Nama Tester (terkunci)
-                        </label>
+                    <div class="form-group">
+                        <label for="tester_name">Nama Tester (terkunci)</label>
 
-                        <input type="text" id="tester_name" value="{{ auth()->user()->name }}" readonly
-                            class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+                        <input type="text" id="tester_name" value="{{ auth()->user()->name }}" readonly>
 
-                        <p class="text-[11px] text-slate-500 mt-1">Terisi otomatis dari akun yang login.</p>
+                        <small class="help-text">
+                            Nama terisi otomatis berdasarkan akun yang login.
+                        </small>
+
+                        @error('tester_name')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     {{-- TANGGAL OTOMATIS --}}
-                    <div>
-                        <label for="date_found" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Date Found
-                        </label>
+                    <div class="form-group">
+                        <label for="date_found">Date Found</label>
 
-                        <input type="text" id="date_found" value="{{ now()->format('d/m/Y') }}" readonly
-                            class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+                        <input type="date" id="date_found" value="{{ now()->format('Y-m-d') }}" readonly>
 
-                        <p class="text-[11px] text-slate-500 mt-1">Tanggal terisi otomatis saat membuat laporan.</p>
+                        <small class="help-text">
+                            Tanggal terisi otomatis saat membuat laporan.
+                        </small>
+
+                        @error('date_found')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
                     </div>
 
                 </div>
 
-                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">
-                    <a href="{{ route('siswa.testing.index', array_filter(['jenis' => 'bug', 'company' => $selectedCompanyId ?? request('company')])) }}"
-                        class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold text-center hover:bg-slate-50">
+                {{-- ERROR VALIDASI --}}
+                @if ($errors->any())
+                    <div class="error-box">
+                        <strong>Periksa kembali data:</strong>
+
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                {{-- BUTTON --}}
+                <div class="actions">
+                    <a href="{{ route(
+                        'siswa.testing.index',
+                        array_filter([
+                            'jenis' => 'bug',
+                            'company' => $selectedCompanyId ?? request('company'),
+                        ]),
+                    ) }}"
+                        class="btn cancel">
                         Batal
                     </a>
 
-                    <button type="submit"
-                        class="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
-                        Simpan Bug
+                    <button type="submit" class="btn save">
+                        Simpan Laporan
                     </button>
                 </div>
+
             </form>
 
             {{-- Form tambah modul baru, di luar form utama. --}}
@@ -297,8 +660,7 @@
             {{-- Form hapus modul, di luar form utama. --}}
             @foreach ($moduls as $modul)
                 <form id="form-hapus-modul-{{ $modul->id }}"
-                    action="{{ route('siswa.testing.modul.destroy', $modul) }}" method="POST" hidden
-                    data-confirm="Hapus modul {{ $modul->nama }}?" data-confirm-title="Hapus Modul?">
+                    action="{{ route('siswa.testing.modul.destroy', $modul) }}" method="POST" hidden>
                     @csrf
                     @method('DELETE')
 
@@ -307,27 +669,25 @@
             @endforeach
 
         </div>
-    </main>
+
+    </div>
 
     <script>
         const btnTambahModul = document.getElementById('btn-tambah-modul');
         const formTambahModul = document.getElementById('modul-add');
 
-        function setFormTambahModulTerbuka(terbuka) {
-            formTambahModul?.classList.toggle('hidden', !terbuka);
-            formTambahModul?.classList.toggle('flex', terbuka);
-            btnTambahModul?.setAttribute('aria-expanded', String(terbuka));
+        if (btnTambahModul && formTambahModul) {
+            btnTambahModul.addEventListener('click', function() {
+                const isHidden = formTambahModul.hasAttribute('hidden');
+
+                formTambahModul.toggleAttribute('hidden', !isHidden);
+                btnTambahModul.setAttribute('aria-expanded', String(isHidden));
+
+                if (isHidden) {
+                    formTambahModul.querySelector('input[name="nama"]')?.focus();
+                }
+            });
         }
-
-        btnTambahModul?.addEventListener('click', function() {
-            const terbuka = formTambahModul.classList.contains('hidden');
-
-            setFormTambahModulTerbuka(terbuka);
-
-            if (terbuka) {
-                formTambahModul.querySelector('input[name="nama"]')?.focus();
-            }
-        });
 
         const modulSelect = document.getElementById('modul-select');
         const btnModul = document.getElementById('btn-modul');
@@ -364,15 +724,17 @@
             });
         }
 
-        btnModul?.addEventListener('click', function(event) {
-            event.stopPropagation();
+        if (btnModul) {
+            btnModul.addEventListener('click', function(event) {
+                event.stopPropagation();
 
-            if (modulOptions.hasAttribute('hidden')) {
-                bukaDaftarModul();
-            } else {
-                tutupDaftarModul();
-            }
-        });
+                if (modulOptions.hasAttribute('hidden')) {
+                    bukaDaftarModul();
+                } else {
+                    tutupDaftarModul();
+                }
+            });
+        }
 
         modulOptions?.querySelectorAll('.modul-option').forEach(function(option) {
             option.addEventListener('click', function() {
@@ -380,8 +742,7 @@
 
                 modulInput.value = namaModul;
                 modulLabel.textContent = namaModul;
-                modulLabel.classList.remove('text-slate-400');
-                modulLabel.classList.add('text-slate-900');
+                modulLabel.classList.remove('placeholder');
                 modulError?.setAttribute('hidden', '');
 
                 tutupDaftarModul();
@@ -421,7 +782,6 @@
         });
     </script>
 
-<x-confirm-modal />
 </body>
 
 </html>
