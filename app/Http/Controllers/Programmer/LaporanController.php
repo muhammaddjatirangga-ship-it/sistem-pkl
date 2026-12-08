@@ -116,7 +116,13 @@ class LaporanController extends Controller
             'kegiatan' => ['required', 'string'],
         ]);
 
-        $laporan->update($validated);
+        $laporan->fill($validated);
+
+        if (! $laporan->isDirty()) {
+            return back();
+        }
+
+        $laporan->save();
 
         return redirect()
             ->route('programmer.laporan.index')

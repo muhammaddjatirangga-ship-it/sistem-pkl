@@ -188,6 +188,10 @@ class LaporanController extends Controller
             abort(404);
         }
 
+        if ($catatanLama && trim((string) $catatanLama->catatan) === $catatan) {
+            return redirect()->route('pembimbing.laporan.show', $laporan);
+        }
+
         // Simpan atau update, penulis catatan tetap pemilik catatan sebelumnya
         CatatanPembimbing::updateOrCreate(
             [
