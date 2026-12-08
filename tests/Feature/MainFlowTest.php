@@ -37,12 +37,19 @@ test('alur tester melapor sampai programmer update progres tersambung tanpa putu
     expect($testing->approval_status)->toBe(Testing::APPROVAL_PENDING)
         ->and(Order::count())->toBe(0);
 
-    // 2. PM approve temuan dari menu Temuan Tester.
+    // 2. PM meninjau temuan lewat form Lihat Order sebelum approve / tolak.
     $this->actingAs($pm)
-        ->post(route('pembimbing.temuan.approve', $testing))
-        ->assertRedirect(route('pembimbing.orders.create', ['testing' => $testing->id]));
+        ->get(route('pembimbing.temuan.index'))
+        ->assertOk()
+        ->assertSee(route('pembimbing.orders.create', ['testing' => $testing->id]), false);
 
-    expect($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_APPROVED);
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.create', ['testing' => $testing->id]))
+        ->assertOk()
+        ->assertSee('Tombol submit tidak merespons.')
+        ->assertSee(route('pembimbing.temuan.reject', $testing), false);
+
+    expect($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_PENDING);
 
     // Agenda weekly sudah ada sebelum order dibuat (kondisi nyata di tengah minggu).
     $this->actingAs($pm)
@@ -54,7 +61,7 @@ test('alur tester melapor sampai programmer update progres tersambung tanpa putu
 
     $agenda = WeeklyMeeting::firstOrFail();
 
-    // 3. PM assign programmer dan menyimpan order.
+    // 3. PM approve dengan assign programmer dan menyimpan order.
     $this->actingAs($pm)
         ->post(route('pembimbing.orders.store'), [
             'testing_id' => $testing->id,
@@ -73,6 +80,7 @@ test('alur tester melapor sampai programmer update progres tersambung tanpa putu
 
     expect($order->status)->toBe(Order::STATUS_ONGOING)
         ->and($order->testing_id)->toBe($testing->id)
+        ->and($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_APPROVED)
         ->and($order->assigned_programmer_id)->toBe($programmer->id)
         ->and($order->weekly_meeting_status)->toBe(Order::WEEKLY_NOT_DISCUSSED)
         ->and(OrderAssignment::where('order_id', $order->id)

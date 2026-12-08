@@ -161,10 +161,34 @@ class OrderController extends Controller
         return view('pembimbing.orders.create', [
             'testing' => $testing,
             'order' => $order,
+            'reopen' => false,
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
             'programmers' => $this->programmers(),
             'moduls' => Modul::orderBy('nama')->get(),
             'features' => Feature::namaOptions($order?->feature ?? $testing?->feature),
+            'levels' => self::LEVELS,
+            'priorities' => self::PRIORITIES,
+        ]);
+    }
+
+    /**
+     * Form buka kembali order ke Ongoing.
+     *
+     * Memakai form seperti buat order dengan isi data order yang sedang
+     * dibuka kembali, supaya PM dapat menyesuaikan datanya sebelum disimpan.
+     */
+    public function reopenForm(Order $order): View
+    {
+        $order->load('testing.testingCompany');
+
+        return view('pembimbing.orders.create', [
+            'testing' => $order->testing,
+            'order' => $order,
+            'reopen' => true,
+            'companies' => TestingCompany::orderBy('nama_pt')->get(),
+            'programmers' => $this->programmers(),
+            'moduls' => Modul::orderBy('nama')->get(),
+            'features' => Feature::namaOptions($order->feature),
             'levels' => self::LEVELS,
             'priorities' => self::PRIORITIES,
         ]);
@@ -257,6 +281,7 @@ class OrderController extends Controller
             'programmer',
             'creator',
             'testing.user',
+            'testing.comments.user',
             'comments.user',
             'progressLogs.user',
             'weeklyMeetings',
@@ -268,13 +293,14 @@ class OrderController extends Controller
             'forumRoute' => route('pembimbing.orders.forum.store', $order),
             'statusRoute' => route('pembimbing.orders.status', $order),
             'editRoute' => route('pembimbing.orders.edit', $order),
+            'reopenRoute' => route('pembimbing.orders.reopen.edit', $order),
             'canAttach' => true,
         ]);
     }
 
     public function edit(Order $order): View
     {
-        $order->load('testing.testingCompany');
+        $order->load('testing.testingCompany', 'testing.comments.user');
 
         return view('pembimbing.orders.edit', [
             'order' => $order,
@@ -349,6 +375,90 @@ class OrderController extends Controller
         return redirect()
             ->route('pembimbing.orders.show', $order)
             ->with('success', 'Order berhasil diperbarui.');
+    }
+
+    /**
+     * Simpan data order lalu buka kembali ke Ongoing.
+     *
+     * Order langsung muncul di menu Bug / Request programmer yang ditugaskan
+     * dan status weekly meeting otomatis menjadi Bug.
+     */
+    public function reopen(Request $request, Order $order): RedirectResponse
+    {
+        if ($order->status === Order::STATUS_ONGOING) {
+            return redirect()
+                ->route('pembimbing.orders.show', $order)
+                ->with('error', 'Order ini sudah berstatus Ongoing.');
+        }
+
+        $validated = $this->validateOrder($request);
+
+        $order->loadMissing('testing');
+
+        $order->fill([
+            'testing_company_id' => $validated['testing_company_id'],
+            'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
+            'modul' => $validated['modul'],
+            'feature' => $validated['feature'],
+            'laporan_testing' => $validated['laporan_testing'],
+            'level' => $validated['level'],
+            'priority' => $validated['priority'],
+            'deadline' => $validated['deadline'] ?? null,
+        ]);
+
+        $bukti = $order->bukti;
+
+        if ($request->hasFile('bukti')) {
+            if ($order->testing) {
+                // Order dari temuan: bukti yang diedit adalah foto milik tester.
+                $this->simpanBuktiTester($request, $order->testing);
+            } else {
+                if ($order->bukti) {
+                    Storage::disk('public')->delete($order->bukti);
+                }
+
+                $bukti = $this->simpanBukti($request);
+            }
+        }
+
+        $order->bukti = $bukti;
+
+        $previousProgrammerId = $order->getOriginal('assigned_programmer_id');
+
+        DB::transaction(function () use ($order, $previousProgrammerId): void {
+            $order->status = Order::STATUS_ONGOING;
+            $order->finished_at = null;
+            $order->save();
+
+            // Agenda mengikuti programmer yang bertanggung jawab sekarang.
+            $order->reassignWeeklyMeetings($previousProgrammerId);
+
+            // Order yang sebelumnya selesai bisa belum ada di agenda terbaru.
+            $order->attachToLatestWeeklyMeeting();
+
+            // Catat perpindahan programmer untuk riwayat order.
+            if ((int) $previousProgrammerId !== (int) $order->assigned_programmer_id) {
+                $order->assignments()->create([
+                    'programmer_id' => $order->assigned_programmer_id,
+                    'previous_programmer_id' => $previousProgrammerId,
+                    'assigned_by' => Auth::id(),
+                ]);
+            }
+
+            OrderProgressLog::create([
+                'order_id' => $order->id,
+                'user_id' => Auth::id(),
+                'status' => Order::STATUS_ONGOING,
+                'catatan' => 'Order dibuka kembali ke Ongoing.',
+            ]);
+
+            // Order yang dibuka kembali ditandai Bug di weekly meeting.
+            $this->syncWeeklyMeeting($order, Order::STATUS_ONGOING, Order::WEEKLY_BUG);
+        });
+
+        return redirect()
+            ->route('pembimbing.orders.show', $order)
+            ->with('success', 'Order '.$order->no_order.' dibuka kembali ke Ongoing dan ditandai Bug.');
     }
 
     /**

@@ -280,6 +280,14 @@
 
                                                         <button type="button"
                                                             data-evidence-url="{{ $buktiUrl }}"
+                                                            data-evidence-title="Bukti {{ $testing->modul }}"
+                                                            data-evidence-notes="{{ json_encode(array_values(array_filter([
+                                                                [
+                                                                    'label' => 'Penjelasan Temuan',
+                                                                    'meta' => $testing->tester_name ?: 'Tester',
+                                                                    'body' => $testing->laporan_testing,
+                                                                ],
+                                                            ], fn ($note) => filled($note['body'])))) }}"
                                                             class="js-view-evidence text-[11px] font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">
                                                             Lihat Bukti
                                                         </button>

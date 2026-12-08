@@ -1,6 +1,6 @@
 @extends('layouts.workflow')
 
-@section('title', $order ? 'Lihat Order' : 'Buat Order')
+@section('title', $reopen ? 'Buka Kembali Order' : ($order || $testing ? 'Lihat Order' : 'Buat Order'))
 
 @php $active = 'orders'; @endphp
 
@@ -32,10 +32,12 @@
 
     <div class="{{ $order ? 'max-w-3xl' : 'max-w-4xl' }} mx-auto">
         <div class="mb-4">
-            <a href="{{ route('pembimbing.orders.index') }}"
-                class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke daftar order</a>
+            <a href="{{ $reopen ? route('pembimbing.orders.show', $order) : ($testing && ! $order ? route('pembimbing.temuan.index') : route('pembimbing.orders.index')) }}"
+                class="text-xs font-semibold text-blue-600 hover:text-blue-800">
+                &larr; {{ $reopen ? 'Kembali ke detail order' : 'Kembali ke '.($testing && ! $order ? 'daftar temuan' : 'daftar order') }}
+            </a>
 
-            <h1 class="text-xl font-bold text-slate-900 mt-2">{{ $order ? 'Lihat Order' : 'Buat Order' }}</h1>
+            <h1 class="text-xl font-bold text-slate-900 mt-2">{{ $reopen ? 'Buka Kembali Order' : ($order || $testing ? 'Lihat Order' : 'Buat Order') }}</h1>
             @if ($order)
                 <p class="text-sm text-slate-500 mt-1">Nomor order: <strong>{{ $order->no_order }}</strong></p>
             @else
@@ -45,7 +47,14 @@
             @endif
         </div>
 
-        @if ($order)
+        @if ($reopen)
+            <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                Order <strong>{{ $order->no_order }}</strong> akan dibuka kembali ke <strong>Ongoing</strong>.
+                Data order sudah terisi sesuai order ini; silakan sesuaikan bila perlu lalu simpan.
+                Order akan masuk ke menu <strong>Bug / Request</strong> programmer yang ditugaskan
+                dan status weekly meeting otomatis menjadi <strong>Bug</strong>.
+            </div>
+        @elseif ($order)
             <div class="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
                 Menampilkan data order <strong>{{ $order->no_order }}</strong>
                 dari temuan <strong>{{ $testing?->tester_name ?? '-' }}</strong>
@@ -54,19 +63,21 @@
             </div>
         @elseif ($testing)
             <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                Order dibuat dari temuan <strong>{{ $testing->tester_name }}</strong>
+                Tinjau order dari temuan <strong>{{ $testing->tester_name }}</strong>
                 ({{ $testing->testingCompany->nama_pt ?? '-' }}).
-                Data sudah terisi, silakan sesuaikan sebelum disimpan.
+                Setelah data sesuai, klik <strong>Approve</strong> untuk membuat order atau <strong>Tolak</strong> bila temuan tidak dilanjutkan.
             </div>
         @endif
 
         <form id="form-order"
-            action="{{ $order ? route('pembimbing.orders.update', $order) : route('pembimbing.orders.store') }}"
+            action="{{ $reopen ? route('pembimbing.orders.reopen', $order) : ($order ? route('pembimbing.orders.update', $order) : route('pembimbing.orders.store')) }}"
             method="POST" enctype="multipart/form-data"
             class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-5">
             @csrf
 
-            @if ($order)
+            @if ($reopen)
+                {{-- Buka kembali memakai POST, bukan pembaruan order biasa. --}}
+            @elseif ($order)
                 @method('PUT')
             @elseif ($testing)
                 <input type="hidden" name="testing_id" value="{{ $testing->id }}">
@@ -252,17 +263,39 @@
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">
-                <a href="{{ $order ? route('pembimbing.orders.index') : ($testing ? route('pembimbing.temuan.index') : route('pembimbing.orders.index')) }}"
+                <a href="{{ $reopen ? route('pembimbing.orders.show', $order) : ($order ? route('pembimbing.orders.index') : ($testing ? route('pembimbing.temuan.index') : route('pembimbing.orders.index'))) }}"
                     class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold text-center hover:bg-slate-50">
-                    {{ $order ? 'Kembali' : 'Batal' }}
+                    {{ $reopen || $order ? 'Kembali' : 'Batal' }}
                 </a>
 
-                <button type="submit"
-                    class="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
-                    {{ $order ? 'Simpan Perubahan' : 'Simpan Order' }}
-                </button>
+                @if (! $order && $testing)
+                    {{-- Approve / Tolak baru bisa dilakukan setelah PM meninjau order di form ini. --}}
+                    <button type="submit" form="form-tolak-temuan"
+                        class="px-4 py-2.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-sm font-semibold hover:bg-red-100">
+                        Tolak
+                    </button>
+
+                    <button type="submit"
+                        class="px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+                        Approve
+                    </button>
+                @else
+                    <button type="submit"
+                        class="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
+                        {{ $reopen ? 'Simpan & Buka Kembali (Ongoing)' : ($order ? 'Simpan Perubahan' : 'Simpan Order') }}
+                    </button>
+                @endif
             </div>
         </form>
+
+        @if (! $order && $testing)
+            {{-- Form tolak temuan, di luar form order agar tidak bersarang. --}}
+            <form id="form-tolak-temuan" action="{{ route('pembimbing.temuan.reject', $testing) }}" method="POST" hidden
+                data-confirm="Tolak temuan ini? Order tidak akan dibuat." data-confirm-title="Konfirmasi Tolak"
+                data-confirm-button="Ya, Tolak">
+                @csrf
+            </form>
+        @endif
 
         {{-- Form tambah modul baru, di luar form order. --}}
         <form id="form-tambah-modul" action="{{ route('pembimbing.modul.store') }}" method="POST" hidden>

@@ -187,7 +187,9 @@
 
                 {{-- BUKTI & NAMA PM: posisi sama seperti form tester. --}}
                 {{-- Order dari temuan: bukti yang diedit adalah foto milik tester. --}}
-                @php($buktiLama = $testing ? $testing->bukti : $order->bukti)
+                @php
+                    $buktiLama = $testing ? $testing->bukti : $order->bukti;
+                @endphp
 
                 <div class="md:col-span-2">
                     <label for="bukti" class="block text-sm font-semibold text-slate-700 mb-1.5">
@@ -207,9 +209,27 @@
                     </p>
 
                     @if ($buktiLama)
+                        @php
+                            // Catatan yang menyertai bukti lama order / temuan ini.
+                            $buktiLamaNotes = collect([
+                                [
+                                    'label' => $testing ? 'Penjelasan Temuan' : 'Penjelasan Order',
+                                    'meta' => $testing ? $testing->tester_name : $order->no_order,
+                                    'body' => $testing ? $testing->laporan_testing : $order->laporan_testing,
+                                ],
+                            ])->merge(($testing ? $testing->comments : collect())->map(fn ($comment) => [
+                                'label' => 'Catatan PM',
+                                'meta' => ($comment->user->name ?? 'Pengguna')
+                                    .' · '.$comment->created_at->format('d/m/Y H:i'),
+                                'body' => $comment->catatan,
+                            ]))->filter(fn ($note) => filled($note['body']))->values();
+                        @endphp
+
                         <div class="mt-2">
                             <button type="button"
                                 data-evidence-url="{{ asset('storage/'.$buktiLama) }}"
+                                data-evidence-title="{{ $testing ? 'Bukti Tester' : 'Bukti Order' }} {{ $order->no_order }}"
+                                data-evidence-notes="{{ $buktiLamaNotes->toJson() }}"
                                 class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                                 Lihat Bukti
                             </button>

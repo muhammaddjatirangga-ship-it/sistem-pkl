@@ -124,6 +124,7 @@ class OrderController extends Controller
             'programmer',
             'creator',
             'testing.user',
+            'testing.comments.user',
             'comments.user',
             'progressLogs.user',
             'weeklyMeetings',

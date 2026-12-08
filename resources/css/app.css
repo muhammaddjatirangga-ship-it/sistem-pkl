@@ -693,6 +693,17 @@
     max-height: 7rem;
 }
 
+/* =========================================================
+   FORUM DISKUSI ORDER: daftar komentar scroll agar panel
+   tidak memanjang walau percakapan sudah panjang.
+========================================================= */
+
+.forum-scroll {
+    max-height: clamp(10rem, 30vh, 20rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
 .riwayat-scroll,
 .riwayat-scrollbar {
     scrollbar-width: thin;

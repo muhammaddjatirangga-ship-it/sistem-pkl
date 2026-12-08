@@ -195,9 +195,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/pembimbing/temuan', [PembimbingTemuanController::class, 'index'])
             ->name('pembimbing.temuan.index');
 
-        Route::post('/pembimbing/temuan/{testing}/approve', [PembimbingTemuanController::class, 'approve'])
-            ->name('pembimbing.temuan.approve');
-
         Route::post('/pembimbing/temuan/{testing}/reject', [PembimbingTemuanController::class, 'reject'])
             ->name('pembimbing.temuan.reject');
 
@@ -222,6 +219,12 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/pembimbing/orders/{order}', [PembimbingOrderController::class, 'show'])
             ->name('pembimbing.orders.show');
+
+        Route::get('/pembimbing/orders/{order}/reopen', [PembimbingOrderController::class, 'reopenForm'])
+            ->name('pembimbing.orders.reopen.edit');
+
+        Route::post('/pembimbing/orders/{order}/reopen', [PembimbingOrderController::class, 'reopen'])
+            ->name('pembimbing.orders.reopen');
 
         Route::get('/pembimbing/orders/{order}/edit', [PembimbingOrderController::class, 'edit'])
             ->name('pembimbing.orders.edit');

@@ -5,6 +5,8 @@
 @php
     $active = 'orders';
     $statusRoute = $statusRoute ?? null;
+    // PM membuka kembali order lewat form buat order yang sudah terisi.
+    $reopenRoute = $reopenRoute ?? null;
     // Programmer hanya punya satu aksi selesai: Done Commit & Push.
     $singleDoneAction = $singleDoneAction ?? false;
 @endphp
@@ -219,11 +221,30 @@
             </div>
 
             @if ($order->bukti)
+                @php
+                    // Catatan bukti order: penjelasan order dan komentar forum order ini.
+                    $orderBuktiNotes = collect([
+                        [
+                            'label' => 'Penjelasan Order',
+                            'meta' => $order->no_order,
+                            'body' => $order->laporan_testing,
+                        ],
+                    ])->merge($order->comments->map(fn ($comment) => [
+                        'label' => 'Komentar Forum',
+                        'meta' => ($comment->user->name ?? 'Pengguna')
+                            .' · '.($comment->user->roleLabel() ?? '-')
+                            .' · '.$comment->created_at->format('d/m/Y H:i'),
+                        'body' => $comment->body,
+                    ]))->filter(fn ($note) => filled($note['body']))->values();
+                @endphp
+
                 <div class="mt-4">
                     <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Bukti</p>
 
                     <button type="button"
                         data-evidence-url="{{ asset('storage/'.$order->bukti) }}"
+                        data-evidence-title="Bukti Order {{ $order->no_order }}"
+                        data-evidence-notes="{{ $orderBuktiNotes->toJson() }}"
                         class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                         Lihat Bukti
                     </button>
@@ -232,11 +253,29 @@
 
             {{-- BUKTI DARI TEMUAN TESTER --}}
             @if ($order->testing?->bukti)
+                @php
+                    // Catatan bukti tester: penjelasan temuan dan catatan PM untuk temuan ini.
+                    $testingBuktiNotes = collect([
+                        [
+                            'label' => 'Penjelasan Temuan',
+                            'meta' => $order->testing->tester_name ?: 'Tester',
+                            'body' => $order->testing->laporan_testing,
+                        ],
+                    ])->merge($order->testing->comments->map(fn ($comment) => [
+                        'label' => 'Catatan PM',
+                        'meta' => ($comment->user->name ?? 'Pengguna')
+                            .' · '.$comment->created_at->format('d/m/Y H:i'),
+                        'body' => $comment->catatan,
+                    ]))->filter(fn ($note) => filled($note['body']))->values();
+                @endphp
+
                 <div class="mt-4">
                     <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Bukti Tester</p>
 
                     <button type="button"
                         data-evidence-url="{{ asset('storage/'.$order->testing->bukti) }}"
+                        data-evidence-title="Bukti Tester {{ $order->no_order }}"
+                        data-evidence-notes="{{ $testingBuktiNotes->toJson() }}"
                         class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                         Lihat Bukti
                     </button>
@@ -395,10 +434,17 @@
                             </button>
 
                             @if ($order->status !== \App\Models\Order::STATUS_ONGOING)
-                                <button type="submit" name="status" value="ongoing"
-                                    class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
-                                    Buka Kembali (Ongoing)
-                                </button>
+                                @if ($reopenRoute)
+                                    <a href="{{ $reopenRoute }}"
+                                        class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
+                                        Buka Kembali (Ongoing)
+                                    </a>
+                                @else
+                                    <button type="submit" name="status" value="ongoing"
+                                        class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
+                                        Buka Kembali (Ongoing)
+                                    </button>
+                                @endif
                             @endif
                         @endif
                     </div>
@@ -445,6 +491,15 @@
                                 <div class="mt-2">
                                     <button type="button"
                                         data-evidence-url="{{ asset('storage/'.$log->attachment) }}"
+                                        data-evidence-title="Bukti Progress {{ $order->no_order }}"
+                                        data-evidence-notes="{{ json_encode(array_values(array_filter([
+                                            [
+                                                'label' => 'Catatan Progress ('.$logLabel.')',
+                                                'meta' => ($log->user->name ?? 'Pengguna')
+                                                    .' · '.$log->created_at->format('d/m/Y H:i'),
+                                                'body' => $log->catatan,
+                                            ],
+                                        ], fn ($note) => filled($note['body'])))) }}"
                                         class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                                         Lihat Bukti
                                     </button>
@@ -501,7 +556,7 @@
                 </p>
             </div>
 
-            <div class="px-4 py-4 space-y-3">
+            <div class="px-4 py-4 space-y-3 forum-scroll riwayat-scrollbar">
                 @forelse ($order->comments as $comment)
                     <div class="flex gap-2.5">
                         <div
@@ -526,6 +581,16 @@
                                 <div class="mt-2">
                                     <button type="button"
                                         data-evidence-url="{{ asset('storage/'.$comment->attachment) }}"
+                                        data-evidence-title="Bukti Komentar {{ $order->no_order }}"
+                                        data-evidence-notes="{{ json_encode(array_values(array_filter([
+                                            [
+                                                'label' => 'Komentar Forum',
+                                                'meta' => ($comment->user->name ?? 'Pengguna')
+                                                    .' · '.($comment->user->roleLabel() ?? '-')
+                                                    .' · '.$comment->created_at->format('d/m/Y H:i'),
+                                                'body' => $comment->body,
+                                            ],
+                                        ], fn ($note) => filled($note['body'])))) }}"
                                         class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                                         Lihat Bukti
                                     </button>

@@ -144,6 +144,14 @@
                                     @if ($testing->bukti)
                                         <button type="button"
                                             data-evidence-url="{{ asset('storage/'.$testing->bukti) }}"
+                                            data-evidence-title="Bukti {{ $testing->modul }}"
+                                            data-evidence-notes="{{ json_encode(array_values(array_filter([
+                                                [
+                                                    'label' => 'Penjelasan Temuan',
+                                                    'meta' => $testing->tester_name ?: 'Tester',
+                                                    'body' => $testing->laporan_testing,
+                                                ],
+                                            ], fn ($note) => filled($note['body'])))) }}"
                                             class="js-view-evidence text-[11px] font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">
                                             Lihat Bukti
                                         </button>
@@ -179,32 +187,17 @@
                                                 Buka Kembali
                                             </button>
                                         </form>
+                                    @elseif ($testing->approval_status === 'disetujui')
+                                        <a href="{{ route('pembimbing.orders.create', ['testing' => $testing->id]) }}"
+                                            class="inline-flex px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[10px] font-semibold hover:bg-blue-700 whitespace-nowrap">
+                                            Lanjutkan Order
+                                        </a>
                                     @else
-                                        <div class="flex items-center gap-1.5">
-                                            @if ($testing->approval_status === 'disetujui')
-                                                <a href="{{ route('pembimbing.orders.create', ['testing' => $testing->id]) }}"
-                                                    class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[10px] font-semibold hover:bg-blue-700">
-                                                    Lanjutkan Order
-                                                </a>
-                                            @else
-                                                <form action="{{ route('pembimbing.temuan.approve', $testing) }}" method="POST">
-                                                    @csrf
-                                                    <button type="submit"
-                                                        class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-semibold hover:bg-emerald-700">
-                                                        Approve
-                                                    </button>
-                                                </form>
-
-                                                <form action="{{ route('pembimbing.temuan.reject', $testing) }}" method="POST"
-                                                    data-confirm="Tolak temuan ini?" data-confirm-title="Konfirmasi Tolak" data-confirm-button="Ya, Tolak">
-                                                    @csrf
-                                                    <button type="submit"
-                                                        class="px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-[10px] font-semibold hover:bg-red-100">
-                                                        Tolak
-                                                    </button>
-                                                </form>
-                                            @endif
-                                        </div>
+                                        {{-- PM harus melihat detail order dulu sebelum approve / tolak. --}}
+                                        <a href="{{ route('pembimbing.orders.create', ['testing' => $testing->id]) }}"
+                                            class="inline-flex px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[10px] font-semibold hover:bg-slate-900 whitespace-nowrap">
+                                            Lihat Order
+                                        </a>
                                     @endif
                                 </td>
                             </tr>

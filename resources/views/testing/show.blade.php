@@ -96,6 +96,14 @@
             <div class="px-4 py-4">
                 @if ($testing->bukti)
                     <button type="button" data-evidence-url="{{ asset('storage/'.$testing->bukti) }}"
+                        data-evidence-title="Bukti Bug / Request {{ $testing->modul }}"
+                        data-evidence-notes="{{ json_encode(array_values(array_filter([
+                            [
+                                'label' => 'Penjelasan Temuan',
+                                'meta' => $testing->tester_name ?: 'Tester',
+                                'body' => $testing->laporan_testing,
+                            ],
+                        ], fn ($note) => filled($note['body'])))) }}"
                         class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                         Lihat Bukti
                     </button>

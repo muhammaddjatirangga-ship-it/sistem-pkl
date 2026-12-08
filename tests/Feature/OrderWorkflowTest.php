@@ -240,17 +240,18 @@ test('tester pelapor dapat membuka order dan forum, tester lain tidak', function
         ->assertForbidden();
 });
 
-test('PM dapat approve temuan lalu membuat order dengan nomor otomatis', function () {
+test('PM dapat approve temuan dari form lihat order dengan nomor otomatis', function () {
     $pm = User::factory()->pembimbing()->create();
     $siswa = User::factory()->create();
     $company = TestingCompany::factory()->create(['singkatan' => 'MIU']);
     $testing = buatTemuan($siswa, $company);
 
+    // Form lihat order menyediakan aksi approve / tolak setelah PM meninjau temuan.
     $this->actingAs($pm)
-        ->post(route('pembimbing.temuan.approve', $testing))
-        ->assertRedirect(route('pembimbing.orders.create', ['testing' => $testing->id]));
-
-    expect($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_APPROVED);
+        ->get(route('pembimbing.orders.create', ['testing' => $testing->id]))
+        ->assertOk()
+        ->assertSee('Approve')
+        ->assertSee(route('pembimbing.temuan.reject', $testing), false);
 
     $this->actingAs($pm)
         ->get(route('pembimbing.orders.create', ['testing' => $testing->id]))
@@ -275,7 +276,29 @@ test('PM dapat approve temuan lalu membuat order dengan nomor otomatis', functio
 
     expect($order->no_order)->toBe('MIU-ORD-1')
         ->and($order->testing_id)->toBe($testing->id)
-        ->and($order->status)->toBe(Order::STATUS_ONGOING);
+        ->and($order->status)->toBe(Order::STATUS_ONGOING)
+        ->and($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_APPROVED);
+});
+
+test('menolak temuan dari form lihat order mengembalikan PM ke daftar temuan', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $siswa = User::factory()->create();
+    $company = TestingCompany::factory()->create();
+    $testing = buatTemuan($siswa, $company);
+
+    // Daftar temuan tidak lagi menyediakan aksi approve / tolak langsung.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.temuan.index'))
+        ->assertOk()
+        ->assertDontSee(route('pembimbing.temuan.reject', $testing), false);
+
+    $this->actingAs($pm)
+        ->from(route('pembimbing.orders.create', ['testing' => $testing->id]))
+        ->post(route('pembimbing.temuan.reject', $testing))
+        ->assertRedirect(route('pembimbing.temuan.index'));
+
+    expect($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_REJECTED)
+        ->and(Order::count())->toBe(0);
 });
 
 test('tombol Lihat Order di halaman temuan membuka form order berisi data order', function () {
@@ -568,6 +591,33 @@ test('detail order menampilkan bukti lewat tombol lihat bukti dengan modal', fun
         ->assertDontSee('alt="Bukti tester"', false);
 });
 
+test('modal bukti order menampilkan catatan dan komentar terkait', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+
+    $order = Order::factory()->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmer->id,
+        'bukti' => 'order-bukti/bukti-order.png',
+        'laporan_testing' => 'Penjelasan untuk bukti order.',
+    ]);
+
+    $order->comments()->create([
+        'user_id' => $pm->id,
+        'body' => 'Komentar forum untuk bukti order.',
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('data-evidence-title="Bukti Order '.$order->no_order.'"', false)
+        ->assertSee('data-evidence-notes=', false)
+        ->assertSee('Penjelasan Order', false)
+        ->assertSee('Komentar Forum', false)
+        ->assertSee('id="evidenceNotesPanel"', false)
+        ->assertSee('id="evidenceNotesList"', false);
+});
+
 test('PM dapat menghapus order dari tabel Bug / Request beserta lampirannya', function () {
     $disk = Storage::fake('public');
 
@@ -785,6 +835,74 @@ test('programmer dapat update status order dan mengunggah bukti foto', function 
         ->assertSee('data-evidence-url="'.asset('storage/'.$progress->attachment).'"', false)
         ->assertSee('id="evidenceModal"', false)
         ->assertDontSee('alt="Bukti progress"', false);
+});
+
+test('PM membuka kembali order lewat form buat order dan weekly meeting menjadi bug', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_LIVE,
+        'finished_at' => now(),
+        'assigned_programmer_id' => $programmer->id,
+        'modul' => 'Modul Lama',
+        'feature' => 'View List',
+        'level' => 'Level 2',
+        'priority' => 'Medium',
+        'laporan_testing' => 'Penjelasan lama.',
+    ]);
+
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    $agenda = WeeklyMeeting::firstOrFail();
+
+    // Detail order mengarahkan PM ke form buat order yang sudah terisi.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee(route('pembimbing.orders.reopen.edit', $order), false);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.reopen.edit', $order))
+        ->assertOk()
+        ->assertSee('Buka Kembali Order')
+        ->assertSee('Modul Lama')
+        ->assertSee('Penjelasan lama.')
+        ->assertSee(route('pembimbing.orders.reopen', $order), false);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.reopen', $order), [
+            'testing_company_id' => $order->testing_company_id,
+            'assigned_programmer_id' => $programmer->id,
+            'modul' => 'Modul Baru',
+            'feature' => 'View List',
+            'laporan_testing' => 'Penjelasan bug terbaru.',
+            'level' => 'Level 3',
+            'priority' => 'High',
+            'deadline' => '2026-11-30',
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $order->refresh();
+
+    expect($order->status)->toBe(Order::STATUS_ONGOING)
+        ->and($order->finished_at)->toBeNull()
+        ->and($order->weekly_meeting_status)->toBe(Order::WEEKLY_BUG)
+        ->and($order->modul)->toBe('Modul Baru')
+        ->and($order->level)->toBe('Level 3')
+        ->and($order->progressLogs()->count())->toBe(1)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_BUG);
+
+    // Order yang dibuka kembali langsung tampil di menu Bug / Request programmer.
+    $this->actingAs($programmer)
+        ->get(route('programmer.orders.index'))
+        ->assertOk()
+        ->assertSee($order->no_order)
+        ->assertSee('Modul Baru')
+        ->assertSee(Order::weeklyStatusLabelFor(Order::WEEKLY_BUG));
 });
 
 test('PM dapat update progress order dari detail order weekly meeting', function () {
