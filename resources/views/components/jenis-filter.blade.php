@@ -5,7 +5,7 @@
     'title' => 'Jenis Data',
     'subtitle' => null,
     'bugLabel' => 'Bug',
-    'requestLabel' => 'Req / Saran',
+    'requestLabel' => 'Request',
 ])
 
 {{--
@@ -13,7 +13,7 @@
 
     Pemakaian:
         <x-jenis-filter active="bug" />       -> di halaman daftar Bug (Tester)
-        <x-jenis-filter active="request" />   -> di halaman daftar Req / Saran (Saran Perbaikan)
+        <x-jenis-filter active="request" />   -> di halaman daftar Request (Saran Perbaikan)
 
     Untuk role lain (PM / Programmer), kirim URL daftar datanya masing-masing:
         <x-jenis-filter active="bug"
@@ -27,7 +27,7 @@
 @php
     $bugUrl = $bugUrl ?? route('siswa.testing.index');
     $requestUrl = $requestUrl ?? route('siswa.saran.index');
-    $subtitle = $subtitle ?? 'Pilih Bug untuk temuan hasil testing, atau Req / Saran untuk saran perbaikan.';
+    $subtitle = $subtitle ?? 'Pilih Bug untuk temuan hasil testing, atau Request untuk saran perbaikan.';
 @endphp
 
 @once

@@ -4,13 +4,12 @@ namespace App\Http\Controllers\Pembimbing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Laporan;
-use App\Models\SaranPerbaikan;
 use App\Models\Testing;
-use Illuminate\View\View;
+use App\Models\SaranPerbaikan;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index()
     {
         $laporan = Laporan::whereHas('user', function ($query) {
             $query->where('role', 'siswa');
@@ -34,7 +33,7 @@ class DashboardController extends Controller
             ->with('user')
             ->latest('tanggal')
             ->latest('id')
-            ->take(3)
+            ->take(5)
             ->get();
 
         return view('dashboard.pembimbing', compact(

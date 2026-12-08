@@ -79,12 +79,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/siswa/testing', [TestingController::class, 'index'])
             ->name('siswa.testing.index');
 
+        Route::post('/siswa/testing/company', [TestingController::class, 'storeCompany'])
+            ->name('siswa.testing.company.store');
+
         Route::post('/siswa/testing/modul', [TestingController::class, 'storeModul'])
             ->name('siswa.testing.modul.store');
 
         // TAMBAHAN: HAPUS MODUL TESTING
         Route::delete('/siswa/testing/modul/{modul}', [TestingController::class, 'destroyModul'])
             ->name('siswa.testing.modul.destroy');
+
+        Route::put('/siswa/testing/company/{company}', [TestingController::class, 'updateCompany'])
+            ->name('siswa.testing.company.update');
 
         Route::get('/siswa/testing/create', [TestingController::class, 'create'])
             ->name('siswa.testing.create');
@@ -100,6 +106,9 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/siswa/testing/{testing}', [TestingController::class, 'update'])
             ->name('siswa.testing.update');
+
+        Route::delete('/siswa/testing/company/{company}', [TestingController::class, 'destroyCompany'])
+            ->name('siswa.testing.company.destroy');
 
         Route::delete('/siswa/testing/{testing}', [TestingController::class, 'destroy'])
             ->name('siswa.testing.destroy');
@@ -157,16 +166,6 @@ Route::middleware('auth')->group(function () {
         // TESTING PEMBIMBING
         Route::get('/pembimbing/testing', [PembimbingTestingController::class, 'index'])
             ->name('pembimbing.testing.index');
-
-        // KELOLA PT (PM): tester hanya dapat memilih PT saat membuat Bug / Request.
-        Route::post('/pembimbing/testing/company', [PembimbingTestingController::class, 'storeCompany'])
-            ->name('pembimbing.testing.company.store');
-
-        Route::put('/pembimbing/testing/company/{company}', [PembimbingTestingController::class, 'updateCompany'])
-            ->name('pembimbing.testing.company.update');
-
-        Route::delete('/pembimbing/testing/company/{company}', [PembimbingTestingController::class, 'destroyCompany'])
-            ->name('pembimbing.testing.company.destroy');
 
         Route::get('/pembimbing/testing/{testing}', [PembimbingTestingController::class, 'show'])
             ->name('pembimbing.testing.show');
@@ -264,9 +263,6 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/pembimbing/features/{feature}', [PembimbingFeatureController::class, 'update'])
             ->name('pembimbing.features.update');
-
-        Route::delete('/pembimbing/features/{feature}', [PembimbingFeatureController::class, 'destroy'])
-            ->name('pembimbing.features.destroy');
     });
 
     // =====================================================

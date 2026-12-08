@@ -1,12 +1,19 @@
 <?php
 
-test('self registration is disabled because accounts are managed by admin', function () {
-    $this->get('/register')->assertNotFound();
+test('registration screen can be rendered', function () {
+    $response = $this->get('/register');
 
-    $this->post('/register', [
+    $response->assertStatus(200);
+});
+
+test('new users can register', function () {
+    $response = $this->post('/register', [
         'name' => 'Test User',
-        'username' => 'test-user',
+        'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
-    ])->assertNotFound();
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('dashboard', absolute: false));
 });

@@ -15,11 +15,6 @@
 
     $programmerTerpilih = $programmers->firstWhere('id', $selectedProgrammerId);
 
-    $agendaWeeks = $agendaWeeks ?? collect();
-    $selectedWeekStart = $selectedWeekStart ?? null;
-    $weekTerpilih = $selectedWeekStart ? $agendaWeeks->firstWhere('start', $selectedWeekStart) : null;
-    $labelPeriode = $weekTerpilih['label'] ?? ($selectedDate ? $formatTanggal($selectedDate) : null);
-
     $testingCompanies = $testingCompanies ?? collect();
     $selectedPtId = $selectedPtId ?? null;
     $perPage = $perPage ?? 5;
@@ -46,8 +41,8 @@
                 <h1 class="text-lg sm:text-xl font-bold">Weekly Meeting</h1>
 
                 <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
-                    @if ($labelPeriode)
-                        Agenda {{ $labelPeriode }}
+                    @if ($selectedDate)
+                        Agenda {{ $formatTanggal($selectedDate) }}
                         @if ($meeting?->programmer)
                             &middot; {{ $meeting->programmer->name }}
                         @endif
@@ -83,22 +78,22 @@
                         &middot; {{ $meeting->programmer->name ?? '-' }}
                         &middot; Total {{ $totalOrder }} order
                     @else
-                        Pilih minggu agenda dan programmer untuk menampilkan order.
+                        Pilih tanggal agenda dan programmer untuk menampilkan order.
                     @endif
                 </p>
             </div>
         </div>
 
         {{-- FILTER: tanggal agenda dan programmer, posisi seperti filter di tabel Bug --}}
-        @if ($agendaWeeks->isNotEmpty())
+        @if ($agendaDates->isNotEmpty())
             <form method="GET" action="{{ url()->current() }}" class="sp-filter">
                 <span class="text-[12px] font-semibold text-slate-500">Tanggal agenda</span>
 
-                <select id="minggu" name="minggu" class="sp-select" style="min-width: 220px"
+                <select id="tanggal" name="tanggal" class="sp-select" style="min-width: 220px"
                     onchange="this.form.submit()">
-                    @foreach ($agendaWeeks as $minggu)
-                        <option value="{{ $minggu['start'] }}" @selected($minggu['start'] === $selectedWeekStart)>
-                            {{ $minggu['label'] }}
+                    @foreach ($agendaDates as $tanggal)
+                        <option value="{{ $tanggal }}" @selected($tanggal === $selectedDate)>
+                            {{ $formatTanggal($tanggal) }}
                         </option>
                     @endforeach
                 </select>
@@ -288,7 +283,7 @@
                             PM belum membuat agenda meeting untukmu.
                         @endif
                     @elseif (! $meeting)
-                        Belum ada agenda pada {{ $labelPeriode ?? '-' }}@if ($programmerTerpilih) untuk {{ $programmerTerpilih->name }}@endif.
+                        Belum ada agenda pada {{ $formatTanggal($selectedDate) }}@if ($programmerTerpilih) untuk {{ $programmerTerpilih->name }}@endif.
                         @if ($createRoute)
                             Klik tombol Buat Agenda Baru untuk membuatnya.
                         @endif

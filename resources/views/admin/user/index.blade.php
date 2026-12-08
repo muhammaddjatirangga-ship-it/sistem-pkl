@@ -292,8 +292,7 @@
                                                     {{-- HAPUS --}}
                                                     <form method="POST"
                                                         action="{{ route('admin.user.destroy', $user) }}"
-                                                        data-confirm="Apakah kamu yakin ingin menghapus user ini?"
-                                                        data-confirm-title="Hapus User?">
+                                                        onsubmit="return confirm('Apakah kamu yakin ingin menghapus user ini?');">
 
                                                         @csrf
                                                         @method('DELETE')
@@ -406,7 +405,6 @@
 
     </div>
 
-<x-confirm-modal />
 </body>
 
 </html>

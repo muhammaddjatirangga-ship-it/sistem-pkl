@@ -17,77 +17,30 @@ use Illuminate\View\View;
 class WeeklyMeetingController extends Controller
 {
     /**
-     * Agenda meeting untuk minggu dan programmer yang dipilih.
+     * Agenda meeting untuk tanggal dan programmer yang dipilih.
      */
     public function index(Request $request): View
     {
-        $programmers = User::query()
-            ->where('role', 'programmer')
-            ->orderBy('name')
-            ->get();
-
-        $selectedProgrammerId = (int) $request->query('programmer');
-        $selectedProgrammerId = $programmers->contains('id', $selectedProgrammerId)
-            ? $selectedProgrammerId
-            : null;
-
-        // Tanpa pilihan programmer, ikuti programmer dari agenda terbaru
-        // yang benar-benar memiliki order.
-        if ($selectedProgrammerId === null) {
-            $programmerAgendaTerbaru = WeeklyMeeting::query()
-                ->whereNotNull('programmer_id')
-                ->whereHas('orders')
-                ->latest('agenda_date')
-                ->latest('id')
-                ->value('programmer_id');
-
-            $selectedProgrammerId = $programmers->contains('id', (int) $programmerAgendaTerbaru)
-                ? (int) $programmerAgendaTerbaru
-                : null;
-        }
-
-        // Daftar tanggal mengikuti programmer yang dipilih supaya agenda
-        // programmer lain tidak ikut muncul, dan agenda tanpa order
-        // ditugaskan tidak masuk pilihan.
         $agendaDates = WeeklyMeeting::query()
             ->whereNotNull('programmer_id')
-            ->when(
-                $selectedProgrammerId !== null,
-                fn ($query) => $query->where('programmer_id', $selectedProgrammerId)
-            )
-            ->whereHas('orders')
             ->orderByDesc('agenda_date')
             ->pluck('agenda_date')
             ->map(fn ($date) => $date->toDateString())
             ->unique()
             ->values();
 
-        // Filter tanggal dikelompokkan per minggu supaya dropdown tidak
-        // bertambah panjang mengikuti jumlah agenda yang tersimpan.
-        $agendaWeeks = WeeklyMeeting::weeksFromDates($agendaDates);
+        $programmers = User::query()
+            ->where('role', 'programmer')
+            ->orderBy('name')
+            ->get();
 
         $selectedDate = $request->query('tanggal');
-        $selectedDate = is_string($selectedDate) && $agendaDates->contains($selectedDate)
-            ? $selectedDate
+        $selectedDate = $agendaDates->contains($selectedDate) ? $selectedDate : null;
+
+        $selectedProgrammerId = (int) $request->query('programmer');
+        $selectedProgrammerId = $programmers->contains('id', $selectedProgrammerId)
+            ? $selectedProgrammerId
             : null;
-
-        // Minggu terpilih: dari tanggal langsung, atau dari pilihan minggu.
-        $selectedWeekStart = $selectedDate !== null
-            ? WeeklyMeeting::weekStartFor($selectedDate)
-            : null;
-
-        $mingguDiminta = $request->query('minggu');
-
-        if ($selectedWeekStart === null && is_string($mingguDiminta)) {
-            $mingguDitemukan = $agendaWeeks->firstWhere('start', $mingguDiminta);
-            $selectedWeekStart = $mingguDitemukan['start'] ?? null;
-        }
-
-        // Minggu dari programmer sebelumnya tidak ada di daftar ini: jatuh
-        // ke agenda terbaru programmer yang sedang dipilih.
-        if ($selectedWeekStart === null && $agendaWeeks->isNotEmpty()) {
-            $selectedWeekStart = $agendaWeeks->first()['start'];
-        }
 
         $testingCompanies = TestingCompany::query()
             ->orderBy('nama_pt')
@@ -105,20 +58,23 @@ class WeeklyMeetingController extends Controller
             $perPage = 5;
         }
 
+        if ($selectedDate === null && $selectedProgrammerId === null) {
+            $agendaTerbaru = WeeklyMeeting::query()
+                ->whereNotNull('programmer_id')
+                ->latest('agenda_date')
+                ->latest('id')
+                ->first();
+
+            $selectedDate = $agendaTerbaru?->agenda_date?->toDateString() ?? $agendaDates->first();
+            $selectedProgrammerId = $agendaTerbaru?->programmer_id;
+        }
+
         $meeting = null;
         $orders = collect();
         $totalOrder = 0;
 
-        if ($selectedProgrammerId !== null) {
-            // Tanggal langsung tetap dipakai kalau ada; pilihan minggu
-            // diarahkan ke agenda terbaru programmer pada minggu tersebut.
-            $meeting = $selectedDate !== null
-                ? WeeklyMeeting::findFor($selectedProgrammerId, $selectedDate)
-                : ($selectedWeekStart !== null
-                    ? WeeklyMeeting::findForWeek($selectedProgrammerId, $selectedWeekStart)
-                    : null);
-
-            $selectedDate = $meeting?->agenda_date?->toDateString() ?? $selectedDate;
+        if ($selectedDate !== null && $selectedProgrammerId !== null) {
+            $meeting = WeeklyMeeting::findFor($selectedProgrammerId, $selectedDate);
 
             if ($meeting !== null) {
                 $meeting->syncOngoingOrders();
@@ -150,10 +106,8 @@ class WeeklyMeetingController extends Controller
             'orders' => $orders,
             'totalOrder' => $totalOrder,
             'agendaDates' => $agendaDates,
-            'agendaWeeks' => $agendaWeeks,
             'programmers' => $programmers,
             'selectedDate' => $selectedDate,
-            'selectedWeekStart' => $selectedWeekStart,
             'selectedProgrammerId' => $selectedProgrammerId,
             'testingCompanies' => $testingCompanies,
             'selectedPtId' => $selectedPtId,

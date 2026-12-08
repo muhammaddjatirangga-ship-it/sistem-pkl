@@ -99,17 +99,9 @@
                     @endforeach
                 </select>
 
-                <select name="weekly" class="sp-select" onchange="this.form.submit()">
-                    <option value="">Semua Weekly Meeting</option>
-                    <option value="belum_dibahas" @selected($weeklyFilter === 'belum_dibahas')>Belum Dibahas</option>
-                    @foreach (\App\Models\Order::weeklyStatusOptions() as $value => $label)
-                        <option value="{{ $value }}" @selected($weeklyFilter === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
-
                 <button type="submit" class="sp-gobtn">Cari</button>
 
-                @if ($cari || $statusFilter || $companyFilter || $weeklyFilter)
+                @if ($cari || $statusFilter || $companyFilter)
                     <a href="{{ route('programmer.orders.index', ['jenis' => 'bug']) }}" class="sp-reset">Reset</a>
                 @endif
 
