@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -29,6 +30,7 @@ class OrderController extends Controller
     private const STATUSES = [
         Order::STATUS_ONGOING,
         Order::STATUS_DEV,
+        Order::STATUS_QC,
         Order::STATUS_LIVE,
     ];
 
@@ -219,6 +221,17 @@ class OrderController extends Controller
                 'approved_at' => now(),
             ]);
 
+            // Catat programmer pertama untuk riwayat penugasan order.
+            if ($order->assigned_programmer_id !== null) {
+                $order->assignments()->create([
+                    'programmer_id' => $order->assigned_programmer_id,
+                    'assigned_by' => Auth::id(),
+                ]);
+
+                // Order ongoing langsung masuk agenda weekly programmer.
+                $order->attachToLatestWeeklyMeeting();
+            }
+
             if (! empty($validated['testing_id'])) {
                 Testing::query()
                     ->whereKey($validated['testing_id'])
@@ -281,9 +294,26 @@ class OrderController extends Controller
 
         $order->loadMissing('testing');
 
+        $order->fill([
+            'testing_company_id' => $validated['testing_company_id'],
+            'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
+            'modul' => $validated['modul'],
+            'feature' => $validated['feature'],
+            'laporan_testing' => $validated['laporan_testing'],
+            'level' => $validated['level'],
+            'priority' => $validated['priority'],
+            'deadline' => $validated['deadline'] ?? null,
+        ]);
+
+        $hasNewBukti = $request->hasFile('bukti');
+
+        if (! $hasNewBukti && ! $order->isDirty()) {
+            return back();
+        }
+
         $bukti = $order->bukti;
 
-        if ($request->hasFile('bukti')) {
+        if ($hasNewBukti) {
             if ($order->testing) {
                 // Order dari temuan: bukti yang diedit adalah foto milik tester.
                 $this->simpanBuktiTester($request, $order->testing);
@@ -296,23 +326,24 @@ class OrderController extends Controller
             }
         }
 
-        $previousProgrammerId = $order->assigned_programmer_id;
+        $order->bukti = $bukti;
 
-        DB::transaction(function () use ($order, $validated, $bukti, $previousProgrammerId): void {
-            $order->update([
-                'testing_company_id' => $validated['testing_company_id'],
-                'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
-                'modul' => $validated['modul'],
-                'feature' => $validated['feature'],
-                'laporan_testing' => $validated['laporan_testing'],
-                'bukti' => $bukti,
-                'level' => $validated['level'],
-                'priority' => $validated['priority'],
-                'deadline' => $validated['deadline'] ?? null,
-            ]);
+        $previousProgrammerId = $order->getOriginal('assigned_programmer_id');
+
+        DB::transaction(function () use ($order, $previousProgrammerId): void {
+            $order->save();
 
             // Agenda mengikuti programmer yang bertanggung jawab sekarang.
             $order->reassignWeeklyMeetings($previousProgrammerId);
+
+            // Catat perpindahan programmer untuk riwayat order.
+            if ((int) $previousProgrammerId !== (int) $order->assigned_programmer_id) {
+                $order->assignments()->create([
+                    'programmer_id' => $order->assigned_programmer_id,
+                    'previous_programmer_id' => $previousProgrammerId,
+                    'assigned_by' => Auth::id(),
+                ]);
+            }
         });
 
         return redirect()
@@ -340,7 +371,8 @@ class OrderController extends Controller
     }
 
     /**
-     * Update progress order: Ongoing / Done – To Dev / Done – To Live.
+     * Update progress order: Ongoing / Done QC / Done – To Dev / Done – To Live.
+     * PM juga dapat mengubah status Weekly Meeting saja tanpa mengubah status order.
      *
      * Dipakai PM dari halaman detail order (termasuk aksi Weekly Meeting),
      * sama seperti programmer memperbarui progres order miliknya.
@@ -348,7 +380,8 @@ class OrderController extends Controller
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => ['required', Rule::in(self::STATUSES)],
+            'status' => ['nullable', Rule::in(self::STATUSES)],
+            'weekly_status' => ['nullable', Rule::in(array_keys(Order::weeklyStatusOptions()))],
             'catatan' => ['nullable', 'string', 'max:2000'],
             'bukti' => [
                 'nullable',
@@ -358,31 +391,84 @@ class OrderController extends Controller
             ],
         ]);
 
-        $attachment = null;
+        $status = $validated['status'] ?? null;
+        $weeklyStatus = $validated['weekly_status'] ?? null;
 
-        if ($request->hasFile('bukti')) {
-            $attachment = $request->file('bukti')
-                ->store('order-progress', 'public');
+        if ($status === null && $weeklyStatus === null) {
+            throw ValidationException::withMessages([
+                'status' => 'Pilih status order atau status weekly meeting.',
+            ]);
         }
 
-        $order->update([
-            'status' => $validated['status'],
-            'finished_at' => in_array($validated['status'], [Order::STATUS_DEV, Order::STATUS_LIVE], true)
-                ? now()
-                : null,
-        ]);
+        // Done QC / Done – To Live selalu menandai weekly meeting Done dan
+        // tidak boleh ditimpa status manual maupun hitungan tanggal agenda.
+        if (in_array($status ?? $order->status, [Order::STATUS_QC, Order::STATUS_LIVE], true)) {
+            $weeklyStatus = Order::WEEKLY_DONE;
+        }
 
-        OrderProgressLog::create([
-            'order_id' => $order->id,
-            'user_id' => Auth::id(),
-            'status' => $validated['status'],
-            'catatan' => trim((string) ($validated['catatan'] ?? '')) ?: null,
-            'attachment' => $attachment,
-        ]);
+        if ($status !== null) {
+            $attachment = null;
+
+            if ($request->hasFile('bukti')) {
+                $attachment = $request->file('bukti')
+                    ->store('order-progress', 'public');
+            }
+
+            $order->update([
+                'status' => $status,
+                'finished_at' => in_array($status, [Order::STATUS_DEV, Order::STATUS_QC, Order::STATUS_LIVE], true)
+                    ? now()
+                    : null,
+            ]);
+
+            OrderProgressLog::create([
+                'order_id' => $order->id,
+                'user_id' => Auth::id(),
+                'status' => $status,
+                'catatan' => trim((string) ($validated['catatan'] ?? '')) ?: null,
+                'attachment' => $attachment,
+            ]);
+        }
+
+        $this->syncWeeklyMeeting($order, $status, $weeklyStatus);
 
         return redirect()
             ->route('pembimbing.orders.show', $order)
             ->with('success', 'Status order berhasil diperbarui.');
+    }
+
+    /**
+     * Sinkronkan status agenda weekly meeting order dari detail order.
+     *
+     * Status weekly pilihan PM disimpan manual apa adanya tanpa validasi
+     * tanggal agenda, supaya pilihan On Progress tidak kembali menjadi
+     * Overdue. Done QC / Done – To Live tetap dikunci Done oleh updateStatus().
+     * Validasi tiga tanggal tetap hanya berlaku di halaman Weekly Meeting.
+     * Tanpa status manual, status lain dibiarkan supaya hasil pengecekan tetap
+     * terlihat.
+     */
+    private function syncWeeklyMeeting(Order $order, ?string $orderStatus, ?string $weeklyStatus): void
+    {
+        $weeklyStatus ??= in_array($orderStatus, [Order::STATUS_QC, Order::STATUS_LIVE], true)
+            ? Order::WEEKLY_DONE
+            : null;
+
+        if ($weeklyStatus === null) {
+            return;
+        }
+
+        $meeting = $order->weeklyMeetings()
+            ->orderByDesc('agenda_date')
+            ->orderByDesc('weekly_meetings.id')
+            ->first();
+
+        if ($meeting !== null) {
+            $meeting->markOrder($order, $weeklyStatus, true);
+
+            return;
+        }
+
+        $order->update(['weekly_meeting_status' => $weeklyStatus]);
     }
 
     /**

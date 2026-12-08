@@ -72,6 +72,7 @@ return [
             ],
             'active' => [
                 'siswa.testing.*',
+                'siswa.orders.*',
                 'pembimbing.orders.*',
                 'programmer.orders.*',
             ],

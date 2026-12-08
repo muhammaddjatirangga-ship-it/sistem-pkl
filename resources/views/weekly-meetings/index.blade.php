@@ -167,7 +167,7 @@
                             @php
                                 // Status manual (Bug / Qc Reject / On Qc) menang,
                                 // sisanya dihitung otomatis dari tanggal.
-                                $pivotStatus = $order->pivot->effectiveStatus();
+                                $pivotStatus = $order->pivot->effectiveStatus($order->status);
                             @endphp
 
                             <tr class="hover:bg-slate-50 transition-colors">

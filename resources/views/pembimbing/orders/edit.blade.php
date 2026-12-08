@@ -13,6 +13,23 @@
 @endpush
 
 @section('content')
+    @php
+        $companyOptions = $companies->mapWithKeys(fn ($company) => [
+            $company->id => $company->nama_pt.' ('.strtoupper($company->singkatan).')',
+        ])->all();
+
+        $programmerOptions = $programmers->mapWithKeys(fn ($programmer) => [
+            $programmer->id => $programmer->name,
+        ])->all();
+
+        $modulOptions = $moduls->mapWithKeys(fn ($modul) => [
+            $modul->nama => [
+                'label' => $modul->nama,
+                'aside' => view('partials.modul-hapus-button', ['modul' => $modul])->render(),
+            ],
+        ])->all();
+    @endphp
+
     <div class="max-w-3xl mx-auto">
         <div class="mb-4">
             <a href="{{ route('pembimbing.orders.show', $order) }}"
@@ -36,47 +53,14 @@
             @method('PUT')
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label for="testing_company_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Perusahaan
-                    </label>
+                <x-searchable-select name="testing_company_id" label="Perusahaan" :options="$companyOptions"
+                    :selected="old('testing_company_id', $order->testing_company_id)"
+                    placeholder="Pilih PT" search-placeholder="Cari perusahaan..." required
+                    required-message="Perusahaan wajib dipilih." />
 
-                    <select id="testing_company_id" name="testing_company_id" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
-                        <option value="">Pilih PT</option>
-                        @foreach ($companies as $company)
-                            <option value="{{ $company->id }}"
-                                {{ (string) old('testing_company_id', $order->testing_company_id) === (string) $company->id ? 'selected' : '' }}>
-                                {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
-                            </option>
-                        @endforeach
-                    </select>
-
-                    @error('testing_company_id')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="assigned_programmer_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Assign Programmer
-                    </label>
-
-                    <select id="assigned_programmer_id" name="assigned_programmer_id"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
-                        <option value="">Belum di-assign</option>
-                        @foreach ($programmers as $programmer)
-                            <option value="{{ $programmer->id }}"
-                                {{ (string) old('assigned_programmer_id', $order->assigned_programmer_id) === (string) $programmer->id ? 'selected' : '' }}>
-                                {{ $programmer->name }}
-                            </option>
-                        @endforeach
-                    </select>
-
-                    @error('assigned_programmer_id')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+                <x-searchable-select name="assigned_programmer_id" label="Assign Programmer" :options="$programmerOptions"
+                    :selected="old('assigned_programmer_id', $order->assigned_programmer_id)"
+                    placeholder="Belum di-assign" search-placeholder="Cari programmer..." />
 
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -106,65 +90,16 @@
                         <p class="text-xs text-red-600 mb-1.5">{{ $message }}</p>
                     @enderror
 
-                    <div id="modul-select" class="relative">
-                        <input type="hidden" name="modul" id="modul"
-                            value="{{ old('modul', $order->modul) }}">
-
-                        <button type="button" id="btn-modul" aria-haspopup="listbox" aria-expanded="false"
-                            aria-controls="modul-options"
-                            class="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-left text-sm focus:border-blue-500 focus:ring-blue-500">
-                            <span id="modul-label"
-                                class="{{ old('modul', $order->modul) ? 'text-slate-900' : 'text-slate-400' }}">
-                                {{ old('modul', $order->modul) ?: 'Pilih modul' }}
-                            </span>
-
-                            <span class="text-[10px] text-slate-500">&#9662;</span>
-                        </button>
-
-                        <div id="modul-options" hidden
-                            class="absolute z-20 mt-1.5 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
-                            <input type="text" id="modul-search" placeholder="Cari modul..." autocomplete="off"
-                                aria-label="Cari modul"
-                                class="w-full border-0 border-b border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:ring-0">
-
-                            <ul role="listbox" aria-label="Daftar modul" class="max-h-56 overflow-y-auto py-1">
-                                @forelse ($moduls as $modul)
-                                    {{-- Utility display sengaja tidak dipasang di <li> agar atribut
-                                         hidden (dipakai saat pencarian) tetap menyembunyikan baris. --}}
-                                    <li>
-                                        <div class="flex items-center gap-2 px-1 py-0.5">
-                                            <button type="button" role="option" data-modul="{{ $modul->nama }}"
-                                                class="modul-option flex-1 rounded-md px-2 py-1.5 text-left text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700">
-                                                {{ $modul->nama }}
-                                            </button>
-
-                                            <button type="submit" form="form-hapus-modul-{{ $modul->id }}"
-                                                onclick="return confirm('Hapus modul {{ addslashes($modul->nama) }}?')"
-                                                class="rounded-md border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100">
-                                                Hapus
-                                            </button>
-                                        </div>
-                                    </li>
-                                @empty
-                                    <li class="px-3 py-2 text-sm text-slate-500">
-                                        Belum ada modul. Tambahkan modul baru terlebih dahulu.
-                                    </li>
-                                @endforelse
-                            </ul>
-                        </div>
-                    </div>
-
-                    <p class="text-xs text-red-600 mt-1" id="modul-client-error" hidden>
-                        Modul wajib dipilih.
-                    </p>
+                    <x-searchable-select name="modul" id="modul" label="Modul" :options="$modulOptions"
+                        :show-label="false" :selected="old('modul', $order->modul)"
+                        placeholder="Pilih modul" search-placeholder="Cari modul..." required
+                        required-message="Modul wajib dipilih."
+                        empty-message="Belum ada modul. Tambahkan modul baru terlebih dahulu." />
 
                     <p class="text-[11px] text-slate-500 mt-1">
                         Pilih modul dari daftar, atau tambahkan modul baru.
                     </p>
 
-                    @error('modul')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
                 </div>
 
                 <div>
@@ -360,97 +295,6 @@
             if (terbuka) {
                 formTambahModul.querySelector('input[name="nama"]')?.focus();
             }
-        });
-
-        const modulSelect = document.getElementById('modul-select');
-        const btnModul = document.getElementById('btn-modul');
-        const modulOptions = document.getElementById('modul-options');
-        const modulInput = document.getElementById('modul');
-        const modulLabel = document.getElementById('modul-label');
-        const modulSearch = document.getElementById('modul-search');
-        const modulError = document.getElementById('modul-client-error');
-
-        function bukaDaftarModul() {
-            if (!modulOptions) {
-                return;
-            }
-
-            modulOptions.removeAttribute('hidden');
-            btnModul.setAttribute('aria-expanded', 'true');
-            modulSearch?.focus();
-        }
-
-        function tutupDaftarModul() {
-            if (!modulOptions) {
-                return;
-            }
-
-            modulOptions.setAttribute('hidden', '');
-            btnModul.setAttribute('aria-expanded', 'false');
-
-            if (modulSearch) {
-                modulSearch.value = '';
-            }
-
-            modulOptions.querySelectorAll('li').forEach(function(item) {
-                item.removeAttribute('hidden');
-            });
-        }
-
-        btnModul?.addEventListener('click', function(event) {
-            event.stopPropagation();
-
-            if (modulOptions.hasAttribute('hidden')) {
-                bukaDaftarModul();
-            } else {
-                tutupDaftarModul();
-            }
-        });
-
-        modulOptions?.querySelectorAll('.modul-option').forEach(function(option) {
-            option.addEventListener('click', function() {
-                const namaModul = option.dataset.modul;
-
-                modulInput.value = namaModul;
-                modulLabel.textContent = namaModul;
-                modulLabel.classList.remove('text-slate-400');
-                modulLabel.classList.add('text-slate-900');
-                modulError?.setAttribute('hidden', '');
-
-                tutupDaftarModul();
-            });
-        });
-
-        modulSearch?.addEventListener('input', function() {
-            const kataKunci = modulSearch.value.trim().toLowerCase();
-
-            modulOptions.querySelectorAll('li').forEach(function(item) {
-                const namaModul = item.querySelector('.modul-option')?.dataset.modul?.toLowerCase() ?? '';
-
-                item.toggleAttribute('hidden', kataKunci !== '' && !namaModul.includes(kataKunci));
-            });
-        });
-
-        document.addEventListener('click', function(event) {
-            if (modulSelect && !modulSelect.contains(event.target)) {
-                tutupDaftarModul();
-            }
-        });
-
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                tutupDaftarModul();
-            }
-        });
-
-        document.getElementById('form-order')?.addEventListener('submit', function(event) {
-            if (!modulInput || modulInput.value.trim() !== '') {
-                return;
-            }
-
-            event.preventDefault();
-            modulError?.removeAttribute('hidden');
-            bukaDaftarModul();
         });
     </script>
 

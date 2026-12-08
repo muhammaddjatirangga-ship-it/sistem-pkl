@@ -273,7 +273,7 @@ test('PM dapat approve temuan lalu membuat order dengan nomor otomatis', functio
 
     $order = Order::firstOrFail();
 
-    expect($order->no_order)->toBe('MIU-PKL-1')
+    expect($order->no_order)->toBe('MIU-ORD-1')
         ->and($order->testing_id)->toBe($testing->id)
         ->and($order->status)->toBe(Order::STATUS_ONGOING);
 });
@@ -285,7 +285,7 @@ test('tombol Lihat Order di halaman temuan membuka form order berisi data order'
     $testing = buatTemuan($siswa, $company);
 
     $order = Order::factory()->create([
-        'no_order' => 'MIU-PKL-1',
+        'no_order' => 'MIU-ORD-1',
         'testing_id' => $testing->id,
         'testing_company_id' => $company->id,
         'created_by' => $pm->id,
@@ -305,7 +305,7 @@ test('tombol Lihat Order di halaman temuan membuka form order berisi data order'
         ->get(route('pembimbing.orders.create', ['testing' => $testing->id]))
         ->assertOk()
         ->assertSee('Lihat Order')
-        ->assertSee('MIU-PKL-1')
+        ->assertSee('MIU-ORD-1')
         ->assertSee('Tombol submit tidak merespons.')
         // Form menyimpan perubahan ke order yang sama, bukan membuat order baru.
         ->assertSee(route('pembimbing.orders.update', $order), false);
@@ -362,7 +362,7 @@ test('form lihat order dari temuan menampilkan nama PM terkunci dan kolom bukti 
     ]);
 
     Order::factory()->create([
-        'no_order' => 'MIU-PKL-1',
+        'no_order' => 'MIU-ORD-1',
         'testing_id' => $testing->id,
         'testing_company_id' => $company->id,
         'created_by' => $pm->id,
@@ -634,7 +634,7 @@ test('form edit order dari menu bug request tampil sama seperti form lihat order
     $testing->update(['date_found' => '2026-10-15']);
 
     $order = Order::factory()->create([
-        'no_order' => 'MIU-PKL-1',
+        'no_order' => 'MIU-ORD-1',
         'testing_id' => $testing->id,
         'testing_company_id' => $company->id,
         'created_by' => $pm->id,
@@ -730,7 +730,7 @@ test('tabel bug request tester menampilkan status persetujuan dari PM', function
         ->assertSee('Ditolak');
 });
 
-test('nomor order berurutan per PT dengan format SINGKATAN-PKL-n', function () {
+test('nomor order berurutan per PT dengan format SINGKATAN-ORD-n', function () {
     $company = TestingCompany::factory()->create(['singkatan' => 'TSI']);
 
     $buatOrder = fn (): Order => Order::create([
@@ -745,8 +745,8 @@ test('nomor order berurutan per PT dengan format SINGKATAN-PKL-n', function () {
         'weekly_meeting_status' => Order::WEEKLY_NOT_DISCUSSED,
     ]);
 
-    expect($buatOrder()->no_order)->toBe('TSI-PKL-1')
-        ->and($buatOrder()->no_order)->toBe('TSI-PKL-2');
+    expect($buatOrder()->no_order)->toBe('TSI-ORD-1')
+        ->and($buatOrder()->no_order)->toBe('TSI-ORD-2');
 });
 
 test('programmer dapat update status order dan mengunggah bukti foto', function () {
@@ -809,7 +809,9 @@ test('PM dapat update progress order dari detail order weekly meeting', function
         ->assertSee('Update Progress')
         ->assertSee('Done – To Dev')
         ->assertSee('Done – To Live')
-        ->assertSee('name="status"', false);
+        ->assertSee('name="status"', false)
+        // Status weekly hanya relevan setelah order keluar dari Ongoing.
+        ->assertDontSee('Pilih status');
 
     $this->actingAs($pm)
         ->post(route('pembimbing.orders.status', $order), [
@@ -830,6 +832,197 @@ test('PM dapat update progress order dari detail order weekly meeting', function
         ->and($order->comments()->count())->toBe(0);
 
     $disk->assertExists($progress->attachment);
+});
+
+test('PM menandai order selesai lewat Done QC dan weekly meeting menjadi Done', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_COMMIT,
+        'assigned_programmer_id' => $programmer->id,
+        'weekly_meeting_status' => Order::WEEKLY_ON_QC,
+    ]);
+
+    $agenda = WeeklyMeeting::create([
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+        'created_by' => $pm->id,
+    ]);
+
+    $agenda->orders()->attach($order->id, ['status' => Order::WEEKLY_ON_QC]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Done QC')
+        ->assertSee('Pilih status');
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'status' => Order::STATUS_QC,
+            'catatan' => 'Lolos pengecekan QC.',
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $order->refresh();
+
+    expect($order->status)->toBe(Order::STATUS_QC)
+        ->and($order->statusLabel())->toBe('Done QC')
+        ->and($order->finished_at)->not->toBeNull()
+        ->and($order->weekly_meeting_status)->toBe(Order::WEEKLY_DONE)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_DONE)
+        ->and($order->progressLogs()->first()->status)->toBe(Order::STATUS_QC);
+
+    // Setelah Done QC, tombol Done – To Live tetap tersedia.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Done – To Live');
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'status' => Order::STATUS_LIVE,
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DONE);
+});
+
+test('status weekly meeting terkunci Done ketika order Done QC atau Done – To Live', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+        'weekly_meeting_status' => Order::WEEKLY_OVERDUE,
+    ]);
+
+    $agenda = WeeklyMeeting::create([
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+        'created_by' => $pm->id,
+    ]);
+
+    $agenda->orders()->attach($order->id, ['status' => Order::WEEKLY_OVERDUE]);
+
+    // Status manual yang dikirim bersamaan dengan Done QC tidak boleh menang.
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'status' => Order::STATUS_QC,
+            'weekly_status' => Order::WEEKLY_OVERDUE,
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DONE)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_DONE);
+
+    // Dropdown status weekly hilang, dan perubahan manual setelahnya diabaikan.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Weekly meeting otomatis Done')
+        ->assertDontSee('Pilih status');
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'weekly_status' => Order::WEEKLY_ON_PROGRESS,
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DONE)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_DONE);
+
+    // Done – To Live tetap terkunci Done.
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'status' => Order::STATUS_LIVE,
+            'weekly_status' => Order::WEEKLY_ON_PROGRESS,
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DONE)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_DONE);
+
+    // Agenda baru tidak menurunkan status ke Overdue / On Progress.
+    $this->actingAs($pm)->post(route('pembimbing.weekly.store'), [
+        'agenda_date' => '2026-10-26',
+        'programmer_id' => $programmer->id,
+    ]);
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_DONE);
+});
+
+test('PM dapat mengubah status weekly saja tanpa mengubah status order', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_COMMIT,
+        'assigned_programmer_id' => $programmer->id,
+        'weekly_meeting_status' => Order::WEEKLY_ON_QC,
+    ]);
+
+    $agenda = WeeklyMeeting::create([
+        'agenda_date' => '2026-10-19',
+        'programmer_id' => $programmer->id,
+        'created_by' => $pm->id,
+    ]);
+
+    $agenda->orders()->attach($order->id, ['status' => Order::WEEKLY_ON_QC]);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'weekly_status' => Order::WEEKLY_DONE,
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $order->refresh();
+
+    expect($order->status)->toBe(Order::STATUS_COMMIT)
+        ->and($order->weekly_meeting_status)->toBe(Order::WEEKLY_DONE)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_DONE)
+        ->and($order->progressLogs()->count())->toBe(0);
+});
+
+test('status weekly dari detail order disimpan manual tanpa mengikuti tanggal agenda', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_DEV,
+        'assigned_programmer_id' => $programmer->id,
+        'weekly_meeting_status' => Order::WEEKLY_OVERDUE,
+    ]);
+
+    $agenda = WeeklyMeeting::create([
+        'agenda_date' => now()->toDateString(),
+        'programmer_id' => $programmer->id,
+        'created_by' => $pm->id,
+    ]);
+
+    // Target End sudah lewat: validasi tanggal agenda akan menghitungnya
+    // Overdue, tetapi pilihan manual dari detail order harus tetap menang.
+    $agenda->orders()->attach($order->id, [
+        'status' => Order::WEEKLY_OVERDUE,
+        'start_date' => now()->subWeeks(2)->toDateString(),
+        'target_end' => now()->subWeek()->toDateString(),
+    ]);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'weekly_status' => Order::WEEKLY_ON_PROGRESS,
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_ON_PROGRESS)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_ON_PROGRESS);
+
+    // Halaman Weekly Meeting tetap memakai validasi tiga tanggal agenda.
+    expect($agenda->orders()->first()->pivot->effectiveStatus($order->status))
+        ->toBe(Order::WEEKLY_OVERDUE);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('On Progress');
 });
 
 test('programmer tidak dapat mengubah order milik programmer lain', function () {
@@ -1598,7 +1791,13 @@ test('dashboard PM menampilkan jumlah order ongoing setiap programmer', function
     $programmerSibuk = User::factory()->programmer()->create(['name' => 'Raka Programmer']);
     $programmerSenggang = User::factory()->programmer()->create(['name' => 'Dina Programmer']);
 
-    Order::factory()->count(2)->create([
+    $orderRaka = Order::factory()->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmerSibuk->id,
+        'status' => Order::STATUS_ONGOING,
+    ]);
+
+    $orderRakaLain = Order::factory()->create([
         'created_by' => $pm->id,
         'assigned_programmer_id' => $programmerSibuk->id,
         'status' => Order::STATUS_ONGOING,
@@ -1610,7 +1809,7 @@ test('dashboard PM menampilkan jumlah order ongoing setiap programmer', function
         'status' => Order::STATUS_LIVE,
     ]);
 
-    Order::factory()->create([
+    $orderDina = Order::factory()->create([
         'created_by' => $pm->id,
         'assigned_programmer_id' => $programmerSenggang->id,
         'status' => Order::STATUS_ONGOING,
@@ -1626,7 +1825,15 @@ test('dashboard PM menampilkan jumlah order ongoing setiap programmer', function
             '2 Order',
             'Dina Programmer',
             '1 Order',
-        ]);
+        ])
+        // Setiap order ongoing tampil sebagai pilihan yang menuju detail order.
+        ->assertSee(e(route('pembimbing.orders.show', $orderRaka)), false)
+        ->assertSee(e(route('pembimbing.orders.show', $orderRakaLain)), false)
+        ->assertSee(e(route('pembimbing.orders.show', $orderDina)), false)
+        ->assertDontSee(e(route('pembimbing.orders.index', [
+            'programmer' => $programmerSibuk->id,
+            'status' => Order::STATUS_ONGOING,
+        ])), false);
 });
 
 test('PM dapat memfilter daftar order berdasarkan programmer', function () {
@@ -2327,7 +2534,7 @@ test('Laporan Harian PM punya dropdown programmer dan data programmer tampil set
         ->assertSee('Programmer Alpha')
         ->assertSee('Laporan Tester')
         ->assertSee('Laporan Harian Tester')
-        ->assertSee('<title>Laporan Harian Tester | Sistem Informasi PKL</title>', false)
+        ->assertSee('<title>Laporan Harian Tester | MIU Order App</title>', false)
         ->assertDontSee('Laporan Harian Programmer')
         ->assertSee('>Pembuat <span', false)
         ->assertDontSee('>Oleh <span', false)
@@ -2361,7 +2568,7 @@ test('Laporan Harian PM punya dropdown programmer dan data programmer tampil set
         ->assertSee('<div id="kelompokWrap" style="display:none">', false)
         ->assertSee('<div id="programmerWrap">', false)
         ->assertSee('Laporan Harian Programmer')
-        ->assertSee('<title>Laporan Harian Programmer | Sistem Informasi PKL</title>', false)
+        ->assertSee('<title>Laporan Harian Programmer | MIU Order App</title>', false)
         ->assertDontSee('Laporan Harian Tester')
         ->assertSee('Laporan Programmer Alpha')
         ->assertSee('Laporan Programmer Beta')
@@ -2376,7 +2583,7 @@ test('Laporan Harian PM punya dropdown programmer dan data programmer tampil set
         ->assertSee('<div id="kelompokWrap" style="display:none">', false)
         ->assertSee('<div id="programmerWrap">', false)
         ->assertSee('Laporan Harian Programmer')
-        ->assertSee('<title>Laporan Harian Programmer | Sistem Informasi PKL</title>', false)
+        ->assertSee('<title>Laporan Harian Programmer | MIU Order App</title>', false)
         ->assertDontSee('Laporan Harian Tester')
         ->assertSee('Laporan Programmer Alpha')
         ->assertSee('<td>Programmer Alpha</td>', false)
@@ -2786,4 +2993,140 @@ test('filter jenis data di halaman tester tetap memakai route tester', function 
         ->assertOk()
         ->assertSee('<option value="'.route('siswa.testing.index').'"', false)
         ->assertSee('<option value="'.route('siswa.saran.index').'"', false);
+});
+
+test('riwayat order merangkum milestone dari dibuat sampai pindah programmer', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmerA = User::factory()->programmer()->create(['name' => 'Programmer Lama']);
+    $programmerB = User::factory()->programmer()->create(['name' => 'Programmer Baru']);
+
+    $this->travelTo('2026-10-01 09:00:00');
+
+    $order = Order::factory()->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmerA->id,
+    ]);
+
+    $order->assignments()->create([
+        'programmer_id' => $programmerA->id,
+        'assigned_by' => $pm->id,
+    ]);
+
+    $this->travelTo('2026-10-05 10:00:00');
+
+    $agenda = WeeklyMeeting::create([
+        'agenda_date' => '2026-10-05',
+        'programmer_id' => $programmerA->id,
+        'created_by' => $pm->id,
+    ]);
+
+    $agenda->orders()->attach($order->id, ['status' => Order::WEEKLY_DONE]);
+
+    $this->travelTo('2026-10-08 11:00:00');
+
+    OrderProgressLog::create([
+        'order_id' => $order->id,
+        'user_id' => $programmerA->id,
+        'status' => Order::STATUS_COMMIT,
+    ]);
+
+    $this->travelTo('2026-10-09 10:00:00');
+
+    OrderProgressLog::create([
+        'order_id' => $order->id,
+        'user_id' => $pm->id,
+        'status' => Order::STATUS_QC,
+    ]);
+
+    $this->travelTo('2026-10-10 12:00:00');
+
+    OrderProgressLog::create([
+        'order_id' => $order->id,
+        'user_id' => $pm->id,
+        'status' => Order::STATUS_DEV,
+    ]);
+
+    $this->travelTo('2026-10-15 13:00:00');
+
+    OrderProgressLog::create([
+        'order_id' => $order->id,
+        'user_id' => $pm->id,
+        'status' => Order::STATUS_LIVE,
+    ]);
+
+    $this->travelTo('2026-10-18 14:00:00');
+
+    OrderProgressLog::create([
+        'order_id' => $order->id,
+        'user_id' => $pm->id,
+        'status' => Order::STATUS_ONGOING,
+    ]);
+
+    $this->travelTo('2026-10-20 15:00:00');
+
+    $order->assignments()->create([
+        'programmer_id' => $programmerB->id,
+        'previous_programmer_id' => $programmerA->id,
+        'assigned_by' => $pm->id,
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Riwayat Order')
+        ->assertSee('Order Dibuat')
+        ->assertSee('01/10/2026')
+        ->assertSee('Dibahas di Weekly Meeting')
+        ->assertSee('05/10/2026')
+        ->assertSee('Selesai Order (Done QC)')
+        ->assertSee('09/10/2026')
+        ->assertSee('Naik Dev')
+        ->assertSee('10/10/2026')
+        ->assertSee('Selesai Test Dev')
+        ->assertSee('Lolos QC / selesai dibahas di meeting')
+        ->assertSee('Naik Live')
+        ->assertSee('15/10/2026')
+        ->assertSee('Ada Bug Lagi')
+        ->assertSee('18/10/2026')
+        ->assertSee('1 kali dibuka kembali')
+        ->assertSee('Pindah Programmer')
+        ->assertSee('20/10/2026')
+        ->assertSee('Programmer Lama → Programmer Baru')
+        ->assertSee('Update Progress (Done Commit & Push)')
+        ->assertSee('08/10/2026');
+});
+
+test('pindah programmer lewat edit order tercatat di riwayat order', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmerLama = User::factory()->programmer()->create(['name' => 'Programmer Lama']);
+    $programmerBaru = User::factory()->programmer()->create(['name' => 'Programmer Baru']);
+
+    $order = Order::factory()->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmerLama->id,
+    ]);
+
+    $this->actingAs($pm)
+        ->put(route('pembimbing.orders.update', $order), [
+            'testing_company_id' => $order->testing_company_id,
+            'assigned_programmer_id' => $programmerBaru->id,
+            'modul' => $order->modul,
+            'feature' => $order->feature,
+            'laporan_testing' => $order->laporan_testing,
+            'level' => $order->level,
+            'priority' => $order->priority,
+            'deadline' => $order->deadline?->toDateString(),
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $assignment = $order->fresh()->assignments()->firstOrFail();
+
+    expect($assignment->programmer_id)->toBe($programmerBaru->id)
+        ->and($assignment->previous_programmer_id)->toBe($programmerLama->id)
+        ->and($assignment->assigned_by)->toBe($pm->id);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Programmer Lama → Programmer Baru');
 });

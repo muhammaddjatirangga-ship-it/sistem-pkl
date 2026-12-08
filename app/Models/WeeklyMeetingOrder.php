@@ -27,11 +27,15 @@ class WeeklyMeetingOrder extends Pivot
     ];
 
     /**
-     * Status meeting yang ditampilkan: status manual dipertahankan, sisanya
-     * ditentukan otomatis dari tanggal pengerjaan.
+     * Status meeting yang ditampilkan: order Done QC / Done – To Live selalu
+     * Done, status manual dipertahankan, sisanya dihitung dari tanggal.
      */
-    public function effectiveStatus(): string
+    public function effectiveStatus(?string $orderStatus = null): string
     {
+        if (in_array($orderStatus, [Order::STATUS_QC, Order::STATUS_LIVE], true)) {
+            return Order::WEEKLY_DONE;
+        }
+
         return self::resolveStatus(
             $this->status,
             $this->start_date,

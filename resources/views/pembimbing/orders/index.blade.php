@@ -22,7 +22,7 @@
             <div
                 class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
                 <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
-                {{ $jenis === 'bug' ? 'Order Pengerjaan' : 'Masukan PKL' }}
+                {{ $jenis === 'bug' ? 'Order Pengerjaan' : 'Masukan Tester' }}
             </div>
 
             <h1 class="text-lg sm:text-xl font-bold">
@@ -91,7 +91,7 @@
 
                 <select name="status" class="sp-select" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
-                    @foreach (['ongoing' => 'Ongoing', 'commit' => 'Done Commit & Push', 'dev' => 'Done – To Dev', 'live' => 'Done – To Live'] as $value => $label)
+                    @foreach (['ongoing' => 'Ongoing', 'commit' => 'Done Commit & Push', 'qc' => 'Done QC', 'dev' => 'Done – To Dev', 'live' => 'Done – To Live'] as $value => $label)
                         <option value="{{ $value }}" @selected($statusFilter === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
@@ -280,7 +280,7 @@
                                             {{-- HAPUS --}}
                                             <form method="POST"
                                                 action="{{ route('pembimbing.orders.destroy', $order) }}"
-                                                onsubmit="return confirm('Yakin ingin menghapus order ini? Semua lampiran, riwayat progres, dan diskusi akan ikut terhapus.');">
+                                                data-confirm="Yakin ingin menghapus order ini? Semua lampiran, riwayat progres, dan diskusi akan ikut terhapus.">
                                                 @csrf
                                                 @method('DELETE')
 

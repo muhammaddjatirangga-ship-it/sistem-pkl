@@ -21,6 +21,8 @@ class Order extends Model
 
     public const STATUS_DEV = 'dev';
 
+    public const STATUS_QC = 'qc';
+
     public const STATUS_LIVE = 'live';
 
     public const WEEKLY_NOT_DISCUSSED = 'belum_dibahas';
@@ -68,11 +70,11 @@ class Order extends Model
     ];
 
     /**
-     * Nomor order otomatis: SINGKATANPT-PKL-1.
+     * Nomor order otomatis: SINGKATANPT-ORD-1.
      */
     public static function generateNoOrder(int $testingCompanyId, string $singkatan): string
     {
-        $prefix = strtoupper($singkatan).'-PKL-';
+        $prefix = strtoupper($singkatan).'-ORD-';
         $urutan = static::query()
             ->where('testing_company_id', $testingCompanyId)
             ->where('no_order', 'like', $prefix.'%')
@@ -116,6 +118,13 @@ class Order extends Model
         return $this->hasMany(OrderProgressLog::class)->latest();
     }
 
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(OrderAssignment::class)
+            ->orderBy('created_at')
+            ->orderBy('id');
+    }
+
     public function weeklyMeetings(): BelongsToMany
     {
         return $this->belongsToMany(WeeklyMeeting::class, 'weekly_meeting_order')
@@ -150,6 +159,8 @@ class Order extends Model
             ->get();
 
         if ($attachments->isEmpty()) {
+            $this->attachToLatestWeeklyMeeting();
+
             return;
         }
 
@@ -177,11 +188,34 @@ class Order extends Model
         });
     }
 
+    /**
+     * Masukkan order ke agenda terbaru programmer yang ditugaskan.
+     *
+     * Dipakai saat order baru dibuat atau programmer baru di-assign sebelum
+     * order pernah masuk agenda, supaya order ongoing langsung terlihat di
+     * Weekly Meeting tanpa menunggu halaman agenda dibuka.
+     */
+    public function attachToLatestWeeklyMeeting(): void
+    {
+        if ($this->assigned_programmer_id === null) {
+            return;
+        }
+
+        $meeting = WeeklyMeeting::query()
+            ->where('programmer_id', $this->assigned_programmer_id)
+            ->latest('agenda_date')
+            ->latest('id')
+            ->first();
+
+        $meeting?->syncOngoingOrders();
+    }
+
     public function statusLabel(): string
     {
         return match ($this->status) {
             self::STATUS_COMMIT => 'Done Commit & Push',
             self::STATUS_DEV => 'Done – To Dev',
+            self::STATUS_QC => 'Done QC',
             self::STATUS_LIVE => 'Done – To Live',
             default => 'Ongoing',
         };
@@ -192,6 +226,7 @@ class Order extends Model
         return match ($this->status) {
             self::STATUS_COMMIT => 'bg-indigo-100 text-indigo-700',
             self::STATUS_DEV => 'bg-blue-100 text-blue-700',
+            self::STATUS_QC => 'bg-teal-100 text-teal-700',
             self::STATUS_LIVE => 'bg-emerald-100 text-emerald-700',
             default => 'bg-amber-100 text-amber-700',
         };
@@ -224,11 +259,26 @@ class Order extends Model
     }
 
     /**
-     * Status order sudah selesai (commit, dev, maupun live).
+     * Status order sudah selesai (commit, dev, QC, maupun live).
      */
     public function isFinished(): bool
     {
-        return in_array($this->status, [self::STATUS_COMMIT, self::STATUS_DEV, self::STATUS_LIVE], true);
+        return in_array($this->status, [
+            self::STATUS_COMMIT,
+            self::STATUS_DEV,
+            self::STATUS_QC,
+            self::STATUS_LIVE,
+        ], true);
+    }
+
+    /**
+     * Status weekly meeting terkunci Done ketika order sudah Done QC atau
+     * Done – To Live, supaya tanggal agenda tidak menurunkannya kembali ke
+     * Overdue / On Progress dan PM tidak dapat mengubahnya manual.
+     */
+    public function weeklyStatusIsLocked(): bool
+    {
+        return in_array($this->status, [self::STATUS_QC, self::STATUS_LIVE], true);
     }
 
     /**

@@ -242,19 +242,51 @@ class WeeklyMeetingController extends Controller
             unset($validated['status']);
         }
 
-        $terdaftar = $weeklyMeeting->orders()
+        $orderAgenda = $weeklyMeeting->orders()
             ->where('orders.id', $order->id)
-            ->exists();
+            ->first();
 
-        abort_unless($terdaftar, 404);
+        abort_unless($orderAgenda, 404);
+
+        $pivot = $orderAgenda->pivot;
+
+        $status = array_key_exists('status', $validated)
+            ? $validated['status']
+            : $pivot->status;
+
+        if ($order->weeklyStatusIsLocked()) {
+            $status = Order::WEEKLY_DONE;
+        }
+
+        $startDate = array_key_exists('start_date', $validated)
+            ? $validated['start_date']
+            : $pivot->start_date?->toDateString();
+
+        $targetEnd = array_key_exists('target_end', $validated)
+            ? $validated['target_end']
+            : $pivot->target_end?->toDateString();
+
+        $actualEnd = array_key_exists('actual_end', $validated)
+            ? $validated['actual_end']
+            : $pivot->actual_end?->toDateString();
+
+        $unchanged = (string) $pivot->status === (string) $status
+            && (string) $pivot->start_date?->toDateString() === (string) $startDate
+            && (string) $pivot->target_end?->toDateString() === (string) $targetEnd
+            && (string) $pivot->actual_end?->toDateString() === (string) $actualEnd;
+
+        $redirect = redirect()->route('pembimbing.weekly.index', [
+            'tanggal' => $weeklyMeeting->agenda_date->toDateString(),
+            'programmer' => $weeklyMeeting->programmer_id,
+        ]);
+
+        if ($unchanged) {
+            return $redirect;
+        }
 
         $weeklyMeeting->updateOrder($order, $validated);
 
-        return redirect()
-            ->route('pembimbing.weekly.index', [
-                'tanggal' => $weeklyMeeting->agenda_date->toDateString(),
-                'programmer' => $weeklyMeeting->programmer_id,
-            ])
+        return $redirect
             ->with('success', 'Status dan tanggal pengerjaan order '.$order->no_order.' berhasil disimpan.');
     }
 }

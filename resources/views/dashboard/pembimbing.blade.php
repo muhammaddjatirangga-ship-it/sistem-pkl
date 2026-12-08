@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Dashboard PM | Sistem Informasi PKL</title>
+    <title>Dashboard PM | MIU Order App</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -383,7 +383,7 @@
                     <p
                         class="text-sm text-blue-100/80 mt-1 max-w-lg">
 
-                        Pantau aktivitas dan laporan PKL tester bimbingan kamu melalui dashboard ini.
+                        Pantau aktivitas dan laporan harian tester di tim kamu melalui dashboard ini.
 
                     </p>
 
@@ -438,7 +438,7 @@
                             <p
                                 class="text-xs text-slate-400 mt-2">
 
-                                Total laporan PKL
+                                Total laporan harian
 
                             </p>
 
@@ -675,7 +675,7 @@
                             <p
                                 class="text-xs text-slate-400 mt-2">
 
-                                Semua aktivitas PKL
+                                Semua aktivitas tim
 
                             </p>
 
@@ -733,7 +733,7 @@
 
                         <div>
                             <h3 class="text-base font-bold text-slate-900">Laporan Terbaru</h3>
-                            <p class="text-xs text-slate-500 mt-1">Aktivitas laporan PKL terakhir</p>
+                            <p class="text-xs text-slate-500 mt-1">Aktivitas laporan terakhir</p>
                         </div>
 
                         <a href="{{ route('pembimbing.laporan.index') }}"
@@ -757,7 +757,7 @@
 
                                 <div class="min-w-0 flex-1">
                                     <h4 class="text-sm font-semibold text-slate-800 truncate">
-                                        {{ $laporan->judul ?? 'Laporan PKL' }}
+                                        {{ $laporan->judul ?? 'Laporan Harian' }}
                                     </h4>
 
                                     <p class="text-sm text-slate-500 mt-1 truncate">
@@ -781,7 +781,7 @@
                                 <h4 class="mt-3 text-sm font-semibold text-slate-700">Belum ada laporan</h4>
 
                                 <p class="text-xs text-slate-500 mt-1">
-                                    Laporan dari tester bimbingan kamu akan tampil di sini.
+                                    Laporan dari tester di tim kamu akan tampil di sini.
                                 </p>
                             </div>
                         @endforelse
@@ -836,7 +836,22 @@
                                             ->take(2)
                                             ->map(fn (string $bagian): string => \Illuminate\Support\Str::substr($bagian, 0, 1))
                                             ->implode('');
+                                        $ordersOngoing = collect($programmerOrders[$programmer->id] ?? []);
                                     @endphp
+
+                                    <div x-data="{
+                                        open: false,
+                                        cari: '',
+                                        cocok(haystack) {
+                                            const kata = this.cari.trim().toLowerCase();
+
+                                            return kata === '' || haystack.includes(kata);
+                                        },
+                                        hasilKosong() {
+                                            return [...this.$refs.daftar.querySelectorAll('[data-cari]')]
+                                                .every((baris) => !this.cocok(baris.dataset.cari));
+                                        },
+                                    }">
 
                                     <div class="flex items-center gap-3">
 
@@ -855,9 +870,96 @@
                                             </div>
                                         </div>
 
-                                        <span class="text-sm font-medium text-slate-700 shrink-0 whitespace-nowrap {{ $ongoing > 0 ? '' : 'text-slate-400' }}">
-                                            {{ $ongoing }} Order
-                                        </span>
+                                        @if ($ongoing > 0)
+                                            <button type="button" @click="open = true"
+                                                title="Pilih order ongoing {{ $programmer->name }}"
+                                                class="text-sm font-medium text-slate-700 shrink-0 whitespace-nowrap rounded hover:text-blue-600 hover:underline">
+                                                {{ $ongoing }} Order
+                                            </button>
+                                        @else
+                                            <span class="text-sm font-medium text-slate-400 shrink-0 whitespace-nowrap">
+                                                0 Order
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if ($ongoing > 0)
+                                        <div x-show="open" x-cloak
+                                            @keydown.escape.window="open = false"
+                                            class="fixed inset-0 z-50 flex items-center justify-center p-4">
+
+                                            <div class="fixed inset-0 bg-slate-900/50" @click="open = false"></div>
+
+                                            <div class="relative mx-auto w-full max-w-lg max-h-[85vh] bg-white rounded-2xl shadow-xl flex flex-col overflow-hidden">
+
+                                                <div class="shrink-0 flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200">
+                                                    <div>
+                                                        <h4 class="text-base font-bold text-slate-900">
+                                                            Order Ongoing - {{ $programmer->name }}
+                                                        </h4>
+                                                        <p class="text-xs text-slate-500 mt-1">
+                                                            {{ $ongoing }} order sedang dikerjakan &middot; pilih untuk buka detail
+                                                        </p>
+                                                    </div>
+
+                                                    <button type="button" @click="open = false"
+                                                        class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center">
+                                                        <i class="fa-solid fa-xmark"></i>
+                                                    </button>
+                                                </div>
+
+                                                <div class="shrink-0 px-5 py-3 border-b border-slate-200">
+                                                    <input type="search" x-model="cari"
+                                                        aria-label="Cari order"
+                                                        placeholder="Cari no order, modul, atau feature..."
+                                                        class="w-full h-9 rounded-lg border border-slate-300 px-3 text-xs text-slate-700 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500">
+                                                </div>
+
+                                                <div x-ref="daftar"
+                                                    class="riwayat-scrollbar flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-slate-100">
+
+                                                    @foreach ($ordersOngoing as $ongoingOrder)
+                                                        <a href="{{ route('pembimbing.orders.show', $ongoingOrder['id']) }}"
+                                                            data-cari="{{ \Illuminate\Support\Str::lower($ongoingOrder['no_order'].' '.$ongoingOrder['modul'].' '.$ongoingOrder['feature']) }}"
+                                                            x-show="cocok($el.dataset.cari)"
+                                                            class="flex items-start gap-3 px-5 py-3 hover:bg-slate-50">
+
+                                                            <div class="flex-1 min-w-0">
+                                                                <p class="text-sm font-semibold text-slate-800">
+                                                                    {{ $ongoingOrder['no_order'] }}
+                                                                </p>
+                                                                <p class="text-xs text-slate-500 mt-0.5 truncate">
+                                                                    {{ $ongoingOrder['modul'] }} &middot; {{ $ongoingOrder['feature'] }}
+                                                                </p>
+                                                            </div>
+
+                                                            <span
+                                                                class="shrink-0 text-[11px] font-semibold px-2 py-1 rounded-full bg-blue-50 text-blue-700">
+                                                                {{ $ongoingOrder['diperbarui'] }}
+                                                            </span>
+
+                                                        </a>
+                                                    @endforeach
+
+                                                    <p x-show="hasilKosong()" x-cloak
+                                                        class="px-5 py-6 text-center text-sm text-slate-500">
+                                                        Order tidak ditemukan.
+                                                    </p>
+
+                                                </div>
+
+                                                <div class="shrink-0 px-5 py-3 border-t border-slate-200 text-right">
+                                                    <button type="button" @click="open = false"
+                                                        class="h-8 rounded-lg bg-slate-100 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-200">
+                                                        Tutup
+                                                    </button>
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+                                    @endif
+
                                     </div>
                                 @endforeach
                             </div>
@@ -990,7 +1092,6 @@
                                     @if ($punyaPush)
 
                                         <div x-show="open" x-cloak
-                                            x-effect="document.body.classList.toggle('overflow-hidden', open)"
                                             @keydown.escape.window="open = false"
                                             class="fixed inset-0 z-50 flex items-center justify-center p-4">
 
@@ -1091,7 +1192,7 @@
                 <p
                     class="text-xs text-slate-400">
 
-                    Sistem Informasi Laporan PKL • 2026
+                    MIU Order App • 2026
 
                 </p>
 
@@ -1194,6 +1295,7 @@
 </script>
 
 
+    @include('components.notification-modal')
 </body>
 
 </html>

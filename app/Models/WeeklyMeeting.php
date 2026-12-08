@@ -186,9 +186,12 @@ class WeeklyMeeting extends Model
                     $previous->actual_end,
                 );
 
-            $meetingStatus = $previousStatus
-                ?? $previous?->status
-                ?? Order::WEEKLY_NOT_DISCUSSED;
+            // Order Done QC / Done – To Live selalu berstatus meeting Done.
+            $meetingStatus = $order->weeklyStatusIsLocked()
+                ? Order::WEEKLY_DONE
+                : ($previousStatus
+                    ?? $previous?->status
+                    ?? Order::WEEKLY_NOT_DISCUSSED);
 
             // Status meeting Done berarti order sudah selesai dibahas.
             if ($meetingStatus === Order::WEEKLY_DONE) {
@@ -225,10 +228,15 @@ class WeeklyMeeting extends Model
 
     /**
      * Ubah status satu order pada agenda ini.
+     *
+     * $manual dipakai halaman detail order: status yang dipilih PM disimpan
+     * apa adanya tanpa dihitung ulang dari tanggal agenda, sehingga pilihan
+     * On Progress tidak kembali menjadi Overdue. Halaman Weekly Meeting tetap
+     * memakai validasi tanggal seperti biasa.
      */
-    public function markOrder(Order $order, string $status): void
+    public function markOrder(Order $order, string $status, bool $manual = false): void
     {
-        $this->updateOrder($order, ['status' => $status]);
+        $this->updateOrder($order, ['status' => $status], $manual);
     }
 
     /**
@@ -236,9 +244,26 @@ class WeeklyMeeting extends Model
      *
      * @param  array{status?: string, start_date?: ?string, target_end?: ?string, actual_end?: ?string}  $attributes
      */
-    public function updateOrder(Order $order, array $attributes): void
+    public function updateOrder(Order $order, array $attributes, bool $manual = false): void
     {
+        // Done QC / Done – To Live mengunci status meeting ke Done, sekalipun
+        // PM mengirim status atau tanggal lain dari form agenda.
+        if ($order->weeklyStatusIsLocked()) {
+            $attributes['status'] = Order::WEEKLY_DONE;
+        }
+
         $this->orders()->updateExistingPivot($order->id, $attributes);
+
+        // Perubahan manual dari detail order tidak melewati validasi tanggal.
+        if ($manual) {
+            if (isset($attributes['status'])) {
+                $order->update([
+                    'weekly_meeting_status' => $attributes['status'],
+                ]);
+            }
+
+            return;
+        }
 
         // Status order mengikuti hasil validasi tanggal pada agenda ini supaya
         // tabel Bug / Request tidak berbeda dengan tabel agenda.
@@ -249,7 +274,7 @@ class WeeklyMeeting extends Model
 
         if ($pivot !== null) {
             $order->update([
-                'weekly_meeting_status' => $pivot->effectiveStatus(),
+                'weekly_meeting_status' => $pivot->effectiveStatus($order->status),
             ]);
         }
     }

@@ -58,6 +58,22 @@ class DashboardController extends Controller
         $totalOngoingOrders = (int) $programmerWorkload->sum('ongoing_orders_count');
         $maxOngoingOrders = (int) $programmerWorkload->max('ongoing_orders_count');
 
+        // Rincian order Ongoing per programmer, dipakai modal di dashboard agar
+        // PM bisa langsung memilih order yang ingin dibuka detailnya.
+        $programmerOrders = Order::query()
+            ->whereIn('assigned_programmer_id', $programmerWorkload->pluck('id'))
+            ->where('status', Order::STATUS_ONGOING)
+            ->latest('updated_at')
+            ->get(['id', 'assigned_programmer_id', 'no_order', 'modul', 'feature', 'updated_at'])
+            ->groupBy('assigned_programmer_id')
+            ->map(fn ($orders) => $orders->map(fn (Order $order): array => [
+                'id' => $order->id,
+                'no_order' => $order->no_order,
+                'modul' => $order->modul,
+                'feature' => $order->feature,
+                'diperbarui' => $order->updated_at?->translatedFormat('d M Y') ?? '-',
+            ])->values()->all());
+
         // Aktivitas push: setiap programmer yang mengubah status order menjadi
         // Done Commit & Push meninggalkan satu baris OrderProgressLog. Satu
         // order dihitung satu push per tanggal, walau statusnya di-push lebih
@@ -109,6 +125,7 @@ class DashboardController extends Controller
             'programmerWorkload',
             'totalOngoingOrders',
             'maxOngoingOrders',
+            'programmerOrders',
             'programmerPush',
             'totalPushHariIni',
             'labelTanggalPush',
