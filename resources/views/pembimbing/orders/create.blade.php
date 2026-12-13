@@ -312,34 +312,12 @@
                     {{ $order ? 'Kembali' : 'Batal' }}
                 </a>
 
-                @if (! $order && $testing)
-                    {{-- Approve / Tolak baru bisa dilakukan setelah PM meninjau order di form ini. --}}
-                    <button type="submit" form="form-tolak-temuan"
-                        class="px-4 py-2.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-sm font-semibold hover:bg-red-100">
-                        Tolak
-                    </button>
-
-                    <button type="submit"
-                        class="px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
-                        Approve
-                    </button>
-                @else
-                    <button type="submit"
-                        class="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
-                        {{ $order ? 'Simpan Perubahan' : 'Simpan Order' }}
-                    </button>
-                @endif
+                <button type="submit"
+                    class="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
+                    {{ $order ? 'Simpan Perubahan' : 'Simpan Order' }}
+                </button>
             </div>
         </form>
-
-        @if (! $order && $testing)
-            {{-- Form tolak temuan, di luar form order agar tidak bersarang. --}}
-            <form id="form-tolak-temuan" action="{{ route('pembimbing.temuan.reject', $testing) }}" method="POST" hidden
-                data-confirm="Tolak temuan ini? Order tidak akan dibuat." data-confirm-title="Konfirmasi Tolak"
-                data-confirm-button="Ya, Tolak">
-                @csrf
-            </form>
-        @endif
 
         {{-- Form tambah modul baru, di luar form order. --}}
         <form id="form-tambah-modul" action="{{ route('pembimbing.modul.store') }}" method="POST" hidden>

@@ -240,21 +240,29 @@ test('tester pelapor dapat membuka order dan forum, tester lain tidak', function
         ->assertForbidden();
 });
 
-test('PM melihat order temuan lalu approve dengan membuat order bernomor otomatis', function () {
+test('PM dapat approve temuan lalu membuat order dengan nomor otomatis', function () {
     $pm = User::factory()->pembimbing()->create();
     $siswa = User::factory()->create();
     $company = TestingCompany::factory()->create(['singkatan' => 'MIU']);
     $testing = buatTemuan($siswa, $company);
 
-    // PM harus meninjau detail order dulu; temuan belum berubah status.
+    // Approval dilakukan dari daftar temuan, bukan dari dalam form order.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.temuan.index'))
+        ->assertOk()
+        ->assertSee('Approve')
+        ->assertSee('Tolak');
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.temuan.approve', $testing))
+        ->assertRedirect(route('pembimbing.orders.create', ['testing' => $testing->id]));
+
+    expect($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_APPROVED);
+
     $this->actingAs($pm)
         ->get(route('pembimbing.orders.create', ['testing' => $testing->id]))
         ->assertOk()
-        ->assertSee('Approve')
-        ->assertSee('Tolak')
         ->assertSee('Tombol submit tidak merespons.');
-
-    expect($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_PENDING);
 
     $this->actingAs($pm)
         ->post(route('pembimbing.orders.store'), [

@@ -185,17 +185,33 @@
                                                 Buka Kembali
                                             </button>
                                         </form>
-                                    @elseif ($testing->approval_status === 'disetujui')
-                                        <a href="{{ route('pembimbing.orders.create', ['testing' => $testing->id]) }}"
-                                            class="inline-flex px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[10px] font-semibold hover:bg-blue-700 whitespace-nowrap">
-                                            Lanjutkan Order
-                                        </a>
                                     @else
-                                        {{-- PM harus melihat detail order dulu sebelum approve / tolak. --}}
-                                        <a href="{{ route('pembimbing.orders.create', ['testing' => $testing->id]) }}"
-                                            class="inline-flex px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[10px] font-semibold hover:bg-slate-900 whitespace-nowrap">
-                                            Lihat Order
-                                        </a>
+                                        <div class="flex items-center gap-1.5">
+                                            @if ($testing->approval_status === 'disetujui')
+                                                <a href="{{ route('pembimbing.orders.create', ['testing' => $testing->id]) }}"
+                                                    class="inline-flex px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[10px] font-semibold hover:bg-blue-700 whitespace-nowrap">
+                                                    Lanjutkan Order
+                                                </a>
+                                            @else
+                                                <form action="{{ route('pembimbing.temuan.approve', $testing) }}" method="POST">
+                                                    @csrf
+                                                    <button type="submit"
+                                                        class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-semibold hover:bg-emerald-700 whitespace-nowrap">
+                                                        Approve
+                                                    </button>
+                                                </form>
+
+                                                <form action="{{ route('pembimbing.temuan.reject', $testing) }}" method="POST"
+                                                    data-confirm="Tolak temuan ini?" data-confirm-title="Tolak Temuan?"
+                                                    data-confirm-ok="Ya, Tolak">
+                                                    @csrf
+                                                    <button type="submit"
+                                                        class="px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-[10px] font-semibold hover:bg-red-100 whitespace-nowrap">
+                                                        Tolak
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
                                     @endif
                                 </td>
                             </tr>
