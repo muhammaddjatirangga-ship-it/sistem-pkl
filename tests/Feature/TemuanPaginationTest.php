@@ -39,8 +39,8 @@ test('tabel temuan tester menampilkan lima data per halaman secara default', fun
     $this->actingAs($pm)
         ->get($url)
         ->assertOk()
-        ->assertSee('name="show"', false)
-        ->assertSee('form="temuan-filter"', false)
+        // Dropdown show ada di dalam form filter temuan.
+        ->assertSeeInOrder(['id="temuan-filter"', 'name="show"'])
         ->assertSee('Modul 11')
         ->assertDontSee('Modul 06');
 

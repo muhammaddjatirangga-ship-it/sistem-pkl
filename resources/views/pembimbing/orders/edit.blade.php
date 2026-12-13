@@ -13,6 +13,16 @@
 @endpush
 
 @section('content')
+    @php
+        $companyOptions = $companies->mapWithKeys(fn ($company) => [
+            $company->id => $company->nama_pt.' ('.strtoupper($company->singkatan).')',
+        ])->all();
+
+        $programmerOptions = $programmers->mapWithKeys(fn ($programmer) => [
+            $programmer->id => $programmer->name,
+        ])->all();
+    @endphp
+
     <div class="max-w-3xl mx-auto">
         <div class="mb-4">
             <a href="{{ route('pembimbing.orders.show', $order) }}"
@@ -36,47 +46,14 @@
             @method('PUT')
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label for="testing_company_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Perusahaan
-                    </label>
+                <x-searchable-select name="testing_company_id" label="Perusahaan" :options="$companyOptions"
+                    :selected="old('testing_company_id', $order->testing_company_id)"
+                    placeholder="Pilih PT" search-placeholder="Cari perusahaan..." required
+                    required-message="Perusahaan wajib dipilih." />
 
-                    <select id="testing_company_id" name="testing_company_id" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
-                        <option value="">Pilih PT</option>
-                        @foreach ($companies as $company)
-                            <option value="{{ $company->id }}"
-                                {{ (string) old('testing_company_id', $order->testing_company_id) === (string) $company->id ? 'selected' : '' }}>
-                                {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
-                            </option>
-                        @endforeach
-                    </select>
-
-                    @error('testing_company_id')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="assigned_programmer_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Assign Programmer
-                    </label>
-
-                    <select id="assigned_programmer_id" name="assigned_programmer_id"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
-                        <option value="">Belum di-assign</option>
-                        @foreach ($programmers as $programmer)
-                            <option value="{{ $programmer->id }}"
-                                {{ (string) old('assigned_programmer_id', $order->assigned_programmer_id) === (string) $programmer->id ? 'selected' : '' }}>
-                                {{ $programmer->name }}
-                            </option>
-                        @endforeach
-                    </select>
-
-                    @error('assigned_programmer_id')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+                <x-searchable-select name="assigned_programmer_id" label="Assign Programmer" :options="$programmerOptions"
+                    :selected="old('assigned_programmer_id', $order->assigned_programmer_id)"
+                    placeholder="Belum di-assign" search-placeholder="Cari programmer..." />
 
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -251,7 +228,9 @@
 
                 {{-- BUKTI & NAMA PM: posisi sama seperti form tester. --}}
                 {{-- Order dari temuan: bukti yang diedit adalah foto milik tester. --}}
-                @php($buktiLama = $testing ? $testing->bukti : $order->bukti)
+                @php
+                    $buktiLama = $testing ? $testing->bukti : $order->bukti;
+                @endphp
 
                 <div class="md:col-span-2">
                     <label for="bukti" class="block text-sm font-semibold text-slate-700 mb-1.5">
@@ -271,9 +250,27 @@
                     </p>
 
                     @if ($buktiLama)
+                        @php
+                            // Catatan yang menyertai bukti lama order / temuan ini.
+                            $buktiLamaNotes = collect([
+                                [
+                                    'label' => $testing ? 'Penjelasan Temuan' : 'Penjelasan Order',
+                                    'meta' => $testing ? $testing->tester_name : $order->no_order,
+                                    'body' => $testing ? $testing->laporan_testing : $order->laporan_testing,
+                                ],
+                            ])->merge(($testing ? $testing->comments : collect())->map(fn ($comment) => [
+                                'label' => 'Catatan PM',
+                                'meta' => ($comment->user->name ?? 'Pengguna')
+                                    .' · '.$comment->created_at->format('d/m/Y H:i'),
+                                'body' => $comment->catatan,
+                            ]))->filter(fn ($note) => filled($note['body']))->values();
+                        @endphp
+
                         <div class="mt-2">
                             <button type="button"
                                 data-evidence-url="{{ asset('storage/'.$buktiLama) }}"
+                                data-evidence-title="{{ $testing ? 'Bukti Tester' : 'Bukti Order' }} {{ $order->no_order }}"
+                                data-evidence-notes="{{ $buktiLamaNotes->toJson() }}"
                                 class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
                                 Lihat Bukti
                             </button>

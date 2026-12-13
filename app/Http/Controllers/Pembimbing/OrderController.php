@@ -296,20 +296,29 @@ class OrderController extends Controller
             }
         }
 
-        $previousProgrammerId = $order->assigned_programmer_id;
+        $order->fill([
+            'testing_company_id' => $validated['testing_company_id'],
+            'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
+            'modul' => $validated['modul'],
+            'feature' => $validated['feature'],
+            'laporan_testing' => $validated['laporan_testing'],
+            'level' => $validated['level'],
+            'priority' => $validated['priority'],
+            'deadline' => $validated['deadline'] ?? null,
+        ]);
 
-        DB::transaction(function () use ($order, $validated, $bukti, $previousProgrammerId): void {
-            $order->update([
-                'testing_company_id' => $validated['testing_company_id'],
-                'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
-                'modul' => $validated['modul'],
-                'feature' => $validated['feature'],
-                'laporan_testing' => $validated['laporan_testing'],
-                'bukti' => $bukti,
-                'level' => $validated['level'],
-                'priority' => $validated['priority'],
-                'deadline' => $validated['deadline'] ?? null,
-            ]);
+        $hasNewBukti = $request->hasFile('bukti');
+
+        if (! $hasNewBukti && ! $order->isDirty()) {
+            return back();
+        }
+
+        $order->bukti = $bukti;
+
+        $previousProgrammerId = $order->getOriginal('assigned_programmer_id');
+
+        DB::transaction(function () use ($order, $previousProgrammerId): void {
+            $order->save();
 
             // Agenda mengikuti programmer yang bertanggung jawab sekarang.
             $order->reassignWeeklyMeetings($previousProgrammerId);

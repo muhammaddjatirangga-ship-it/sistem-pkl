@@ -132,33 +132,6 @@
                 </div>
 
 
-                {{-- NOTIFIKASI BERHASIL --}}
-                @if (session('success'))
-                    <div
-                        class="mb-4 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
-                        {{ session('success') }}
-                    </div>
-                @endif
-
-                {{-- NOTIFIKASI ERROR --}}
-                @if (session('error'))
-                    <div class="mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                        {{ session('error') }}
-                    </div>
-                @endif
-
-                {{-- NOTIFIKASI VALIDASI --}}
-                @if ($errors->any())
-                    <div class="mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                        <p class="font-semibold mb-1">Terjadi kesalahan:</p>
-                        <ul class="list-disc pl-5 space-y-1">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
                 {{-- FILTER JENIS DATA: BUG / REQUEST --}}
                 <x-jenis-filter active="bug" />
 
@@ -355,6 +328,14 @@
 
                                                         <button type="button"
                                                             data-evidence-url="{{ $buktiUrl }}"
+                                                            data-evidence-title="Bukti {{ $testing->modul }}"
+                                                            data-evidence-notes="{{ json_encode(array_values(array_filter([
+                                                                [
+                                                                    'label' => 'Penjelasan Temuan',
+                                                                    'meta' => $testing->tester_name ?: 'Tester',
+                                                                    'body' => $testing->laporan_testing,
+                                                                ],
+                                                            ], fn ($note) => filled($note['body'])))) }}"
                                                             class="js-view-evidence text-[11px] font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">
                                                             Lihat Bukti
                                                         </button>
@@ -521,7 +502,9 @@
         }
     </script>
 
-<x-confirm-modal />
+<
+
+    @include('components.notification-modal')
 </body>
 
 </html>

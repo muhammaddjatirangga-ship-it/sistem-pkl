@@ -26,7 +26,8 @@
         .sp-select { min-width: 140px; padding: 0 26px 0 9px; cursor: pointer; -webkit-appearance: none; -moz-appearance: none; appearance: none;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
             background-repeat: no-repeat; background-position: right 8px center; background-size: 11px; }
-        .sp-input:focus, .sp-select:focus { border-color: #1769e0; box-shadow: 0 0 0 3px rgba(23, 105, 224, .15); }
+        .sp-date { height: 28px; padding: 0 8px; font-family: inherit; font-size: 12px; color: #1f2937; background: #fff; border: 1px solid #d9dde3; border-radius: 6px; outline: none; transition: border-color .15s, box-shadow .15s; }
+        .sp-input:focus, .sp-select:focus, .sp-date:focus { border-color: #1769e0; box-shadow: 0 0 0 3px rgba(23, 105, 224, .15); }
         .sp-show { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
         .sp-show .sp-select { min-width: 64px; }
         .sp-gobtn { height: 28px; padding: 0 14px; border: 0; border-radius: 6px; background: #1e3a5f; color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: background .15s; }
@@ -43,6 +44,8 @@
         .sp-ptbtn-del:disabled:hover { background: #fef2f2; }
         .sp-reset { font-size: 11.5px; color: #1769e0; text-decoration: none; }
         .sp-reset:hover { text-decoration: underline; }
+        .sp-resetbtn { display: inline-flex; align-items: center; height: 28px; padding: 0 14px; border: 0; border-radius: 6px; background: #1769e0; color: #fff; font-size: 11.5px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .15s; }
+        .sp-resetbtn:hover { background: #0f55bd; }
 
         /* ---------- alert ---------- */
         .sp-alert { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 8px 12px; border-radius: 8px; background: #ecfdf5; border: 1px solid #bbf7d0; color: #15803d; font-size: 12px; }

@@ -232,19 +232,25 @@ class WeeklyMeetingController extends Controller
             'status.in' => 'Status weekly meeting tidak valid.',
         ]);
 
-        $terdaftar = $weeklyMeeting->orders()
+        $orderAgenda = $weeklyMeeting->orders()
             ->where('orders.id', $order->id)
-            ->exists();
+            ->first();
 
-        abort_unless($terdaftar, 404);
+        abort_unless($orderAgenda, 404);
+
+        $redirect = redirect()->route('pembimbing.weekly.index', [
+            'tanggal' => $weeklyMeeting->agenda_date->toDateString(),
+            'programmer' => $weeklyMeeting->programmer_id,
+        ]);
+
+        // Status yang sama tidak perlu disimpan ulang agar tidak muncul sukses palsu.
+        if ((string) $orderAgenda->pivot->status === (string) $validated['status']) {
+            return $redirect;
+        }
 
         $weeklyMeeting->markOrder($order, $validated['status']);
 
-        return redirect()
-            ->route('pembimbing.weekly.index', [
-                'tanggal' => $weeklyMeeting->agenda_date->toDateString(),
-                'programmer' => $weeklyMeeting->programmer_id,
-            ])
+        return $redirect
             ->with('success', 'Status weekly meeting diubah menjadi '.Order::weeklyStatusLabelFor($validated['status']).'.');
     }
 }

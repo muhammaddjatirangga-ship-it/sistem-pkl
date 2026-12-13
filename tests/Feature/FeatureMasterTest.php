@@ -185,7 +185,7 @@ test('PM dapat menghapus data feature', function () {
         ->assertSee(route('pembimbing.features.destroy', $feature), false)
         ->assertSee('Hapus Data')
         ->assertSee('data-confirm="Hapus feature ini?"', false)
-        ->assertSee('id="confirm-modal"', false)
+        ->assertSee('id="notify-title"', false)
         ->assertDontSee('return confirm(', false);
 
     $this->actingAs($pm)

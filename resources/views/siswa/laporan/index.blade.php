@@ -463,107 +463,6 @@
             <section class="p-4 sm:p-5">
 
 
-                {{-- =====================================================
-     TOAST NOTIFICATION
-====================================================== --}}
-
-                @if (session('success'))
-                    <div id="success-toast"
-                        class="fixed top-6 right-6 z-[9999] w-[calc(100%-2rem)] sm:w-auto sm:min-w-[360px] max-w-md">
-
-                        <div
-                            class="flex items-start gap-3 px-5 py-4 rounded-2xl bg-white border border-emerald-200 shadow-xl shadow-slate-900/10">
-
-                            {{-- ICON --}}
-                            <div
-                                class="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-600" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-
-                                </svg>
-
-                            </div>
-
-
-                            {{-- TEXT --}}
-                            <div class="flex-1 min-w-0">
-
-                                <p class="text-sm font-bold text-slate-800">
-                                    Berhasil!
-                                </p>
-
-                                <p class="text-sm text-slate-500 mt-0.5 leading-relaxed">
-                                    {{ session('success') }}
-                                </p>
-
-                            </div>
-
-
-                            {{-- CLOSE --}}
-                            <button type="button" onclick="closeSuccessToast()"
-                                class="flex-shrink-0 text-slate-400 hover:text-slate-600 transition">
-
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-
-                                </svg>
-
-                            </button>
-
-                        </div>
-
-
-                        {{-- PROGRESS BAR --}}
-                        <div class="mt-[-4px] mx-4 h-1 bg-emerald-100 rounded-b-full overflow-hidden">
-
-                            <div id="success-progress" class="h-full bg-emerald-500 rounded-full"
-                                style="width: 100%; transition: width 4s linear;">
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <script>
-                        function closeSuccessToast() {
-                            const toast = document.getElementById('success-toast');
-
-                            if (toast) {
-                                toast.style.opacity = '0';
-                                toast.style.transform = 'translateX(20px)';
-                                toast.style.transition = 'all 0.3s ease';
-
-                                setTimeout(() => {
-                                    toast.remove();
-                                }, 300);
-                            }
-                        }
-
-                        document.addEventListener('DOMContentLoaded', function() {
-
-                            const progress = document.getElementById('success-progress');
-
-                            if (progress) {
-                                setTimeout(() => {
-                                    progress.style.width = '0%';
-                                }, 100);
-                            }
-
-                            setTimeout(() => {
-                                closeSuccessToast();
-                            }, 4000);
-
-                        });
-                    </script>
-                @endif
-
-
                 {{-- HERO --}}
                 <div
                     class="relative overflow-hidden mb-3 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
@@ -1142,6 +1041,8 @@
 
     </div>
 
+
+    @include('components.notification-modal')
 </body>
 
 </html>

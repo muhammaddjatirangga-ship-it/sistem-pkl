@@ -363,23 +363,24 @@ class TestingController extends Controller
             ],
         ]);
 
+        unset($validated['bukti']);
+
+        $testing->fill($validated);
+
         if ($request->hasFile('bukti')) {
             if ($testing->bukti) {
                 Storage::disk('public')->delete($testing->bukti);
             }
 
-            $validated['bukti'] = $request->file('bukti')
+            $testing->bukti = $request->file('bukti')
                 ->store('bukti-testing', 'public');
         }
 
-        // Jangan izinkan form Tester mengubah status progress.
-        unset(
-            $validated['tester_name'],
-            $validated['date_found'],
-            $validated['in_progress']
-        );
+        if (! $testing->isDirty()) {
+            return back();
+        }
 
-        $testing->update($validated);
+        $testing->save();
 
         return redirect()
             ->route('siswa.testing.index', [

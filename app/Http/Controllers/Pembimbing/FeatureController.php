@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pembimbing;
 
 use App\Http\Controllers\Controller;
 use App\Models\Feature;
+use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -90,12 +91,19 @@ class FeatureController extends Controller
         $namaLama = $feature->nama;
         $namaBaru = $validated['nama'];
 
+        $feature->fill($validated);
+
+        if (! $feature->isDirty()) {
+            return back();
+        }
+
         DB::transaction(function () use ($feature, $namaLama, $namaBaru) {
             if ($namaLama !== $namaBaru) {
-                $feature->orders()->update(['feature' => $namaBaru]);
+                // Pakai nama lama sebagai kunci: nama feature sudah di-fill nilai baru.
+                Order::where('feature', $namaLama)->update(['feature' => $namaBaru]);
             }
 
-            $feature->update(['nama' => $namaBaru]);
+            $feature->save();
         });
 
         return back()->with('success', 'Feature berhasil diperbarui.');

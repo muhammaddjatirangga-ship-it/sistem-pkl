@@ -240,22 +240,21 @@ test('tester pelapor dapat membuka order dan forum, tester lain tidak', function
         ->assertForbidden();
 });
 
-test('PM dapat approve temuan lalu membuat order dengan nomor otomatis', function () {
+test('PM melihat order temuan lalu approve dengan membuat order bernomor otomatis', function () {
     $pm = User::factory()->pembimbing()->create();
     $siswa = User::factory()->create();
     $company = TestingCompany::factory()->create(['singkatan' => 'MIU']);
     $testing = buatTemuan($siswa, $company);
 
-    $this->actingAs($pm)
-        ->post(route('pembimbing.temuan.approve', $testing))
-        ->assertRedirect(route('pembimbing.orders.create', ['testing' => $testing->id]));
-
-    expect($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_APPROVED);
-
+    // PM harus meninjau detail order dulu; temuan belum berubah status.
     $this->actingAs($pm)
         ->get(route('pembimbing.orders.create', ['testing' => $testing->id]))
         ->assertOk()
+        ->assertSee('Approve')
+        ->assertSee('Tolak')
         ->assertSee('Tombol submit tidak merespons.');
+
+    expect($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_PENDING);
 
     $this->actingAs($pm)
         ->post(route('pembimbing.orders.store'), [
@@ -275,7 +274,8 @@ test('PM dapat approve temuan lalu membuat order dengan nomor otomatis', functio
 
     expect($order->no_order)->toBe('MIU-PKL-1')
         ->and($order->testing_id)->toBe($testing->id)
-        ->and($order->status)->toBe(Order::STATUS_ONGOING);
+        ->and($order->status)->toBe(Order::STATUS_ONGOING)
+        ->and($testing->fresh()->approval_status)->toBe(Testing::APPROVAL_APPROVED);
 });
 
 test('tombol Lihat Order di halaman temuan membuka form order berisi data order', function () {

@@ -156,7 +156,13 @@ class SaranPerbaikanController extends Controller
             $data['status'] = 'menunggu_review';
         }
 
-        $saran->update($data);
+        $saran->fill($data);
+
+        if (! $saran->isDirty()) {
+            return back();
+        }
+
+        $saran->save();
 
         return redirect()
             ->route('siswa.testing.index', ['jenis' => 'saran'])

@@ -891,6 +891,8 @@
 
     </div>
 
+
+    @include('components.notification-modal')
 </body>
 
 </html>

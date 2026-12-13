@@ -19,6 +19,12 @@
 <body class="bg-slate-100 text-slate-800 antialiased">
 
     <main class="p-4 sm:p-6">
+        @php
+            $companyOptions = $companies->mapWithKeys(fn ($company) => [
+                $company->id => $company->nama_pt.' ('.strtoupper($company->singkatan).')',
+            ])->all();
+        @endphp
+
         <div class="max-w-4xl mx-auto">
 
             <div class="mb-4">
@@ -31,12 +37,6 @@
                 </p>
             </div>
 
-            @if (session('success'))
-                <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                    {{ session('success') }}
-                </div>
-            @endif
-
             <form id="form-buat-testing" action="{{ route('siswa.testing.store') }}" method="POST"
                 enctype="multipart/form-data"
                 class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-5">
@@ -45,27 +45,10 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                     {{-- PERUSAHAAN --}}
-                    <div>
-                        <label for="testing_company_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Perusahaan
-                        </label>
-
-                        <select name="testing_company_id" id="testing_company_id" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
-                            <option value="">Pilih PT</option>
-
-                            @foreach ($companies as $company)
-                                <option value="{{ $company->id }}"
-                                    {{ (string) old('testing_company_id', $selectedCompanyId ?? request('company')) === (string) $company->id ? 'selected' : '' }}>
-                                    {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
-                                </option>
-                            @endforeach
-                        </select>
-
-                        @error('testing_company_id')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    <x-searchable-select name="testing_company_id" label="Perusahaan" :options="$companyOptions"
+                        :selected="old('testing_company_id', $selectedCompanyId ?? request('company'))"
+                        placeholder="Pilih PT" search-placeholder="Cari perusahaan..." required
+                        required-message="Perusahaan wajib dipilih." />
 
                     {{-- MODUL --}}
                     <div>
@@ -421,7 +404,9 @@
         });
     </script>
 
-<x-confirm-modal />
+<
+
+    @include('components.notification-modal')
 </body>
 
 </html>

@@ -10,9 +10,9 @@
 
                 <div class="flex shrink-0 items-center justify-between px-5 py-4 border-b border-slate-200">
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900">Bukti Bug / Request</h3>
-                        <p class="text-xs text-slate-500 mt-1">
-                            Preview gambar atau video pendukung.
+                        <h3 class="text-lg font-bold text-slate-900">Bukti &amp; Catatan Terkait</h3>
+                        <p id="evidenceContextLabel" class="text-xs text-slate-500 mt-1">
+                            Preview gambar atau video beserta catatan / komentar terkait.
                         </p>
                     </div>
 
@@ -51,20 +51,35 @@
                     </div>
                 </div>
 
-                <div id="evidenceImageStage"
-                    class="flex-1 min-h-0 p-4 sm:p-6 bg-slate-50 flex items-center justify-center overflow-hidden touch-none">
+                <div class="flex-1 min-h-0 flex flex-col lg:flex-row">
+                    <div id="evidenceImageStage"
+                        class="flex-1 min-h-0 p-4 sm:p-6 bg-slate-50 flex items-center justify-center overflow-hidden touch-none">
 
-                    <img id="evidenceImage" src="" alt="Bukti Bug / Request"
-                        class="hidden max-w-full max-h-full object-contain rounded-xl select-none will-change-transform cursor-zoom-in">
+                        <img id="evidenceImage" src="" alt="Bukti Bug / Request"
+                            class="hidden max-w-full max-h-full object-contain rounded-xl select-none will-change-transform cursor-zoom-in">
 
-                    <video id="evidenceVideo" controls class="hidden max-w-full max-h-full rounded-xl">
-                        <source id="evidenceVideoSource" src="">
-                        Browser Anda tidak mendukung video.
-                    </video>
+                        <video id="evidenceVideo" controls class="hidden max-w-full max-h-full rounded-xl">
+                            <source id="evidenceVideoSource" src="">
+                            Browser Anda tidak mendukung video.
+                        </video>
 
-                    <p id="evidenceUnsupported" class="hidden text-sm text-slate-500">
-                        Format bukti tidak dapat ditampilkan. Silakan periksa file yang diunggah.
-                    </p>
+                        <p id="evidenceUnsupported" class="hidden text-sm text-slate-500">
+                            Format bukti tidak dapat ditampilkan. Silakan periksa file yang diunggah.
+                        </p>
+                    </div>
+
+                    {{-- CATATAN / KOMENTAR YANG BERKAITAN DENGAN BUKTI --}}
+                    <div id="evidenceNotesPanel"
+                        class="hidden max-h-[45%] shrink-0 flex-col overflow-hidden border-t border-slate-200 bg-white lg:max-h-none lg:w-[320px] lg:border-l lg:border-t-0">
+                        <div class="shrink-0 px-4 py-3 border-b border-slate-100">
+                            <h4 class="text-sm font-bold text-slate-900">Catatan &amp; Komentar</h4>
+                            <p id="evidenceNotesCount" class="text-[11px] text-slate-500 mt-0.5">
+                                Catatan terkait bukti ini.
+                            </p>
+                        </div>
+
+                        <div id="evidenceNotesList" class="flex-1 overflow-y-auto px-4 py-3 space-y-3"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -197,8 +212,76 @@
 
         initEvidenceZoom();
 
+        // CATATAN / KOMENTAR DI DALAM MODAL BUKTI
+        function clearEvidenceNotes() {
+            const panel = document.getElementById('evidenceNotesPanel');
+            const list = document.getElementById('evidenceNotesList');
+            const count = document.getElementById('evidenceNotesCount');
+
+            list?.replaceChildren();
+
+            panel?.classList.add('hidden');
+            panel?.classList.remove('flex');
+
+            if (count) {
+                count.textContent = 'Catatan terkait bukti ini.';
+            }
+        }
+
+        function renderEvidenceNotes(notes) {
+            const panel = document.getElementById('evidenceNotesPanel');
+            const list = document.getElementById('evidenceNotesList');
+            const count = document.getElementById('evidenceNotesCount');
+
+            const items = Array.isArray(notes)
+                ? notes.filter((note) => note && (note.body || note.meta || note.label))
+                : [];
+
+            if (!panel || !list || items.length === 0) {
+                clearEvidenceNotes();
+                return;
+            }
+
+            list.replaceChildren();
+
+            items.forEach(function(note) {
+                const card = document.createElement('div');
+                card.className = 'rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5';
+
+                if (note.label) {
+                    const label = document.createElement('p');
+                    label.className = 'text-[11px] font-bold uppercase tracking-wide text-slate-500';
+                    label.textContent = note.label;
+                    card.appendChild(label);
+                }
+
+                if (note.meta) {
+                    const meta = document.createElement('p');
+                    meta.className = 'mt-0.5 text-[10px] text-slate-400';
+                    meta.textContent = note.meta;
+                    card.appendChild(meta);
+                }
+
+                if (note.body) {
+                    const body = document.createElement('p');
+                    body.className = 'mt-1 text-sm text-slate-700 whitespace-pre-line break-words';
+                    body.textContent = note.body;
+                    card.appendChild(body);
+                }
+
+                list.appendChild(card);
+            });
+
+            if (count) {
+                count.textContent = items.length + ' catatan terkait bukti ini.';
+            }
+
+            panel.classList.remove('hidden');
+            panel.classList.add('flex');
+        }
+
         // MODAL LIHAT BUKTI
-        function openEvidenceModal(url) {
+        function openEvidenceModal(url, notes, contextLabel) {
             const modal = document.getElementById('evidenceModal');
             const image = document.getElementById('evidenceImage');
             const stage = document.getElementById('evidenceImageStage');
@@ -227,6 +310,15 @@
             video.pause();
             source.removeAttribute('src');
             video.load();
+
+            const heading = document.getElementById('evidenceContextLabel');
+
+            if (heading) {
+                heading.textContent = contextLabel ||
+                    'Preview gambar atau video beserta catatan / komentar terkait.';
+            }
+
+            renderEvidenceNotes(notes);
 
             modal.classList.remove('hidden');
             document.body.classList.add('overflow-hidden');
@@ -294,6 +386,7 @@
             zoomToolbar?.classList.add('hidden');
             zoomToolbar?.classList.remove('flex');
             resetEvidenceZoom();
+            clearEvidenceNotes();
 
             if (video) {
                 video.pause();
@@ -315,7 +408,15 @@
                     return;
                 }
 
-                openEvidenceModal(url);
+                let notes = [];
+
+                try {
+                    notes = JSON.parse(this.dataset.evidenceNotes || '[]');
+                } catch (error) {
+                    notes = [];
+                }
+
+                openEvidenceModal(url, notes, this.dataset.evidenceTitle || null);
             });
         });
 

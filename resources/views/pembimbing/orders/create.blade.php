@@ -1,6 +1,6 @@
 @extends('layouts.workflow')
 
-@section('title', $order ? 'Lihat Order' : 'Buat Order')
+@section('title', $order || $testing ? 'Lihat Order' : 'Buat Order')
 
 @php $active = 'orders'; @endphp
 
@@ -13,12 +13,22 @@
 @endpush
 
 @section('content')
+    @php
+        $companyOptions = $companies->mapWithKeys(fn ($company) => [
+            $company->id => $company->nama_pt.' ('.strtoupper($company->singkatan).')',
+        ])->all();
+
+        $programmerOptions = $programmers->mapWithKeys(fn ($programmer) => [
+            $programmer->id => $programmer->name,
+        ])->all();
+    @endphp
+
     <div class="{{ $order ? 'max-w-3xl' : 'max-w-4xl' }} mx-auto">
         <div class="mb-4">
-            <a href="{{ route('pembimbing.orders.index') }}"
-                class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke daftar order</a>
+            <a href="{{ $testing && ! $order ? route('pembimbing.temuan.index') : route('pembimbing.orders.index') }}"
+                class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke {{ $testing && ! $order ? 'daftar temuan' : 'daftar order' }}</a>
 
-            <h1 class="text-xl font-bold text-slate-900 mt-2">{{ $order ? 'Lihat Order' : 'Buat Order' }}</h1>
+            <h1 class="text-xl font-bold text-slate-900 mt-2">{{ $order || $testing ? 'Lihat Order' : 'Buat Order' }}</h1>
             @if ($order)
                 <p class="text-sm text-slate-500 mt-1">Nomor order: <strong>{{ $order->no_order }}</strong></p>
             @else
@@ -56,47 +66,14 @@
             @endif
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label for="testing_company_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Perusahaan
-                    </label>
+                <x-searchable-select name="testing_company_id" label="Perusahaan" :options="$companyOptions"
+                    :selected="old('testing_company_id', $order?->testing_company_id ?? $testing?->testing_company_id ?? '')"
+                    placeholder="Pilih PT" search-placeholder="Cari perusahaan..." required
+                    required-message="Perusahaan wajib dipilih." />
 
-                    <select id="testing_company_id" name="testing_company_id" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
-                        <option value="">Pilih PT</option>
-                        @foreach ($companies as $company)
-                            <option value="{{ $company->id }}"
-                                {{ (string) old('testing_company_id', $order?->testing_company_id ?? $testing->testing_company_id ?? '') === (string) $company->id ? 'selected' : '' }}>
-                                {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
-                            </option>
-                        @endforeach
-                    </select>
-
-                    @error('testing_company_id')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="assigned_programmer_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Assign Programmer
-                    </label>
-
-                    <select id="assigned_programmer_id" name="assigned_programmer_id"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
-                        <option value="">Belum di-assign</option>
-                        @foreach ($programmers as $programmer)
-                            <option value="{{ $programmer->id }}"
-                                {{ (string) old('assigned_programmer_id', $order?->assigned_programmer_id) === (string) $programmer->id ? 'selected' : '' }}>
-                                {{ $programmer->name }}
-                            </option>
-                        @endforeach
-                    </select>
-
-                    @error('assigned_programmer_id')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+                <x-searchable-select name="assigned_programmer_id" label="Assign Programmer" :options="$programmerOptions"
+                    :selected="old('assigned_programmer_id', $order?->assigned_programmer_id)"
+                    placeholder="Belum di-assign" search-placeholder="Cari programmer..." />
 
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -270,7 +247,9 @@
                 </div>
 
                 {{-- BUKTI & NAMA PM: posisi sama seperti form tester. --}}
-                @php($buktiLama = $testing?->bukti ?: $order?->bukti)
+                @php
+                    $buktiLama = $testing?->bukti ?: $order?->bukti;
+                @endphp
 
                 <div class="md:col-span-2">
                     <label for="bukti" class="block text-sm font-semibold text-slate-700 mb-1.5">
@@ -333,12 +312,34 @@
                     {{ $order ? 'Kembali' : 'Batal' }}
                 </a>
 
-                <button type="submit"
-                    class="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
-                    {{ $order ? 'Simpan Perubahan' : 'Simpan Order' }}
-                </button>
+                @if (! $order && $testing)
+                    {{-- Approve / Tolak baru bisa dilakukan setelah PM meninjau order di form ini. --}}
+                    <button type="submit" form="form-tolak-temuan"
+                        class="px-4 py-2.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-sm font-semibold hover:bg-red-100">
+                        Tolak
+                    </button>
+
+                    <button type="submit"
+                        class="px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+                        Approve
+                    </button>
+                @else
+                    <button type="submit"
+                        class="px-4 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
+                        {{ $order ? 'Simpan Perubahan' : 'Simpan Order' }}
+                    </button>
+                @endif
             </div>
         </form>
+
+        @if (! $order && $testing)
+            {{-- Form tolak temuan, di luar form order agar tidak bersarang. --}}
+            <form id="form-tolak-temuan" action="{{ route('pembimbing.temuan.reject', $testing) }}" method="POST" hidden
+                data-confirm="Tolak temuan ini? Order tidak akan dibuat." data-confirm-title="Konfirmasi Tolak"
+                data-confirm-button="Ya, Tolak">
+                @csrf
+            </form>
+        @endif
 
         {{-- Form tambah modul baru, di luar form order. --}}
         <form id="form-tambah-modul" action="{{ route('pembimbing.modul.store') }}" method="POST" hidden>

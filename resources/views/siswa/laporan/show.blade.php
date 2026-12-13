@@ -385,6 +385,8 @@
         }
     </script>
 
+
+    @include('components.notification-modal')
 </body>
 
 </html>

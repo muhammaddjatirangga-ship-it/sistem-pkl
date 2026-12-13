@@ -65,30 +65,6 @@ class TemuanController extends Controller
     }
 
     /**
-     * Arahkan PM ke form order dengan data temuan sudah terisi.
-     */
-    public function approve(Testing $testing): RedirectResponse
-    {
-        $this->pastikanTemuanTester($testing);
-
-        if ($testing->order) {
-            return redirect()
-                ->route('pembimbing.orders.show', $testing->order)
-                ->with('error', 'Temuan ini sudah memiliki order.');
-        }
-
-        $testing->update([
-            'approval_status' => Testing::APPROVAL_APPROVED,
-            'approved_by' => Auth::id(),
-            'approved_at' => now(),
-        ]);
-
-        return redirect()
-            ->route('pembimbing.orders.create', ['testing' => $testing->id])
-            ->with('success', 'Temuan disetujui. Lengkapi data order di bawah ini.');
-    }
-
-    /**
      * Tolak temuan tester.
      */
     public function reject(Testing $testing): RedirectResponse

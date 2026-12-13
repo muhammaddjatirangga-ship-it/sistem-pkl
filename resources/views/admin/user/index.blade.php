@@ -110,27 +110,6 @@
             <section class="p-4 sm:p-5">
 
 
-                {{-- SUCCESS --}}
-                @if (session('success'))
-
-                    <div class="sp-alert">
-
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor" stroke-width="2">
-
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-
-                        </svg>
-
-                        <span>
-                            {{ session('success') }}
-                        </span>
-
-                    </div>
-
-                @endif
-
-
                 {{-- TABLE --}}
                 <div class="sp-card">
 
@@ -406,7 +385,9 @@
 
     </div>
 
-<x-confirm-modal />
+<
+
+    @include('components.notification-modal')
 </body>
 
 </html>

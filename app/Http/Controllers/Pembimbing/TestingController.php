@@ -365,13 +365,27 @@ class TestingController extends Controller
             ],
         ]);
 
+        $catatan = trim($validated['catatan']);
+
+        if (trim((string) $comment->catatan) === $catatan) {
+            return redirect(
+                route(
+                    'pembimbing.testing.show',
+                    [
+                        'testing' => $testing->id,
+                        'kelompok' => $request->input('kelompok'),
+                    ]
+                ).'#catatan-section'
+            );
+        }
+
         /*
         |--------------------------------------------------------------------------
         | UPDATE
         |--------------------------------------------------------------------------
         */
         $comment->update([
-            'catatan' => $validated['catatan'],
+            'catatan' => $catatan,
         ]);
 
         /*
@@ -513,7 +527,13 @@ class TestingController extends Controller
             ],
         ]);
 
-        $company->update($validated);
+        $company->fill($validated);
+
+        if (! $company->isDirty()) {
+            return $this->redirectAfterCompanyChange($request, $company);
+        }
+
+        $company->save();
 
         return $this->redirectAfterCompanyChange($request, $company)
             ->with('success', 'Data PT berhasil diperbarui.');

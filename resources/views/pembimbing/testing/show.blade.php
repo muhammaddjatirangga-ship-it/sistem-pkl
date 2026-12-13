@@ -102,31 +102,6 @@
 
                 </div>
 
-                <!-- SUCCESS -->
-                @if(session('success'))
-
-                    <div
-                        id="flash-success"
-                        class="mb-6 flex items-start gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">
-
-                        <i class="fa-solid fa-circle-check mt-0.5"></i>
-
-                        <div>
-
-                            <p class="font-semibold">
-                                Berhasil
-                            </p>
-
-                            <p class="text-sm">
-                                {{ session('success') }}
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                @endif
-
                 <!-- ERROR -->
                 @if($errors->any())
 
@@ -749,7 +724,9 @@
         }
     </script>
 
-<x-confirm-modal />
+<
+
+    @include('components.notification-modal')
 </body>
 
 </html>

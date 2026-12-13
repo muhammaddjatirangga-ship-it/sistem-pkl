@@ -172,6 +172,10 @@ class LaporanController extends Controller
             ->where('pembimbing_id', Auth::id())
             ->first();
 
+        if ($catatanLama && trim((string) $catatanLama->catatan) === $catatan) {
+            return redirect()->route('pembimbing.laporan.show', $laporan);
+        }
+
         // Simpan atau update
         CatatanPembimbing::updateOrCreate(
             [

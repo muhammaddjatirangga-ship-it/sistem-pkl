@@ -127,29 +127,6 @@
             </div>
 
 
-            {{-- SUCCESS MESSAGE --}}
-
-            @if(session('success'))
-
-                <div
-                    class="mb-6 px-5 py-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm"
-                >
-
-                    <div class="flex items-center gap-2">
-
-                        <i class="fa-solid fa-circle-check"></i>
-
-                        <span>
-                            {{ session('success') }}
-                        </span>
-
-                    </div>
-
-                </div>
-
-            @endif
-
-
             {{-- VALIDATION ERROR --}}
 
             @if($errors->any())
@@ -1203,7 +1180,9 @@
     });
 </script>
 
-<x-confirm-modal />
+<
+
+    @include('components.notification-modal')
 </body>
 
 </html>

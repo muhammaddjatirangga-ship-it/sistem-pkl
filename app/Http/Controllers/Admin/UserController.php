@@ -149,18 +149,22 @@ class UserController extends Controller
                 ->withInput();
         }
 
-        $user->name = $request->name;
-        $user->username = $request->username;
-        $user->role = $request->role;
+        $user->fill([
+            'name' => $request->name,
+            'username' => $request->username,
+            'role' => $request->role,
+            'kelompok' => $request->role === 'siswa'
+                ? $request->kelompok
+                : null,
+        ]);
 
-        // Kelompok hanya untuk siswa
-        $user->kelompok = $request->role === 'siswa'
-            ? $request->kelompok
-            : null;
-
-        // Password hanya diubah jika diisi
-        if ($request->filled('password')) {
+        // Password hanya diubah jika diisi dan memang berbeda.
+        if ($request->filled('password') && ! Hash::check($request->password, $user->password)) {
             $user->password = Hash::make($request->password);
+        }
+
+        if (! $user->isDirty()) {
+            return back();
         }
 
         $user->save();

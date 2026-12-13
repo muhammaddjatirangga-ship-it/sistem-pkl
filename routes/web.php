@@ -195,9 +195,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/pembimbing/temuan', [PembimbingTemuanController::class, 'index'])
             ->name('pembimbing.temuan.index');
 
-        Route::post('/pembimbing/temuan/{testing}/approve', [PembimbingTemuanController::class, 'approve'])
-            ->name('pembimbing.temuan.approve');
-
         Route::post('/pembimbing/temuan/{testing}/reject', [PembimbingTemuanController::class, 'reject'])
             ->name('pembimbing.temuan.reject');
 
