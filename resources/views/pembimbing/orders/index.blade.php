@@ -115,10 +115,6 @@
 
                 <button type="submit" class="sp-gobtn">Cari</button>
 
-                @if ($cari || $statusFilter || $companyFilter || $programmerFilter || $weeklyFilter)
-                    <a href="{{ route('pembimbing.orders.index', ['jenis' => 'bug']) }}" class="sp-reset">Reset</a>
-                @endif
-
             </form>
 
             {{-- KELOLA PT: pilih PT sekaligus menambah, mengubah, atau menghapusnya --}}
@@ -158,6 +154,10 @@
                     @if (! $selectedCompany) title="Pilih PT terlebih dahulu" @endif>
                     Hapus PT
                 </button>
+
+                @if ($cari || $statusFilter || $companyFilter || $programmerFilter || $weeklyFilter)
+                    <a href="{{ route('pembimbing.orders.index', ['jenis' => 'bug']) }}" class="sp-resetbtn">Reset</a>
+                @endif
 
                 @if ($selectedCompany)
                     <span class="sp-muted" style="font-size:11px;">
@@ -565,7 +565,7 @@
                 <button type="submit" class="sp-gobtn">Cari</button>
 
                 @if ($cari || $statusFilter)
-                    <a href="{{ route('pembimbing.orders.index', ['jenis' => 'saran']) }}" class="sp-reset">Reset</a>
+                    <a href="{{ route('pembimbing.orders.index', ['jenis' => 'saran']) }}" class="sp-resetbtn">Reset</a>
                 @endif
 
             </form>

@@ -32,59 +32,23 @@
         </div>
     </div>
 
-    {{-- FILTER --}}
-    <form id="temuan-filter" action="{{ route('pembimbing.temuan.index') }}" method="GET"
-        class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 mb-4 grid grid-cols-1 sm:grid-cols-4 gap-2">
-        <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari modul / fitur / tester..."
-            class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
-
-        <select name="company"
-            class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
-            <option value="">Semua PT</option>
-            @foreach ($companies as $company)
-                <option value="{{ $company->id }}" {{ (string) $companyFilter === (string) $company->id ? 'selected' : '' }}>
-                    {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
-                </option>
-            @endforeach
-        </select>
-
-        <select name="status"
-            class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
-            <option value="">Semua Status</option>
-            <option value="menunggu_persetujuan" {{ $statusFilter === 'menunggu_persetujuan' ? 'selected' : '' }}>
-                Menunggu Persetujuan
-            </option>
-            <option value="disetujui" {{ $statusFilter === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
-            <option value="ditolak" {{ $statusFilter === 'ditolak' ? 'selected' : '' }}>Ditolak</option>
-        </select>
-
-        <div class="flex gap-2">
-            <button type="submit"
-                class="flex-1 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
-                Cari
-            </button>
-
-            <a href="{{ route('pembimbing.temuan.index') }}"
-                class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 text-sm font-semibold hover:bg-slate-50">
-                Reset
-            </a>
-        </div>
-    </form>
-
     {{-- TABEL TEMUAN --}}
-    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-                <h3 class="text-sm font-bold text-slate-900">Daftar Temuan</h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">Total {{ $testings->total() }} temuan</p>
-            </div>
+    <div class="sp-card">
 
-            {{-- JUMLAH DATA PER HALAMAN --}}
-            <label class="flex items-center gap-1 text-[11px] text-slate-500 shrink-0">
+        <div class="sp-head">
+            <div class="sp-head-title">
+                Daftar Temuan
+                <span class="sp-head-count">{{ $testings->total() }}</span>
+            </div>
+        </div>
+
+        {{-- FILTER --}}
+        <form id="temuan-filter" action="{{ route('pembimbing.temuan.index') }}" method="GET" class="sp-filter">
+
+            <label class="sp-show">
                 Show
 
-                <select name="show" form="temuan-filter" onchange="this.form.submit()"
-                    class="h-7 py-0 pl-1.5 pr-6 rounded-md border border-slate-300 bg-white text-[11px] font-semibold leading-none text-slate-700 focus:border-blue-500 focus:ring-blue-500">
+                <select name="show" class="sp-select" onchange="this.form.submit()">
                     @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
                         <option value="{{ $opsi }}" @selected((int) $perPage === $opsi)>{{ $opsi }}</option>
                     @endforeach
@@ -92,7 +56,40 @@
 
                 data
             </label>
-        </div>
+
+            <div class="sp-search">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="11" cy="11" r="7" />
+                    <path stroke-linecap="round" d="M21 21l-4.3-4.3" />
+                </svg>
+                <input type="text" name="cari" value="{{ $cari }}" autocomplete="off"
+                    placeholder="Cari modul / fitur / tester..." class="sp-input">
+            </div>
+
+            <select name="company" class="sp-select" onchange="this.form.submit()">
+                <option value="">Semua PT</option>
+                @foreach ($companies as $company)
+                    <option value="{{ $company->id }}" @selected((string) $companyFilter === (string) $company->id)>
+                        {{ $company->nama_pt }} ({{ strtoupper($company->singkatan) }})
+                    </option>
+                @endforeach
+            </select>
+
+            <select name="status" class="sp-select" onchange="this.form.submit()">
+                <option value="">Semua Status</option>
+                <option value="menunggu_persetujuan" @selected($statusFilter === 'menunggu_persetujuan')>Menunggu Persetujuan</option>
+                <option value="disetujui" @selected($statusFilter === 'disetujui')>Disetujui</option>
+                <option value="ditolak" @selected($statusFilter === 'ditolak')>Ditolak</option>
+            </select>
+
+            <button type="submit" class="sp-gobtn">Cari</button>
+
+            @if ($cari !== '' || $companyFilter || $statusFilter)
+                <a href="{{ route('pembimbing.temuan.index') }}" class="sp-resetbtn">Reset</a>
+            @endif
+
+        </form>
 
         @if ($testings->count() > 0)
             <div class="overflow-x-auto">
