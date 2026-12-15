@@ -42,6 +42,32 @@ class User extends Authenticatable
         return $this->hasMany(OrderComment::class);
     }
 
+    /**
+     * Jumlah data milik user per jenis. Dipakai untuk mencegah ganti role atau
+     * hapus akun yang membuat data tersebut menggantung.
+     *
+     * @return array<string, int>
+     */
+    public function relatedDataCounts(): array
+    {
+        $counts = [
+            'temuan' => Testing::where('user_id', $this->id)->count(),
+            'temuan yang disetujui' => Testing::where('approved_by', $this->id)->count(),
+            'order yang dibuat' => Order::where('created_by', $this->id)->count(),
+            'order yang di-assign' => Order::where('assigned_programmer_id', $this->id)->count(),
+            'komentar order' => OrderComment::where('user_id', $this->id)->count(),
+            'komentar temuan' => TestingComment::where('user_id', $this->id)->count(),
+            'progress order' => OrderProgressLog::where('user_id', $this->id)->count(),
+            'laporan harian' => Laporan::where('user_id', $this->id)->count(),
+            'saran perbaikan' => SaranPerbaikan::where('user_id', $this->id)->count(),
+            'review saran perbaikan' => SaranPerbaikan::where('reviewed_by', $this->id)->count(),
+            'agenda weekly meeting' => WeeklyMeeting::where('programmer_id', $this->id)->count(),
+            'weekly meeting yang dibuat' => WeeklyMeeting::where('created_by', $this->id)->count(),
+        ];
+
+        return array_filter($counts, fn (int $jumlah): bool => $jumlah > 0);
+    }
+
     public function roleLabel(): string
     {
         return match ($this->role) {

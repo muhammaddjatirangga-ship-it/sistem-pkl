@@ -184,11 +184,19 @@
 
                                 </label>
 
+                                @if ($rincianData)
+                                    <input
+                                        type="hidden"
+                                        name="role"
+                                        value="{{ $user->role }}">
+                                @endif
+
                                 <select
                                     id="role"
                                     name="role"
+                                    @disabled($rincianData)
                                     required
-                                    class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                                    class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition @if ($rincianData) bg-slate-100 text-slate-500 cursor-not-allowed @endif">
 
                                     <option
                                         value="siswa"
@@ -223,6 +231,15 @@
                                     </p>
 
                                 @enderror
+
+                                @if ($rincianData)
+
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        Role terkunci karena akun ini sudah memiliki data:
+                                        {{ $rincianData }}.
+                                    </p>
+
+                                @endif
 
                             </div>
 

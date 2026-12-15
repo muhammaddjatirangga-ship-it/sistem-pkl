@@ -108,7 +108,9 @@ class UserController extends Controller
             abort(403);
         }
 
-        return view('admin.user.edit', compact('user'));
+        $rincianData = $this->rincianDataTerkait($user);
+
+        return view('admin.user.edit', compact('user', 'rincianData'));
     }
 
     /**
@@ -149,6 +151,16 @@ class UserController extends Controller
                 ->withInput();
         }
 
+        // Role yang sudah punya data tidak boleh diganti, karena data tersebut
+        // hanya tampil pada menu role aslinya.
+        if ($request->role !== $user->role && ($rincian = $this->rincianDataTerkait($user))) {
+            return back()
+                ->withErrors([
+                    'role' => "Role tidak bisa diubah karena akun ini sudah memiliki data: {$rincian}.",
+                ])
+                ->withInput();
+        }
+
         $user->fill([
             'name' => $request->name,
             'username' => $request->username,
@@ -184,10 +196,34 @@ class UserController extends Controller
             abort(403);
         }
 
+        // Relasi user tidak memakai cascade, jadi hapus akun yang masih punya
+        // data akan gagal di database. Tolak lebih awal dengan pesan jelas.
+        if ($rincian = $this->rincianDataTerkait($user)) {
+            return redirect()
+                ->route('admin.user.index')
+                ->with('error', "User tidak bisa dihapus karena masih memiliki data: {$rincian}. Hapus data tersebut terlebih dahulu.");
+        }
+
         $user->delete();
 
         return redirect()
             ->route('admin.user.index')
             ->with('success', 'User berhasil dihapus!');
+    }
+
+    /**
+     * Ringkasan data milik user, null bila akun belum punya data apa pun.
+     */
+    private function rincianDataTerkait(User $user): ?string
+    {
+        $data = $user->relatedDataCounts();
+
+        if ($data === []) {
+            return null;
+        }
+
+        return collect($data)
+            ->map(fn (int $jumlah, string $jenis): string => "{$jumlah} {$jenis}")
+            ->implode(', ');
     }
 }
