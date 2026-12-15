@@ -259,7 +259,7 @@
                         <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Bukti</p>
 
                         <button type="button"
-                            data-evidence-url="{{ asset('storage/'.$order->bukti) }}"
+                            data-evidence-url="{{ \App\Support\Evidence::url($order->bukti) }}"
                             data-evidence-title="Bukti Order {{ $order->no_order }}"
                             data-evidence-notes="{{ $orderBuktiNotes->toJson() }}"
                             class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
@@ -290,7 +290,7 @@
                         <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-1">Bukti Tester</p>
 
                         <button type="button"
-                            data-evidence-url="{{ asset('storage/'.$order->testing->bukti) }}"
+                            data-evidence-url="{{ \App\Support\Evidence::url($order->testing->bukti) }}"
                             data-evidence-title="Bukti Tester {{ $order->no_order }}"
                             data-evidence-notes="{{ $testingBuktiNotes->toJson() }}"
                             class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">
@@ -407,7 +407,7 @@
                                 @if ($log->attachment)
                                     <div class="mt-2">
                                         <button type="button"
-                                            data-evidence-url="{{ asset('storage/'.$log->attachment) }}"
+                                            data-evidence-url="{{ \App\Support\Evidence::url($log->attachment) }}"
                                             data-evidence-title="Bukti Progress {{ $order->no_order }}"
                                             data-evidence-notes="{{ json_encode(array_values(array_filter([
                                                 [
@@ -494,7 +494,7 @@
                                 @if ($comment->attachment)
                                     <div class="mt-2">
                                         <button type="button"
-                                            data-evidence-url="{{ asset('storage/'.$comment->attachment) }}"
+                                            data-evidence-url="{{ \App\Support\Evidence::url($comment->attachment) }}"
                                             data-evidence-title="Bukti Komentar {{ $order->no_order }}"
                                             data-evidence-notes="{{ json_encode(array_values(array_filter([
                                                 [

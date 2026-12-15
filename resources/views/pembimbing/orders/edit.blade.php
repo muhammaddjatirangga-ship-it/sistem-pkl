@@ -268,7 +268,7 @@
 
                         <div class="mt-2">
                             <button type="button"
-                                data-evidence-url="{{ asset('storage/'.$buktiLama) }}"
+                                data-evidence-url="{{ \App\Support\Evidence::url($buktiLama) }}"
                                 data-evidence-title="{{ $testing ? 'Bukti Tester' : 'Bukti Order' }} {{ $order->no_order }}"
                                 data-evidence-notes="{{ $buktiLamaNotes->toJson() }}"
                                 class="js-view-evidence text-xs font-semibold text-blue-600 hover:text-blue-800">

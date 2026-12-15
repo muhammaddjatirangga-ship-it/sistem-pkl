@@ -191,7 +191,7 @@
                                 </p>
 
                                 <button type="button"
-                                    data-evidence-url="{{ asset('storage/'.$testing->bukti) }}"
+                                    data-evidence-url="{{ \App\Support\Evidence::url($testing->bukti) }}"
                                     data-evidence-title="Bukti Bug / Request {{ $testing->modul }}"
                                     data-evidence-notes="{{ json_encode(array_values(array_filter([
                                         [

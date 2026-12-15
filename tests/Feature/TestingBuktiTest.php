@@ -3,6 +3,7 @@
 use App\Models\Testing;
 use App\Models\TestingCompany;
 use App\Models\User;
+use App\Support\Evidence;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -88,7 +89,7 @@ test('tabel bug request menampilkan tombol lihat bukti yang mengarah ke file buk
         'bukti' => 'testing-bukti/contoh-bug.mp4',
     ]));
 
-    $buktiUrl = asset('storage/testing-bukti/contoh-bug.mp4');
+    $buktiUrl = Evidence::url('testing-bukti/contoh-bug.mp4');
 
     $this->actingAs($siswa)
         ->get(route('siswa.testing.index', [
@@ -101,7 +102,7 @@ test('tabel bug request menampilkan tombol lihat bukti yang mengarah ke file buk
         ->assertSee('evidenceVideo', false);
 });
 
-test('url bukti memakai domain yang sedang diakses, bukan APP_URL lokal', function () {
+test('url bukti lewat route aplikasi memakai domain yang sedang diakses, bukan APP_URL lokal', function () {
     $siswa = User::factory()->create();
     $company = TestingCompany::factory()->create();
 
@@ -118,8 +119,8 @@ test('url bukti memakai domain yang sedang diakses, bukan APP_URL lokal', functi
     $this->actingAs($siswa)
         ->get('https://dev.example.com'.route('siswa.testing.show', $testing, false))
         ->assertOk()
-        ->assertSee('https://dev.example.com/storage/testing-bukti/contoh-bug.png', false)
-        ->assertDontSee('http://localhost:8000/storage/testing-bukti/contoh-bug.png', false);
+        ->assertSee('https://dev.example.com/bukti/testing-bukti/contoh-bug.png', false)
+        ->assertDontSee('http://localhost:8000/bukti/testing-bukti/contoh-bug.png', false);
 });
 
 test('detail bug request PM memakai url bukti yang sama dengan detail tester', function () {
@@ -131,7 +132,7 @@ test('detail bug request PM memakai url bukti yang sama dengan detail tester', f
         'bukti' => 'bukti-testing/bukti-pm.png',
     ]));
 
-    $buktiUrl = asset('storage/bukti-testing/bukti-pm.png');
+    $buktiUrl = Evidence::url('bukti-testing/bukti-pm.png');
 
     $this->actingAs($siswa)
         ->get(route('siswa.testing.show', $testing))

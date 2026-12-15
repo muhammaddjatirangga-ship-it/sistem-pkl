@@ -345,7 +345,7 @@
                                         class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
 
                                         <img
-                                            src="{{ asset('storage/' . $testing->bukti) }}"
+                                            src="{{ \App\Support\Evidence::url($testing->bukti) }}"
                                             alt="Bukti Testing"
                                             class="max-w-full max-h-[500px] object-contain mx-auto">
 
@@ -361,7 +361,7 @@
                                             class="w-full max-h-[500px]">
 
                                             <source
-                                                src="{{ asset('storage/' . $testing->bukti) }}">
+                                                src="{{ \App\Support\Evidence::url($testing->bukti) }}">
 
                                             Browser Anda tidak mendukung video.
 
@@ -372,7 +372,7 @@
                                 @else
 
                                     <a
-                                        href="{{ asset('storage/' . $testing->bukti) }}"
+                                        href="{{ \App\Support\Evidence::url($testing->bukti) }}"
                                         target="_blank"
                                         class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">
 

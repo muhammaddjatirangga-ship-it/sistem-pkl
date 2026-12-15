@@ -323,7 +323,7 @@
                                                 <td class="px-2 py-2">
                                                     @if ($testing->bukti)
                                                         @php
-                                                            $buktiUrl = asset('storage/'.$testing->bukti);
+                                                            $buktiUrl = \App\Support\Evidence::url($testing->bukti);
                                                         @endphp
 
                                                         <button type="button"
