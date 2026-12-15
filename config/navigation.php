@@ -78,6 +78,18 @@ return [
             ],
         ],
         [
+            'key' => 'push',
+            'label' => 'Aktivitas Push',
+            'icon' => 'push',
+            'routes' => [
+                'pembimbing' => 'pembimbing.push.index',
+                'admin' => 'pembimbing.push.index',
+            ],
+            'active' => [
+                'pembimbing.push.*',
+            ],
+        ],
+        [
             'key' => 'weekly',
             'label' => 'Weekly Meeting',
             'icon' => 'weekly',

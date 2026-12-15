@@ -974,10 +974,6 @@
 
 
             <!-- =================================================
-                 FOOTER
-            ================================================== -->
-
-            <!-- =================================================
                  AKTIVITAS PUSH PROGRAMMER
             ================================================== -->
 
@@ -988,196 +984,50 @@
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Aktivitas Push Programmer</h3>
                         <p class="text-xs text-slate-500 mt-1">
-                            Jumlah order yang di-push (Done Commit &amp; Push) per programmer, 1 order dihitung 1 push &middot; {{ $labelTanggalPush }}
+                            Ringkasan push (Done Commit &amp; Push) hari ini &middot; {{ $labelTanggalPush }}
                         </p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('pembimbing.push.index') }}"
+                        class="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 hover:gap-2 transition-all">
+                        Buka Modul
 
-                        <form method="GET" action="{{ route('pembimbing.dashboard') }}"
-                            class="flex items-center gap-1.5">
-
-                            <label for="tanggal-push" class="sr-only">Tanggal</label>
-
-                            <input type="date" id="tanggal-push" name="tanggal"
-                                value="{{ $tanggalPushTerpilih }}" max="{{ $tanggalPushMaks }}"
-                                class="h-8 rounded-lg border border-slate-300 px-2 text-xs text-slate-700 focus:border-indigo-500 focus:ring-indigo-500">
-
-                            <button type="submit"
-                                class="h-8 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700">
-                                Lihat
-                            </button>
-                        </form>
-
-                        <span
-                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
-                            <i class="fa-solid fa-code-branch"></i>
-                            {{ $totalPushHariIni }} push
-                        </span>
-
-                    </div>
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
 
                 </div>
 
-                <div class="p-5">
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
 
-                    @if ($programmerPush->isEmpty())
+                    <div class="p-4 rounded-xl border border-indigo-100 bg-indigo-50/40">
+                        <p class="text-xs font-medium text-slate-500">Total Push Hari Ini</p>
+                        <p class="text-xl font-bold text-slate-900 mt-1">{{ $totalPushHariIni }}</p>
+                    </div>
 
-                        <div class="py-8 text-center">
-                            <p class="text-sm font-medium text-slate-700">Belum ada programmer</p>
-                            <p class="text-xs text-slate-500 mt-1">Data push akan tampil setelah akun programmer dibuat.</p>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                        <p class="text-xs font-medium text-slate-500">Programmer Sudah Push</p>
+                        <p class="text-xl font-bold text-slate-900 mt-1">
+                            {{ $programmerSudahPush }} <span class="text-sm font-medium text-slate-400">/ {{ $totalProgrammer }}</span>
+                        </p>
+                    </div>
+
+                    <a href="{{ route('pembimbing.push.index') }}"
+                        class="flex items-center justify-between gap-2 p-4 rounded-xl border border-indigo-100 bg-indigo-50/40 hover:border-indigo-300 hover:shadow-sm transition">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Riwayat Push</p>
+                            <p class="text-sm font-semibold text-indigo-700 mt-1">Lihat detail per tanggal</p>
                         </div>
-                    @else
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-
-                            @foreach ($programmerPush as $push)
-                                @php
-                                    $inisialPush = \Illuminate\Support\Str::of($push['nama'])
-                                        ->explode(' ')
-                                        ->filter()
-                                        ->take(2)
-                                        ->map(fn (string $bagian): string => \Illuminate\Support\Str::substr($bagian, 0, 1))
-                                        ->implode('');
-                                    $punyaPush = $push['total'] > 0;
-                                @endphp
-
-                                <div x-data="{
-                                    open: false,
-                                    cari: '',
-                                    cocok(haystack) {
-                                        const kata = this.cari.trim().toLowerCase();
-
-                                        return kata === '' || haystack.includes(kata);
-                                    },
-                                    hasilKosong() {
-                                        return [...this.$refs.daftar.querySelectorAll('[data-cari]')]
-                                            .every((baris) => !this.cocok(baris.dataset.cari));
-                                    },
-                                }">
-
-                                    <div
-                                        @if ($punyaPush) @click="open = true" role="button" tabindex="0"
-                                            @keydown.enter="open = true" @keydown.space.prevent="open = true" @endif
-                                        class="flex items-center gap-3 p-3 rounded-xl border transition {{ $punyaPush ? 'border-indigo-100 bg-indigo-50/40 cursor-pointer hover:border-indigo-300 hover:shadow-sm' : 'border-slate-200 bg-slate-50' }}">
-
-                                        <span
-                                            class="w-9 h-9 shrink-0 rounded-full text-white text-xs font-bold uppercase flex items-center justify-center {{ $punyaPush ? 'bg-indigo-500' : 'bg-slate-400' }}">
-                                            {{ $inisialPush }}
-                                        </span>
-
-                                        <div class="flex-1 min-w-0">
-                                            <p class="text-sm font-medium text-slate-800 truncate">
-                                                {{ $push['nama'] }}
-                                            </p>
-                                            <p class="text-[11px] text-slate-500 mt-0.5">
-                                                {{ $punyaPush
-                                                    ? ($pushHariIni ? 'Sudah push hari ini' : 'Sudah push pada tanggal ini')
-                                                    : ($pushHariIni ? 'Belum ada push hari ini' : 'Belum ada push pada tanggal ini') }}
-                                            </p>
-                                            @if ($punyaPush)
-                                                <p class="text-[11px] font-semibold text-indigo-600 mt-1">
-                                                    Klik untuk lihat rincian
-                                                </p>
-                                            @endif
-                                        </div>
-
-                                        <span
-                                            class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full {{ $punyaPush ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200 text-slate-500' }}">
-                                            {{ $push['total'] }} push
-                                        </span>
-
-                                    </div>
-
-                                    @if ($punyaPush)
-
-                                        <div x-show="open" x-cloak
-                                            @keydown.escape.window="open = false"
-                                            class="fixed inset-0 z-50 flex items-center justify-center p-4">
-
-                                            <div class="fixed inset-0 bg-slate-900/50" @click="open = false"></div>
-
-                                            <div class="relative mx-auto w-full max-w-lg max-h-[85vh] bg-white rounded-2xl shadow-xl flex flex-col overflow-hidden">
-
-                                                <div class="shrink-0 flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200">
-                                                    <div>
-                                                        <h4 class="text-base font-bold text-slate-900">
-                                                            Rincian Push - {{ $push['nama'] }}
-                                                        </h4>
-                                                        <p class="text-xs text-slate-500 mt-1">
-                                                            {{ $push['total'] }} order di-push &middot; {{ $labelTanggalPush }}
-                                                        </p>
-                                                    </div>
-
-                                                    <button type="button" @click="open = false"
-                                                        class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center">
-                                                        <i class="fa-solid fa-xmark"></i>
-                                                    </button>
-                                                </div>
-
-                                                <div class="shrink-0 px-5 py-3 border-b border-slate-200">
-                                                    <input type="search" x-model="cari"
-                                                        aria-label="Cari order"
-                                                        placeholder="Cari no order, modul, atau feature..."
-                                                        class="w-full h-9 rounded-lg border border-slate-300 px-3 text-xs text-slate-700 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-indigo-500">
-                                                </div>
-
-                                                <div x-ref="daftar"
-                                                    class="riwayat-scrollbar flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-slate-100">
-
-                                                    @foreach ($push['orders'] as $pushOrder)
-                                                        <a href="{{ route('pembimbing.orders.show', $pushOrder['id']) }}"
-                                                            data-cari="{{ \Illuminate\Support\Str::lower($pushOrder['no_order'].' '.$pushOrder['modul'].' '.$pushOrder['feature']) }}"
-                                                            x-show="cocok($el.dataset.cari)"
-                                                            class="flex items-start gap-3 px-5 py-3 hover:bg-slate-50">
-
-                                                            <div class="flex-1 min-w-0">
-                                                                <p class="text-sm font-semibold text-slate-800">
-                                                                    {{ $pushOrder['no_order'] }}
-                                                                </p>
-                                                                <p class="text-xs text-slate-500 mt-0.5 truncate">
-                                                                    {{ $pushOrder['modul'] }} &middot; {{ $pushOrder['feature'] }}
-                                                                </p>
-                                                            </div>
-
-                                                            <span
-                                                                class="shrink-0 text-[11px] font-semibold px-2 py-1 rounded-full bg-indigo-50 text-indigo-700">
-                                                                {{ $pushOrder['waktu'] }}
-                                                            </span>
-
-                                                        </a>
-                                                    @endforeach
-
-                                                    <p x-show="hasilKosong()" x-cloak
-                                                        class="px-5 py-6 text-center text-sm text-slate-500">
-                                                        Order tidak ditemukan.
-                                                    </p>
-
-                                                </div>
-
-                                                <div class="shrink-0 px-5 py-3 border-t border-slate-200 text-right">
-                                                    <button type="button" @click="open = false"
-                                                        class="h-8 rounded-lg bg-slate-100 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-200">
-                                                        Tutup
-                                                    </button>
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-
-                                    @endif
-
-                                </div>
-                            @endforeach
-
-                        </div>
-                    @endif
+                        <i class="fa-solid fa-code-branch text-indigo-500"></i>
+                    </a>
 
                 </div>
 
             </div>
-
 
 
             <!-- =================================================

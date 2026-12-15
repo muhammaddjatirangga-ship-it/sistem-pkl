@@ -84,6 +84,13 @@
                             <circle cx="12" cy="12" r="4" />
                         @break
 
+                        @case('push')
+                            <circle cx="6" cy="6" r="2.5" />
+                            <circle cx="6" cy="18" r="2.5" />
+                            <circle cx="18" cy="8" r="2.5" />
+                            <path stroke-linecap="round" d="M6 8.5v7M18 10.5c0 3.5-3.6 3.6-8.5 4.5" />
+                        @break
+
                         @case('weekly')
                             <rect x="3" y="4" width="18" height="17" rx="2" />
                             <path stroke-linecap="round" d="M8 2v4M16 2v4M3 9h18" />

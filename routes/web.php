@@ -9,6 +9,7 @@ use App\Http\Controllers\Pembimbing\FeatureController as PembimbingFeatureContro
 use App\Http\Controllers\Pembimbing\LaporanController as PembimbingLaporanController;
 use App\Http\Controllers\Pembimbing\ModulController as PembimbingModulController;
 use App\Http\Controllers\Pembimbing\OrderController as PembimbingOrderController;
+use App\Http\Controllers\Pembimbing\PushController as PembimbingPushController;
 use App\Http\Controllers\Pembimbing\SaranPerbaikanController as PembimbingSaranPerbaikanController;
 use App\Http\Controllers\Pembimbing\TemuanController as PembimbingTemuanController;
 use App\Http\Controllers\Pembimbing\TestingController as PembimbingTestingController;
@@ -242,6 +243,10 @@ Route::middleware('auth')->group(function () {
 
         Route::delete('/pembimbing/orders/{order}', [PembimbingOrderController::class, 'destroy'])
             ->name('pembimbing.orders.destroy');
+
+        // AKTIVITAS PUSH PROGRAMMER
+        Route::get('/pembimbing/aktivitas-push', [PembimbingPushController::class, 'index'])
+            ->name('pembimbing.push.index');
 
         // WEEKLY MEETING (AGENDA PER TANGGAL & PROGRAMMER)
         Route::get('/pembimbing/weekly-meeting', [PembimbingWeeklyMeetingController::class, 'index'])

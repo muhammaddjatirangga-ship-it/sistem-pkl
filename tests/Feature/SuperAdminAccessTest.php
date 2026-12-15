@@ -17,6 +17,7 @@ test('super admin dapat membuka seluruh halaman pembimbing', function () {
         route('pembimbing.testing.index'),
         route('pembimbing.temuan.index'),
         route('pembimbing.orders.index'),
+        route('pembimbing.push.index'),
         route('pembimbing.weekly.index'),
         route('pembimbing.features.index'),
     ] as $url) {
@@ -37,6 +38,7 @@ test('sidebar super admin menampilkan seluruh menu sistem', function () {
         ->assertSee('Laporan Harian')
         ->assertSee('Temuan Tester')
         ->assertSee('Bug / Request')
+        ->assertSee('Aktivitas Push')
         ->assertSee('Weekly Meeting')
         ->assertSee('Master Feature')
         ->assertSee('Kelola User')
