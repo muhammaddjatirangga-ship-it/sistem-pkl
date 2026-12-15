@@ -285,6 +285,7 @@ class OrderController extends Controller
             'comments.user',
             'progressLogs.user',
             'weeklyMeetings',
+            'histories.user',
         ]);
 
         return view('orders.show', [
@@ -434,7 +435,11 @@ class OrderController extends Controller
             $order->reassignWeeklyMeetings($previousProgrammerId);
 
             // Order yang sebelumnya selesai bisa belum ada di agenda terbaru.
-            $order->attachToLatestWeeklyMeeting();
+            // Kalau programmernya ikut berganti, agenda sudah diurus
+            // reassignWeeklyMeetings supaya order tidak mundur ke agenda lama.
+            if ((int) $previousProgrammerId === (int) $order->assigned_programmer_id) {
+                $order->attachToLatestWeeklyMeeting();
+            }
 
             // Catat perpindahan programmer untuk riwayat order.
             if ((int) $previousProgrammerId !== (int) $order->assigned_programmer_id) {

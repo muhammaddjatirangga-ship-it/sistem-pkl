@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\OrderHistoryLogger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,13 @@ class OrderProgressLog extends Model
         'catatan',
         'attachment',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(function (OrderProgressLog $log): void {
+            OrderHistoryLogger::progressLogged($log);
+        });
+    }
 
     public function order(): BelongsTo
     {

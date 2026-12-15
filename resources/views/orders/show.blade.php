@@ -12,6 +12,8 @@
 @endphp
 
 @push('styles')
+    <x-bug-request-styles />
+
     <style>
         .order-tab {
             position: relative;
@@ -142,7 +144,7 @@
                             <path stroke-linecap="round" d="M8 3v4M16 3v4M3 10h18" />
                         </svg>
                         <span>Weekly</span>
-                        <span class="order-tab-count">{{ $order->weeklyMeetings->count() }}</span>
+                        <span class="order-tab-count">{{ $order->histories->filter(fn ($history) => $history->isVisibleInHistory())->count() }}</span>
                     </button>
 
                     <button type="button" role="tab" aria-selected="false" data-order-tab="forum"
@@ -290,9 +292,12 @@
 
             <section data-order-panel="riwayat" role="tabpanel" class="hidden">
             <div class="px-4 py-3 border-b border-slate-100">
-                <h3 class="text-sm font-bold text-slate-900">Riwayat Order</h3>
+                <h3 class="text-sm font-bold text-slate-900">Tahapan Order</h3>
                 <p class="text-[11px] text-slate-500 mt-0.5">
-                    Ringkasan perjalanan order: dibuat, dibahas, selesai, naik dev / live, bug kembali, dan perpindahan programmer.
+                    Ringkasan tahapan penting order: dibuat, dibahas, selesai, naik dev / live, bug kembali, dan perpindahan programmer.
+                </p>
+                <p class="text-[11px] text-slate-400 mt-0.5">
+                    Hanya tahapan inti. Untuk daftar lengkap setiap perubahan, buka tab Weekly.
                 </p>
             </div>
 
@@ -300,9 +305,18 @@
                 @foreach ($riwayatOrder as $baris)
                     @php
                         $isLast = $loop->last;
+                        $adaDetail = ! empty($baris['info']);
                     @endphp
 
-                    <div class="flex items-start gap-2.5 px-4 py-3 {{ $isLast ? 'sm:col-span-2' : '' }} {{ $isLast && $baris['done'] ? 'bg-emerald-50/60' : 'bg-white' }}">
+                    <button type="button"
+                        @if ($adaDetail)
+                            data-record-title="{{ $baris['label'] }}"
+                            data-record-subtitle="{{ $baris['date']?->format('d/m/Y H:i') ?? 'Waktu tidak tercatat' }}"
+                            data-record-badge="Riwayat Order"
+                            data-record-body="{{ $baris['detail'] }}"
+                            data-record-meta="{{ json_encode($baris['info']) }}"
+                        @endif
+                        class="flex w-full text-left items-start gap-2.5 px-4 py-3 {{ $isLast ? 'sm:col-span-2' : '' }} {{ $isLast && $baris['done'] ? 'bg-emerald-50/60' : 'bg-white' }} {{ $adaDetail ? 'js-view-record cursor-pointer hover:bg-slate-50/70' : 'cursor-default' }}">
                         <span
                             class="mt-0.5 inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ring-1 {{ $baris['done'] ? 'bg-emerald-50 text-emerald-600 ring-emerald-200' : 'bg-slate-50 text-slate-300 ring-slate-200' }}">
                             @if ($baris['done'])
@@ -327,7 +341,16 @@
 
                             <p class="mt-0.5 text-[11px] leading-snug text-slate-500">{{ $baris['detail'] }}</p>
                         </div>
-                    </div>
+
+                        @if ($adaDetail)
+                            <svg class="mt-0.5 h-4 w-4 flex-shrink-0 text-slate-300" viewBox="0 0 20 20" fill="currentColor"
+                                aria-hidden="true">
+                                <path fill-rule="evenodd"
+                                    d="M7.2 4.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4L11.6 10 7.2 5.7a1 1 0 0 1 0-1.4Z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        @endif
+                    </button>
                 @endforeach
             </div>
             </section>
@@ -513,38 +536,238 @@
             </div>
             </section>
 
-            {{-- PANEL: RIWAYAT WEEKLY MEETING --}}
+            {{-- PANEL: RIWAYAT ORDER (SATU BARIS PER AKTIVITAS) --}}
+            @php
+                $riwayatTotal = $order->histories
+                    ->filter(fn ($history) => $history->isVisibleInHistory())
+                    ->count();
+
+                // Filter riwayat: jenis aktivitas, rentang tanggal, dan kata kunci.
+                // Nilai yang tidak valid diabaikan, supaya daftar tidak kosong
+                // tanpa penjelasan saat alamat halaman salah ketik.
+                $tanggalRiwayat = static function (mixed $nilai): ?string {
+                    if (! is_string($nilai) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $nilai) !== 1) {
+                        return null;
+                    }
+
+                    [$tahun, $bulan, $hari] = array_map('intval', explode('-', $nilai));
+
+                    return checkdate($bulan, $hari, $tahun) ? $nilai : null;
+                };
+
+                $jenisRiwayat = request('jenis');
+                $filterJenis = is_string($jenisRiwayat)
+                    && array_key_exists($jenisRiwayat, \App\Models\OrderHistory::typeLabels())
+                        ? $jenisRiwayat
+                        : null;
+                $filterDari = $tanggalRiwayat(request('dari'));
+                $filterSampai = $tanggalRiwayat(request('sampai'));
+                $cariRiwayat = request('cari');
+                $filterCari = is_string($cariRiwayat) ? trim($cariRiwayat) : '';
+                $adaFilterRiwayat = filled($filterJenis)
+                    || filled($filterDari)
+                    || filled($filterSampai)
+                    || $filterCari !== '';
+
+                $riwayatTampil = $order->histories()
+                    ->with('user')
+                    ->whereNotIn('type', \App\Models\OrderHistory::HIDDEN_TYPES)
+                    ->whereNotNull('user_id')
+                    ->when(filled($filterJenis), fn ($query) => $query->where('type', $filterJenis))
+                    ->when(filled($filterDari), fn ($query) => $query->whereDate('created_at', '>=', $filterDari))
+                    ->when(filled($filterSampai), fn ($query) => $query->whereDate('created_at', '<=', $filterSampai))
+                    ->when($filterCari !== '', function ($query) use ($filterCari): void {
+                        $kataKunci = '%'.$filterCari.'%';
+
+                        $query->where(function ($query) use ($kataKunci): void {
+                            $query->where('description', 'like', $kataKunci)
+                                ->orWhere('old_value', 'like', $kataKunci)
+                                ->orWhere('new_value', 'like', $kataKunci)
+                                ->orWhereHas('user', fn ($user) => $user->where('name', 'like', $kataKunci));
+                        });
+                    })
+                    ->paginate(15)
+                    ->withQueryString()
+                    ->fragment('weekly');
+
+                $riwayatPerTanggal = $riwayatTampil->getCollection()
+                    ->groupBy(fn ($history) => $history->created_at->toDateString());
+            @endphp
+
             <section data-order-panel="weekly" role="tabpanel" class="hidden">
             <div class="px-4 py-3 border-b border-slate-100">
-                <h3 class="text-sm font-bold text-slate-900">Riwayat Weekly Meeting</h3>
+                <h3 class="text-sm font-bold text-slate-900">Weekly</h3>
                 <p class="text-[11px] text-slate-500 mt-0.5">
-                    Catatan kehadiran order ini di agenda weekly meeting beserta statusnya.
+                    Riwayat lengkap semua aktivitas order: status, programmer, PT, deadline, progress, dan lainnya. Tidak dibatasi tahapan — terbaru di atas, klik baris untuk detail.
+                </p>
+                <p class="text-[11px] text-slate-400 mt-1">
+                    {{ $riwayatTampil->total() }} perubahan tercatat{{ $adaFilterRiwayat ? ' dari '.$riwayatTotal.' total' : '' }}.
                 </p>
             </div>
 
-            <div class="riwayat-scroll riwayat-scroll--pendek px-4 py-4 pr-3 text-sm text-slate-600">
-                @if ($order->weeklyMeetings->isNotEmpty())
-                    <ul class="space-y-1.5">
-                        @foreach ($order->weeklyMeetings->sortByDesc('agenda_date') as $meeting)
-                            <li class="flex items-center justify-between gap-2">
-                                <span>
-                                    {{ $meeting->agenda_date->format('d/m/Y') }}
-                                    @if ($meeting->programmer)
-                                        &middot; {{ $meeting->programmer->name }}
-                                    @endif
-                                </span>
+            <form method="GET" action="{{ url()->current() }}#weekly"
+                class="flex flex-wrap items-end gap-2 px-4 py-3 border-b border-slate-100 bg-slate-50/60">
+                <div class="min-w-[12rem] flex-1">
+                    <label for="cari" class="block text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">
+                        Cari
+                    </label>
+                    <input type="search" name="cari" id="cari" value="{{ $filterCari }}"
+                        placeholder="Cari aktivitas atau pengguna..."
+                        class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:ring-blue-500">
+                </div>
 
-                                <span
-                                    class="inline-flex px-2 py-1 rounded-full text-[10px] font-semibold {{ \App\Models\Order::weeklyStatusBadgeClassFor($meeting->pivot->status) }}">
-                                    {{ \App\Models\Order::weeklyStatusLabelFor($meeting->pivot->status) }}
-                                </span>
-                            </li>
+                <div>
+                    <label for="jenis" class="block text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">
+                        Jenis
+                    </label>
+                    <select name="jenis" id="jenis" onchange="this.form.submit()"
+                        class="w-44 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:ring-blue-500">
+                        <option value="">Semua jenis</option>
+                        @foreach (\App\Models\OrderHistory::typeLabels() as $nilaiJenis => $labelJenis)
+                            <option value="{{ $nilaiJenis }}" @selected($filterJenis === $nilaiJenis)>{{ $labelJenis }}</option>
                         @endforeach
-                    </ul>
-                @else
-                    <p class="text-[12px] text-slate-400">Order belum masuk weekly meeting.</p>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="dari" class="block text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">
+                        Dari tanggal
+                    </label>
+                    <input type="date" name="dari" id="dari" value="{{ $filterDari }}" onchange="this.form.submit()"
+                        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label for="sampai" class="block text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">
+                        Sampai tanggal
+                    </label>
+                    <input type="date" name="sampai" id="sampai" value="{{ $filterSampai }}" onchange="this.form.submit()"
+                        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:ring-blue-500">
+                </div>
+
+                <button type="submit"
+                    class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
+                    Cari
+                </button>
+
+                @if ($adaFilterRiwayat)
+                    <a href="{{ url()->current() }}#weekly"
+                        class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-white">
+                        Reset
+                    </a>
                 @endif
+            </form>
+
+            <div class="max-h-[28rem] overflow-y-auto overscroll-contain riwayat-scrollbar">
+                <table class="w-full text-left text-xs">
+                    <thead class="sticky top-0 z-10 bg-white border-b border-slate-200">
+                        <tr class="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                            <th scope="col" class="whitespace-nowrap px-4 py-2">Waktu</th>
+                            <th scope="col" class="px-4 py-2">Jenis</th>
+                            <th scope="col" class="px-4 py-2">Perubahan</th>
+                            <th scope="col" class="hidden px-4 py-2 sm:table-cell">Pengguna</th>
+                            <th scope="col" class="px-2 py-2"><span class="sr-only">Detail</span></th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($riwayatPerTanggal as $tanggal => $barisTanggal)
+                            <tr class="bg-slate-50/80">
+                                <td colspan="5"
+                                    class="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                                    {{ \Illuminate\Support\Carbon::parse($tanggal)->locale('id')->translatedFormat('l, j F Y') }}
+                                </td>
+                            </tr>
+
+                            @foreach ($barisTanggal as $history)
+                            @php
+                                // Judul dan waktu sudah tampil di header modal, jadi
+                                // tidak diulang lagi sebagai badge atau keterangan.
+                                // Baris "Order Dibuat" tidak perlu kalimat badan
+                                // karena judulnya sudah menjelaskan.
+                                $badanRiwayat = $history->type === 'created'
+                                    ? ''
+                                    : \Illuminate\Support\Str::squish((string) $history->description);
+
+                                // Baris tanpa isi detail tidak bisa diklik, supaya
+                                // tidak muncul popup kosong.
+                                $adaDetailRiwayat = $badanRiwayat !== ''
+                                    || filled($history->old_value)
+                                    || filled($history->new_value);
+                            @endphp
+
+                            <tr @class([
+                                    'align-top',
+                                    'js-view-record cursor-pointer hover:bg-slate-50/70' => $adaDetailRiwayat,
+                                ])
+                                @if ($adaDetailRiwayat)
+                                    data-record-title="{{ $history->typeLabel() }}"
+                                    data-record-subtitle="{{ $history->created_at->format('d/m/Y H:i') }} · {{ $history->actorLabel() }}"
+                                    data-record-body="{{ $badanRiwayat }}"
+                                    data-record-before="{{ $history->old_value }}"
+                                    data-record-after="{{ $history->new_value }}"
+                                @endif
+                            >
+                                <td class="whitespace-nowrap px-4 py-2.5 font-medium tabular-nums text-slate-500">
+                                    {{ $history->created_at->format('d/m/Y H:i') }}
+                                </td>
+
+                                <td class="px-4 py-2.5">
+                                    <span
+                                        class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-semibold {{ $history->typeBadgeClass() }}">
+                                        {{ $history->typeLabel() }}
+                                    </span>
+                                </td>
+
+                                <td class="px-4 py-2.5">
+                                    @if ($history->changeLabel())
+                                        <p class="font-semibold text-slate-800 break-words">
+                                            {{ $history->changeLabel() }}
+                                        </p>
+                                        <p class="mt-0.5 text-[11px] leading-snug text-slate-500 break-words">
+                                            {{ \Illuminate\Support\Str::limit((string) $history->description, 120) }}
+                                        </p>
+                                    @else
+                                        <p class="text-slate-700 break-words">
+                                            {{ \Illuminate\Support\Str::limit((string) $history->description, 140) }}
+                                        </p>
+                                    @endif
+                                </td>
+
+                                <td class="hidden px-4 py-2.5 text-slate-600 sm:table-cell">
+                                    {{ $history->actorLabel() }}
+                                </td>
+
+                                <td class="px-2 py-2.5 text-right">
+                                    @if ($adaDetailRiwayat)
+                                        <svg class="inline h-4 w-4 text-slate-300" viewBox="0 0 20 20" fill="currentColor"
+                                            aria-hidden="true">
+                                            <path fill-rule="evenodd"
+                                                d="M7.2 4.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4L11.6 10 7.2 5.7a1 1 0 0 1 0-1.4Z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    @endif
+                                </td>
+                            </tr>
+                            @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-4 py-4 text-[12px] text-slate-400">
+                                    @if ($adaFilterRiwayat)
+                                        Tidak ada riwayat yang cocok dengan filter. Coba ubah kata kunci, jenis, atau rentang tanggalnya.
+                                    @else
+                                        Belum ada perubahan yang tercatat. Perubahan order mulai sekarang akan muncul di sini.
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
+
+            @if ($riwayatTampil->total() > 0)
+                <x-compact-pager :paginator="$riwayatTampil" noun="perubahan" />
+            @endif
             </section>
 
             {{-- PANEL: FORUM DISKUSI --}}
@@ -691,4 +914,5 @@
     </script>
 
     <x-evidence-modal />
+    <x-record-detail-modal />
 @endsection

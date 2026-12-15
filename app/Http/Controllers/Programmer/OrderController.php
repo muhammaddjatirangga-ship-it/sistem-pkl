@@ -128,6 +128,7 @@ class OrderController extends Controller
             'comments.user',
             'progressLogs.user',
             'weeklyMeetings',
+            'histories.user',
         ]);
 
         return view('orders.show', [

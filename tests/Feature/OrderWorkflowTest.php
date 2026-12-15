@@ -14,6 +14,7 @@ use App\Models\WeeklyMeeting;
 use App\Support\Evidence;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -3248,4 +3249,528 @@ test('pindah programmer lewat edit order tercatat di riwayat order', function ()
         ->get(route('pembimbing.orders.show', $order))
         ->assertOk()
         ->assertSee('Programmer Lama → Programmer Baru');
+});
+
+test('pindah PT lewat edit order tercatat di riwayat order', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $ptLama = TestingCompany::factory()->create(['nama_pt' => 'PT Lama']);
+    $ptBaru = TestingCompany::factory()->create(['nama_pt' => 'PT Baru']);
+
+    $order = Order::factory()->create([
+        'created_by' => $pm->id,
+        'testing_company_id' => $ptLama->id,
+    ]);
+
+    $this->actingAs($pm)
+        ->put(route('pembimbing.orders.update', $order), [
+            'testing_company_id' => $ptBaru->id,
+            'assigned_programmer_id' => $order->assigned_programmer_id,
+            'modul' => $order->modul,
+            'feature' => $order->feature,
+            'laporan_testing' => $order->laporan_testing,
+            'level' => $order->level,
+            'priority' => $order->priority,
+            'deadline' => $order->deadline?->toDateString(),
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $history = $order->fresh()->histories()->where('type', 'company')->first();
+
+    expect($history)->not->toBeNull()
+        ->and($history->old_value)->toBe('PT Lama')
+        ->and($history->new_value)->toBe('PT Baru')
+        ->and($history->user_id)->toBe($pm->id)
+        ->and($history->description)->toBe('PT order diubah menjadi PT Baru.');
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Pindah PT')
+        ->assertSee('PT Lama → PT Baru');
+});
+
+test('riwayat perubahan order mencatat status, deadline, dan pengguna yang mengubah', function () {
+    $pm = User::factory()->pembimbing()->create(['name' => 'PM Riwayat']);
+    $programmer = User::factory()->programmer()->create();
+
+    $order = Order::factory()->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmer->id,
+        'deadline' => '2026-12-31',
+    ]);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'status' => Order::STATUS_DEV,
+            'catatan' => 'Sudah naik dev',
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $this->actingAs($pm)
+        ->put(route('pembimbing.orders.update', $order), [
+            'testing_company_id' => $order->testing_company_id,
+            'assigned_programmer_id' => $programmer->id,
+            'modul' => $order->modul,
+            'feature' => $order->feature,
+            'laporan_testing' => $order->laporan_testing,
+            'level' => $order->level,
+            'priority' => $order->priority,
+            'deadline' => '2027-01-15',
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $histories = $order->fresh()->histories;
+
+    $statusHistory = $histories->firstWhere('type', 'status');
+    $deadlineHistory = $histories->firstWhere('type', 'deadline');
+
+    expect($statusHistory)->not->toBeNull()
+        ->and($statusHistory->old_value)->toBe('Ongoing')
+        ->and($statusHistory->new_value)->toBe('Done – To Dev')
+        ->and($statusHistory->user_id)->toBe($pm->id)
+        ->and($deadlineHistory)->not->toBeNull()
+        ->and($deadlineHistory->old_value)->toBe('31/12/2026')
+        ->and($deadlineHistory->new_value)->toBe('15/01/2027')
+        ->and($deadlineHistory->user_id)->toBe($pm->id);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Weekly')
+        ->assertSee('Perubahan Status')
+        ->assertSee('Ongoing → Done')
+        ->assertSee('Perubahan Deadline')
+        ->assertSee('31/12/2026 → 15/01/2027')
+        ->assertSee('PM Riwayat');
+});
+
+test('riwayat perubahan hanya memuat aktivitas order yang sedang dibuka', function () {
+    $pm = User::factory()->pembimbing()->create();
+
+    $orderA = Order::factory()->create(['created_by' => $pm->id]);
+    $orderB = Order::factory()->create(['created_by' => $pm->id]);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $orderA), [
+            'status' => Order::STATUS_QC,
+            'catatan' => 'QC order A',
+        ]);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $orderB), [
+            'status' => Order::STATUS_LIVE,
+            'catatan' => 'Live order B',
+        ]);
+
+    $this->actingAs($pm)
+        ->put(route('pembimbing.orders.update', $orderB), [
+            'testing_company_id' => $orderB->testing_company_id,
+            'assigned_programmer_id' => $orderB->assigned_programmer_id,
+            'modul' => $orderB->modul,
+            'feature' => $orderB->feature,
+            'laporan_testing' => $orderB->laporan_testing,
+            'level' => $orderB->level,
+            'priority' => $orderB->priority,
+            'deadline' => '2027-02-20',
+        ]);
+
+    // Order A: dibuat, status, progress (catatan QC), status weekly.
+    // Order B ditambah perubahan deadline.
+    expect($orderA->fresh()->histories)->toHaveCount(4)
+        ->and($orderB->fresh()->histories)->toHaveCount(5);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $orderA))
+        ->assertOk()
+        ->assertSee('4 perubahan tercatat')
+        ->assertDontSee('5 perubahan tercatat')
+        ->assertDontSee('Deadline order diubah menjadi');
+});
+
+test('riwayat order mencatat progress tanpa baris komentar forum', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+
+    $order = Order::factory()->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.orders.status', $order), [
+            'status' => Order::STATUS_COMMIT,
+            'catatan' => "Sudah push\nbranch feature/login",
+        ])
+        ->assertRedirect(route('programmer.orders.show', $order));
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.forum.store', $order), [
+            'body' => 'Tolong cek tampilan mobile.',
+        ])
+        ->assertRedirect();
+
+    $histories = $order->fresh()->histories;
+
+    $progressHistory = $histories->firstWhere('type', 'progress');
+
+    expect($progressHistory)->not->toBeNull()
+        ->and($progressHistory->new_value)->toBe('Done Commit & Push')
+        ->and($progressHistory->user_id)->toBe($programmer->id)
+        ->and($progressHistory->description)->toContain('Sudah push branch feature/login')
+        ->and($histories->where('type', 'comment'))->toBeEmpty();
+
+    // Baris komentar lama (hasil backfill) tidak ikut ditampilkan di tab riwayat.
+    $order->histories()->create([
+        'user_id' => $pm->id,
+        'type' => 'comment',
+        'description' => 'Komentar forum lama.',
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('Update Progress')
+        ->assertDontSee('Komentar forum lama.');
+});
+
+test('riwayat order bisa difilter berdasarkan jenis aktivitas dan tanggal', function () {
+    $pm = User::factory()->pembimbing()->create();
+
+    $order = Order::factory()->create([
+        'created_by' => $pm->id,
+        'deadline' => '2026-12-31',
+    ]);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'status' => Order::STATUS_DEV,
+        ]);
+
+    $this->actingAs($pm)
+        ->put(route('pembimbing.orders.update', $order), [
+            'testing_company_id' => $order->testing_company_id,
+            'assigned_programmer_id' => $order->assigned_programmer_id,
+            'modul' => 'Modul Riwayat Detail',
+            'feature' => $order->feature,
+            'laporan_testing' => $order->laporan_testing,
+            'level' => $order->level,
+            'priority' => $order->priority,
+            'deadline' => '2027-01-15',
+        ]);
+
+    // Aktivitas tanpa pengguna (proses sistem) tidak ikut ditampilkan.
+    $order->histories()->create([
+        'user_id' => null,
+        'type' => 'deadline',
+        'field' => 'deadline',
+        'new_value' => '01/01/2027',
+        'description' => 'Deadline order saat ini 01/01/2027.',
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', ['order' => $order, 'jenis' => 'status']))
+        ->assertOk()
+        ->assertSee('1 perubahan tercatat dari')
+        ->assertSee('Ongoing → Done – To Dev')
+        ->assertDontSee('31/12/2026 → 15/01/2027')
+        ->assertSee('Reset');
+
+    // Jenis yang tidak ada di pilihan filter diabaikan, semua baris tetap tampil.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', ['order' => $order, 'jenis' => 'detail']))
+        ->assertOk()
+        ->assertSee('Perubahan Detail')
+        ->assertSee('Modul Riwayat Detail')
+        ->assertSee('31/12/2026 → 15/01/2027');
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', ['order' => $order, 'dari' => '2099-01-01']))
+        ->assertOk()
+        ->assertSee('0 perubahan tercatat dari')
+        ->assertSee('Tidak ada riwayat yang cocok dengan filter');
+
+    // Pilihan filter mencakup semua jenis yang muncul di daftar riwayat.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertDontSee('Pindah Agenda Weekly</option>', false)
+        ->assertSee('Perubahan Status</option>', false)
+        ->assertSee('Perubahan Deadline</option>', false)
+        ->assertDontSee('Perubahan Detail</option>', false)
+        ->assertDontSee('Persetujuan Order</option>', false)
+        ->assertDontSee('Perubahan Bukti</option>', false)
+        ->assertDontSee('Pindah PT</option>', false)
+        ->assertDontSee('Deadline order saat ini 01/01/2027.');
+});
+
+test('perpindahan agenda weekly meeting tidak lagi masuk riwayat order', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmerA = User::factory()->programmer()->create();
+    $programmerB = User::factory()->programmer()->create();
+
+    $order = Order::factory()->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmerA->id,
+    ]);
+
+    $agendaLama = WeeklyMeeting::factory()->create([
+        'programmer_id' => $programmerA->id,
+        'agenda_date' => '2026-12-01',
+        'created_by' => $pm->id,
+    ]);
+
+    $agendaLama->orders()->attach($order->id);
+
+    WeeklyMeeting::factory()->create([
+        'programmer_id' => $programmerB->id,
+        'agenda_date' => '2026-12-08',
+        'created_by' => $pm->id,
+    ]);
+
+    $this->actingAs($pm)
+        ->put(route('pembimbing.orders.update', $order), [
+            'testing_company_id' => $order->testing_company_id,
+            'assigned_programmer_id' => $programmerB->id,
+            'modul' => $order->modul,
+            'feature' => $order->feature,
+            'laporan_testing' => $order->laporan_testing,
+            'level' => $order->level,
+            'priority' => $order->priority,
+            'deadline' => $order->deadline?->format('Y-m-d'),
+        ])
+        ->assertRedirect();
+
+    // Agenda tetap berpindah ke programmer baru, tetapi tidak dicatat sebagai
+    // riwayat order lagi.
+    expect($order->fresh()->weeklyMeetings()->pluck('agenda_date')->map->toDateString()->all())
+        ->toBe(['2026-12-08'])
+        ->and($order->fresh()->histories()->where('type', 'meeting')->count())->toBe(0);
+
+    // Jenis ini juga tidak muncul di daftar maupun filter tab Weekly.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertDontSee('Pindah Agenda Weekly')
+        ->assertDontSee('Order pindah ke agenda Weekly Meeting');
+});
+
+test('pindah programmer tidak memindah order mundur ke agenda lama', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmerA = User::factory()->programmer()->create();
+    $programmerB = User::factory()->programmer()->create();
+
+    $order = Order::factory()->create([
+        'created_by' => $pm->id,
+        'assigned_programmer_id' => $programmerA->id,
+    ]);
+
+    $agendaLama = WeeklyMeeting::factory()->create([
+        'programmer_id' => $programmerA->id,
+        'agenda_date' => '2026-12-10',
+        'created_by' => $pm->id,
+    ]);
+
+    $agendaLama->orders()->attach($order->id);
+
+    $agendaTerbaruProgrammerB = WeeklyMeeting::factory()->create([
+        'programmer_id' => $programmerB->id,
+        'agenda_date' => '2026-12-04',
+        'created_by' => $pm->id,
+    ]);
+
+    $this->actingAs($pm)
+        ->put(route('pembimbing.orders.update', $order), [
+            'testing_company_id' => $order->testing_company_id,
+            'assigned_programmer_id' => $programmerB->id,
+            'modul' => $order->modul,
+            'feature' => $order->feature,
+            'laporan_testing' => $order->laporan_testing,
+            'level' => $order->level,
+            'priority' => $order->priority,
+            'deadline' => $order->deadline?->format('Y-m-d'),
+        ])
+        ->assertRedirect();
+
+    // Order dilepas dari agenda lama dan tidak ditempel ke agenda minggu lalu.
+    expect($order->fresh()->weeklyMeetings()->count())->toBe(0)
+        ->and($agendaTerbaruProgrammerB->orders()->where('orders.id', $order->id)->exists())->toBeFalse()
+        ->and($order->fresh()->histories()->where('type', 'meeting')->count())->toBe(0);
+});
+
+test('perubahan status weekly mencatat konteks tanggal agenda', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $programmer = User::factory()->programmer()->create();
+    $order = Order::factory()->create([
+        'status' => Order::STATUS_COMMIT,
+        'assigned_programmer_id' => $programmer->id,
+        'weekly_meeting_status' => Order::WEEKLY_ON_QC,
+    ]);
+
+    $agenda = WeeklyMeeting::create([
+        'agenda_date' => '2026-12-08',
+        'programmer_id' => $programmer->id,
+        'created_by' => $pm->id,
+    ]);
+
+    $agenda->orders()->attach($order->id, ['status' => Order::WEEKLY_ON_QC]);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'weekly_status' => Order::WEEKLY_DONE,
+        ])
+        ->assertRedirect(route('pembimbing.orders.show', $order));
+
+    $history = $order->fresh()->histories()->where('type', 'weekly_status')->first();
+
+    expect($history)->not->toBeNull()
+        ->and($history->description)->toContain('08/12/2026')
+        ->and($history->description)->toContain('Done');
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('pada agenda 08/12/2026');
+});
+
+test('riwayat order dapat dicari berdasarkan kata kunci dan pengguna', function () {
+    $pm = User::factory()->pembimbing()->create(['name' => 'PM Pencari']);
+    $order = Order::factory()->create(['created_by' => $pm->id]);
+
+    $order->histories()->create([
+        'user_id' => $pm->id,
+        'type' => 'progress',
+        'description' => 'Komentar tentang halaman login.',
+    ]);
+
+    $order->histories()->create([
+        'user_id' => $pm->id,
+        'type' => 'detail',
+        'field' => 'feature',
+        'old_value' => 'Dashboard Lama',
+        'new_value' => 'Dashboard Baru',
+        'description' => 'Feature diperbarui.',
+    ]);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', ['order' => $order, 'cari' => 'halaman login']))
+        ->assertOk()
+        ->assertSee('1 perubahan tercatat dari')
+        ->assertSee('Komentar tentang halaman login')
+        ->assertDontSee('Feature diperbarui.');
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', ['order' => $order, 'cari' => 'Dashboard Baru']))
+        ->assertOk()
+        ->assertSee('Feature diperbarui.')
+        ->assertDontSee('Komentar tentang halaman login');
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', ['order' => $order, 'cari' => 'PM Pencari']))
+        ->assertOk()
+        ->assertSee('Komentar tentang halaman login')
+        ->assertSee('Feature diperbarui.');
+});
+
+test('riwayat order dipaginasi dan dikelompokkan per tanggal', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $order = Order::factory()->create(['created_by' => $pm->id]);
+
+    $order->histories()->delete();
+
+    $baris = [];
+
+    foreach (range(1, 17) as $nomor) {
+        $tanggal = $nomor <= 9 ? '2026-12-09' : '2026-12-10';
+
+        $baris[] = [
+            'order_id' => $order->id,
+            'user_id' => $pm->id,
+            'type' => 'detail',
+            'description' => 'Aktivitas nomor '.$nomor.'.',
+            'created_at' => $tanggal.' 0'.($nomor % 9).':00:00',
+            'updated_at' => $tanggal.' 00:00:00',
+        ];
+    }
+
+    DB::table('order_histories')->insert($baris);
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk()
+        ->assertSee('17 perubahan tercatat')
+        ->assertSee('9 Desember 2026')
+        ->assertSee('10 Desember 2026')
+        ->assertSee('Aktivitas nomor 17.')
+        ->assertSee('Aktivitas nomor 3.')
+        ->assertSee('lh-pager', false)
+        ->assertSee('page=2#weekly', false)
+        ->assertDontSee('Aktivitas nomor 1.');
+
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', ['order' => $order, 'page' => 2]))
+        ->assertOk()
+        ->assertSee('Aktivitas nomor 9.')
+        ->assertSee('Aktivitas nomor 1.')
+        ->assertDontSee('Aktivitas nomor 17.');
+});
+
+test('filter riwayat mengabaikan nilai yang tidak valid', function () {
+    $pm = User::factory()->pembimbing()->create();
+
+    $order = Order::factory()->create(['created_by' => $pm->id]);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'status' => Order::STATUS_DEV,
+        ]);
+
+    // Nilai filter yang salah diabaikan, daftar riwayat tetap tampil lengkap.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', [
+            'order' => $order,
+            'jenis' => 'jenis-tidak-ada',
+            'dari' => 'bukan-tanggal',
+            'sampai' => '2026-02-31',
+            'cari' => ['array'],
+        ]))
+        ->assertOk()
+        ->assertSee('Ongoing → Done – To Dev')
+        ->assertDontSee('Tidak ada riwayat yang cocok')
+        ->assertDontSee('1 filter');
+
+    // Filter yang valid tetap menyaring daftar tanpa penanda di tab Weekly.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', ['order' => $order, 'jenis' => 'status']))
+        ->assertOk()
+        ->assertDontSee('1 filter')
+        ->assertSee('1 perubahan tercatat dari 2 total');
+});
+
+test('riwayat tanpa detail tidak bisa diklik dan filter langsung berjalan saat dipilih', function () {
+    $pm = User::factory()->pembimbing()->create();
+
+    $order = Order::factory()->create(['created_by' => $pm->id]);
+
+    $this->actingAs($pm)
+        ->post(route('pembimbing.orders.status', $order), [
+            'status' => Order::STATUS_DEV,
+        ]);
+
+    $halaman = $this->actingAs($pm)
+        ->get(route('pembimbing.orders.show', $order))
+        ->assertOk();
+
+    // Dropdown jenis dan kolom tanggal langsung mengirim form saat berubah.
+    expect(substr_count($halaman->getContent(), 'onchange="this.form.submit()"'))->toBe(3);
+
+    // Baris "Order Dibuat" tidak punya isi detail, jadi tidak bisa diklik:
+    // tampil tanpa class js-view-record dan tanpa atribut modal.
+    $riwayatDibuat = $order->fresh()->histories()->where('type', 'created')->first();
+
+    expect($riwayatDibuat->old_value)->toBeNull()
+        ->and($riwayatDibuat->new_value)->toBeNull()
+        ->and($halaman->getContent())->toContain('<tr class="align-top"');
+
+    // Baris perubahan status tetap punya detail sebelum/sesudah.
+    expect($halaman->getContent())->toContain('data-record-title="Perubahan Status"');
 });

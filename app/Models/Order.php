@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\OrderHistoryLogger;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -118,6 +119,27 @@ class Order extends Model
         return $this->hasMany(OrderProgressLog::class)->latest();
     }
 
+    /**
+     * Riwayat perubahan order, terbaru di atas.
+     */
+    public function histories(): HasMany
+    {
+        return $this->hasMany(OrderHistory::class)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (Order $order): void {
+            OrderHistoryLogger::created($order);
+        });
+
+        static::updated(function (Order $order): void {
+            OrderHistoryLogger::updated($order);
+        });
+    }
+
     public function assignments(): HasMany
     {
         return $this->hasMany(OrderAssignment::class)
@@ -141,6 +163,10 @@ class Order extends Model
      * agenda terbaru programmer baru. Agenda baru tetap dibuat lewat menu
      * Weekly Meeting; kalau programmer baru belum punya agenda, order akan
      * ikut saat agenda pertamanya dibuat.
+     *
+     * Agenda programmer baru yang tanggalnya lebih lama dari agenda terakhir
+     * order tidak dipakai, supaya order tidak mundur ke agenda minggu lalu.
+     * Order hanya dilepas, lalu ikut agenda berikutnya saat agenda baru dibuat.
      */
     public function reassignWeeklyMeetings(?int $previousProgrammerId): void
     {
@@ -179,6 +205,12 @@ class Order extends Model
             ->latest('id')
             ->first();
 
+        // Agenda programmer baru yang lebih lama dari agenda terakhir order
+        // tidak dipakai, supaya order tidak mundur ke agenda minggu lalu.
+        if ($target !== null && $target->agenda_date->lt($latest->agenda_date)) {
+            $target = null;
+        }
+
         DB::transaction(function () use ($attachments, $pivot, $target): void {
             $this->weeklyMeetings()->detach($attachments->modelKeys());
 
@@ -210,15 +242,20 @@ class Order extends Model
         $meeting?->syncOngoingOrders();
     }
 
-    public function statusLabel(): string
+    public static function statusLabelFor(?string $status): string
     {
-        return match ($this->status) {
+        return match ($status) {
             self::STATUS_COMMIT => 'Done Commit & Push',
             self::STATUS_DEV => 'Done – To Dev',
             self::STATUS_QC => 'Done QC',
             self::STATUS_LIVE => 'Done – To Live',
             default => 'Ongoing',
         };
+    }
+
+    public function statusLabel(): string
+    {
+        return self::statusLabelFor($this->status);
     }
 
     public function statusBadgeClass(): string
