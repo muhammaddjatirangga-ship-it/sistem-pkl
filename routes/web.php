@@ -1,8 +1,8 @@
-
 <?php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\EvidenceController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
 use App\Http\Controllers\Pembimbing\FeatureController as PembimbingFeatureController;
@@ -42,6 +42,14 @@ Route::get('/dashboard', function () {
 })->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+
+    // =====================================================
+    // LAMPIRAN BUKTI
+    // =====================================================
+
+    Route::get('/bukti/{path}', [EvidenceController::class, 'show'])
+        ->where('path', '.*')
+        ->name('evidence.show');
 
     // =====================================================
     // SISWA

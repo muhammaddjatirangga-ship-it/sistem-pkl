@@ -11,6 +11,7 @@ use App\Models\Testing;
 use App\Models\TestingCompany;
 use App\Models\User;
 use App\Models\WeeklyMeeting;
+use App\Support\Evidence;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -368,7 +369,7 @@ test('tabel temuan tester menampilkan tombol lihat bukti', function () {
         ->assertOk()
         ->assertSee('Bukti')
         ->assertSee('Lihat Bukti')
-        ->assertSee(asset('storage/bukti-testing/bukti.png'), false)
+        ->assertSee(Evidence::url('bukti-testing/bukti.png'), false)
         ->assertSee('Tidak ada')
         ->assertSee('id="evidenceModal"', false);
 });
@@ -449,7 +450,7 @@ test('PM dapat mengunggah bukti tester saat membuat order lalu tampil di detail 
         ->get(route('pembimbing.orders.show', $order))
         ->assertOk()
         ->assertSee('Bukti Tester')
-        ->assertSee(asset('storage/'.$testing->fresh()->bukti), false);
+        ->assertSee(Evidence::url($testing->fresh()->bukti), false);
 
     // Unggah ulang menggantikan bukti tester lama, bukan menumpuk.
     $buktiTesterLama = $testing->fresh()->bukti;
@@ -478,7 +479,7 @@ test('PM dapat mengunggah bukti tester saat membuat order lalu tampil di detail 
     $this->actingAs($pm)
         ->get(route('pembimbing.orders.show', $order))
         ->assertOk()
-        ->assertSee(asset('storage/'.$testing->fresh()->bukti), false);
+        ->assertSee(Evidence::url($testing->fresh()->bukti), false);
 });
 
 test('PM mengedit bukti tester dari form edit order menggantikan foto tester', function () {
@@ -504,7 +505,7 @@ test('PM mengedit bukti tester dari form edit order menggantikan foto tester', f
         ->assertOk()
         ->assertSee('Bukti Tester')
         ->assertSee('Lihat Bukti')
-        ->assertSee('data-evidence-url="'.asset('storage/bukti-testing/bukti-lama.png').'"', false)
+        ->assertSee('data-evidence-url="'.Evidence::url('bukti-testing/bukti-lama.png').'"', false)
         ->assertSee('id="evidenceModal"', false)
         // Preview foto inline diganti tombol yang membuka pop-up.
         ->assertDontSee('alt="Bukti tester"', false);
@@ -550,7 +551,7 @@ test('bukti temuan dari tester tampil di detail order', function () {
         ->get(route('pembimbing.orders.show', $order))
         ->assertOk()
         ->assertSee('Bukti Tester')
-        ->assertSee(asset('storage/bukti-testing/bukti-temuan.png'), false);
+        ->assertSee(Evidence::url('bukti-testing/bukti-temuan.png'), false);
 
     // Order manual tanpa temuan tidak menampilkan blok bukti tester.
     $orderManual = Order::factory()->create([
@@ -583,8 +584,8 @@ test('detail order menampilkan bukti lewat tombol lihat bukti dengan modal', fun
         ->get(route('pembimbing.orders.show', $order))
         ->assertOk()
         ->assertSee('Lihat Bukti')
-        ->assertSee('data-evidence-url="'.asset('storage/order-bukti/bukti-order.png').'"', false)
-        ->assertSee('data-evidence-url="'.asset('storage/bukti-testing/bukti-temuan.png').'"', false)
+        ->assertSee('data-evidence-url="'.Evidence::url('order-bukti/bukti-order.png').'"', false)
+        ->assertSee('data-evidence-url="'.Evidence::url('bukti-testing/bukti-temuan.png').'"', false)
         ->assertSee('id="evidenceModal"', false)
         // Foto tidak lagi tampil langsung di halaman detail.
         ->assertDontSee('alt="Bukti order"', false)
@@ -756,7 +757,7 @@ test('tabel bug request tester memakai modal bukti bersama', function () {
         ->assertOk()
         ->assertSee('Lihat Bukti')
         ->assertSee('id="evidenceModal"', false)
-        ->assertSee(asset('storage/bukti-testing/bukti.png'), false);
+        ->assertSee(Evidence::url('bukti-testing/bukti.png'), false);
 });
 
 test('tabel bug request tester menampilkan status persetujuan dari PM', function () {
@@ -832,7 +833,7 @@ test('programmer dapat update status order dan mengunggah bukti foto', function 
         ->get(route('programmer.orders.show', $order))
         ->assertOk()
         ->assertSee('Lihat Bukti')
-        ->assertSee('data-evidence-url="'.asset('storage/'.$progress->attachment).'"', false)
+        ->assertSee('data-evidence-url="'.Evidence::url($progress->attachment).'"', false)
         ->assertSee('id="evidenceModal"', false)
         ->assertDontSee('alt="Bukti progress"', false);
 });
@@ -3077,7 +3078,7 @@ test('halaman order programmer dan forum dapat menampilkan lampiran', function (
         ->get(route('programmer.orders.show', $order))
         ->assertOk()
         ->assertSee('Mohon cek pada environment dev.')
-        ->assertSee('data-evidence-url="'.asset('storage/'.$attachment).'"', false)
+        ->assertSee('data-evidence-url="'.Evidence::url($attachment).'"', false)
         ->assertSee('Lihat Bukti')
         ->assertDontSee('alt="Lampiran forum"', false);
 });

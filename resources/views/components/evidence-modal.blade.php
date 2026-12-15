@@ -55,7 +55,7 @@
                     <div id="evidenceImageStage"
                         class="flex-1 min-h-0 p-4 sm:p-6 bg-slate-50 flex items-center justify-center overflow-hidden touch-none">
 
-                        <img id="evidenceImage" src="" alt="Bukti Bug / Request"
+                        <img id="evidenceImage" src="" alt="Bukti Bug / Request" draggable="false"
                             class="hidden max-w-full max-h-full object-contain rounded-xl select-none will-change-transform cursor-zoom-in">
 
                         <video id="evidenceVideo" controls class="hidden max-w-full max-h-full rounded-xl">
@@ -93,8 +93,33 @@
             max: 5,
             step: 0.25,
             x: 0,
-            y: 0
+            y: 0,
+            baseWidth: 0,
+            baseHeight: 0
         };
+
+        function prepareEvidenceImage(image, stage) {
+            if (!image || !stage || !image.naturalWidth || !image.naturalHeight) return;
+
+            const styles = window.getComputedStyle(stage);
+            const availableWidth = stage.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles
+                .paddingRight);
+            const availableHeight = stage.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles
+                .paddingBottom);
+
+            const fit = Math.min(
+                1,
+                availableWidth / image.naturalWidth,
+                availableHeight / image.naturalHeight
+            );
+
+            evidenceZoomState.baseWidth = Math.max(1, image.naturalWidth * fit);
+            evidenceZoomState.baseHeight = Math.max(1, image.naturalHeight * fit);
+
+            image.style.maxWidth = 'none';
+            image.style.maxHeight = 'none';
+            image.style.flexShrink = '0';
+        }
 
         function applyEvidenceZoom() {
             const image = document.getElementById('evidenceImage');
@@ -103,9 +128,13 @@
 
             if (!image) return;
 
+            if (evidenceZoomState.baseWidth > 0 && evidenceZoomState.baseHeight > 0) {
+                image.style.width = Math.round(evidenceZoomState.baseWidth * evidenceZoomState.scale) + 'px';
+                image.style.height = Math.round(evidenceZoomState.baseHeight * evidenceZoomState.scale) + 'px';
+            }
+
             image.style.transform =
-                'translate(' + evidenceZoomState.x + 'px, ' + evidenceZoomState.y + 'px) scale(' + evidenceZoomState
-                .scale + ')';
+                'translate(' + evidenceZoomState.x + 'px, ' + evidenceZoomState.y + 'px)';
 
             image.style.cursor = evidenceZoomState.scale > 1 ? 'grab' : 'zoom-in';
 
@@ -147,8 +176,8 @@
 
             if (!stage || !image || evidenceZoomState.scale <= 1) return;
 
-            const maxX = Math.max(0, (image.clientWidth * evidenceZoomState.scale - stage.clientWidth) / 2);
-            const maxY = Math.max(0, (image.clientHeight * evidenceZoomState.scale - stage.clientHeight) / 2);
+            const maxX = Math.max(0, (image.clientWidth - stage.clientWidth) / 2);
+            const maxY = Math.max(0, (image.clientHeight - stage.clientHeight) / 2);
 
             evidenceZoomState.x = Math.min(maxX, Math.max(-maxX, evidenceZoomState.x + deltaX));
             evidenceZoomState.y = Math.min(maxY, Math.max(-maxY, evidenceZoomState.y + deltaY));
@@ -334,6 +363,7 @@
                     image.classList.remove('hidden');
                     zoomToolbar.classList.remove('hidden');
                     zoomToolbar.classList.add('flex');
+                    prepareEvidenceImage(image, stage);
                     resetEvidenceZoom();
                 };
 
