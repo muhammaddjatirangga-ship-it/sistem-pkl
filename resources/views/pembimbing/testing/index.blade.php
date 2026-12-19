@@ -53,6 +53,11 @@
             background-color: #f8fafc;
         }
 
+        .row-ongoing td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
+        .row-dev td:first-child { box-shadow: inset 3px 0 0 #3b82f6; }
+        .row-live td:first-child { box-shadow: inset 3px 0 0 #10b981; }
+        .row-done td:first-child { box-shadow: inset 3px 0 0 #94a3b8; }
+
         @media (prefers-reduced-motion: reduce) {
             .page-enter {
                 animation: none;
@@ -88,46 +93,6 @@
         {{-- CONTENT --}}
 
         <section class="p-5 sm:p-8">
-
-
-            {{-- HERO --}}
-
-            <div class="page-enter mb-7">
-
-                <div
-                    class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-6 sm:px-8 py-7 text-white shadow-lg shadow-blue-900/15"
-                >
-
-                    <span
-                        class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10"
-                    ></span>
-
-                    <span
-                        class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5"
-                    ></span>
-
-                    <div class="relative z-10">
-
-                        <p class="text-sm text-blue-200 mb-2">
-                            PM
-                        </p>
-
-                        <h1 class="text-2xl sm:text-3xl font-bold">
-                            Bug / Testing Tester
-                        </h1>
-
-                        <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-2xl">
-                            Pantau laporan bug dan hasil testing dari tester berdasarkan kelompok dalam satu halaman.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            
 
 
             {{-- FILTER --}}
@@ -676,7 +641,16 @@
 
                                 @foreach($testings as $testing)
 
-                                    <tr class="table-row">
+                                    @php
+                                        $rowClass = match ($testing->in_progress) {
+                                            'Update to Dev' => 'row-dev',
+                                            'Update to Live' => 'row-live',
+                                            'Done' => 'row-done',
+                                            default => 'row-ongoing',
+                                        };
+                                    @endphp
+
+                                    <tr class="table-row {{ $rowClass }}">
 
                                         {{-- NO --}}
 
@@ -852,12 +826,11 @@
                                                     'level' => request('level'),
                                                     'priority' => request('priority'),
                                                 ]) }}"
-                                                class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white text-sm font-medium transition"
+                                                title="Detail" aria-label="Detail"
+                                                class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white text-sm font-medium transition"
                                             >
 
                                                 <i class="fa-regular fa-eye"></i>
-
-                                                Detail
 
                                             </a>
 
@@ -1050,7 +1023,7 @@
                         for="editCompanyNama"
                         class="block text-sm font-semibold text-slate-700 mb-2"
                     >
-                        Nama PT
+                        Nama PT <span class="text-red-500">*</span>
                     </label>
 
                     <input
@@ -1069,7 +1042,7 @@
                         for="editCompanySingkatan"
                         class="block text-sm font-semibold text-slate-700 mb-2"
                     >
-                        Singkatan
+                        Singkatan <span class="text-red-500">*</span>
                     </label>
 
                     <input

@@ -119,7 +119,7 @@ test('PM dapat menambah dan mengedit PT dari halaman bug request', function () {
 
 test('tester memilih PT dari dalam tabel dan memfilter status persetujuan', function () {
     $tester = User::factory()->create();
-    $company = TestingCompany::factory()->create();
+    $company = TestingCompany::factory()->create(['nama_pt' => 'PT Filter Tabel']);
 
     $buatTemuan = fn (string $status, string $modul) => Testing::create([
         'testing_company_id' => $company->id,

@@ -46,7 +46,6 @@
                 <a href="{{ route('pembimbing.orders.create') }}"
                     class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke Buat Order</a>
 
-                <h1 class="text-xl font-bold text-slate-900 mt-2">Master Feature</h1>
                 <p class="text-sm text-slate-500 mt-1">
                     Kelola pilihan feature yang muncul pada dropdown Feature di form Buat Order.
                 </p>

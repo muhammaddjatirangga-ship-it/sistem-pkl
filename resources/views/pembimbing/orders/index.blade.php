@@ -10,35 +10,6 @@
 
 @section('content')
 
-    {{-- HERO --}}
-    <div
-        class="relative overflow-hidden mb-3 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
-
-        <span class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10"></span>
-        <span class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5"></span>
-
-        <div class="relative z-10">
-
-            <div
-                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
-                <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
-                {{ $jenis === 'bug' ? 'Order Pengerjaan' : 'Masukan Tester' }}
-            </div>
-
-            <h1 class="text-lg sm:text-xl font-bold">
-                {{ $jenis === 'bug' ? 'Bug / Request' : 'Saran Perbaikan' }}
-            </h1>
-
-            <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
-                {{ $jenis === 'bug'
-                    ? 'Kelola order hasil approve temuan Tester.'
-                    : 'Pantau saran perbaikan yang dikirim Tester.' }}
-            </p>
-
-        </div>
-
-    </div>
-
     {{-- FILTER JENIS DATA: BUG / REQUEST --}}
     <x-jenis-filter active="{{ $jenis === 'saran' ? 'request' : 'bug' }}"
         :bug-url="route('pembimbing.orders.index', ['jenis' => 'bug'])"
@@ -57,7 +28,7 @@
                     <span class="sp-head-count">{{ $orders->total() }}</span>
                 </div>
 
-                <a href="{{ route('pembimbing.orders.create') }}" class="sp-newbtn">
+                <a href="{{ route('pembimbing.orders.create', array_filter(['company' => $companyFilter])) }}" class="sp-newbtn">
                     <span style="font-size:14px;line-height:1">+</span>
                     Buat Order
                 </a>
@@ -104,11 +75,29 @@
                     @endforeach
                 </select>
 
+                <select name="project" class="sp-select" onchange="this.form.submit()">
+                    <option value="">Pilih Project</option>
+                    @foreach ($projects as $project)
+                        <option value="{{ $project->id }}" @selected((string) $projectFilter === (string) $project->id)>
+                            {{ $project->no_project }} &middot; {{ $project->nama_project }}
+                        </option>
+                    @endforeach
+                </select>
+
                 <select name="programmer" class="sp-select" onchange="this.form.submit()">
                     <option value="">Semua Programmer</option>
                     @foreach ($programmers as $programmer)
                         <option value="{{ $programmer->id }}" @selected((string) $programmerFilter === (string) $programmer->id)>
                             {{ $programmer->name }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <select name="pm" class="sp-select" onchange="this.form.submit()">
+                    <option value="">Semua PM</option>
+                    @foreach ($pms as $pm)
+                        <option value="{{ $pm->id }}" @selected((string) $pmFilter === (string) $pm->id)>
+                            {{ $pm->name }}
                         </option>
                     @endforeach
                 </select>
@@ -126,6 +115,8 @@
                 <input type="hidden" name="status" value="{{ $statusFilter }}">
                 <input type="hidden" name="programmer" value="{{ $programmerFilter }}">
                 <input type="hidden" name="weekly" value="{{ $weeklyFilter }}">
+                <input type="hidden" name="project" value="{{ $projectFilter }}">
+                <input type="hidden" name="pm" value="{{ $pmFilter }}">
 
                 <label class="sp-show" style="font-weight:600;color:#1e3a5f;">
                     Pilih PT
@@ -155,7 +146,7 @@
                     Hapus PT
                 </button>
 
-                @if ($cari || $statusFilter || $companyFilter || $programmerFilter || $weeklyFilter)
+                @if ($cari || $statusFilter || $companyFilter || $programmerFilter || $weeklyFilter || $projectFilter || $pmFilter)
                     <a href="{{ route('pembimbing.orders.index', ['jenis' => 'bug']) }}" class="sp-resetbtn">Reset</a>
                 @endif
 
@@ -190,6 +181,7 @@
                                 <th>Level</th>
                                 <th>Priority</th>
                                 <th>Programmer</th>
+                                <th>PM</th>
                                 <th>Deadline</th>
                                 <th>Status</th>
                                 <th>Weekly Meeting</th>
@@ -241,6 +233,10 @@
 
                                     <td class="{{ $order->programmer ? '' : 'sp-muted' }}">
                                         {{ $order->programmer->name ?? 'Belum di-assign' }}
+                                    </td>
+
+                                    <td class="{{ $order->creator ? 'sp-nowrap' : 'sp-muted sp-nowrap' }}">
+                                        {{ $order->creator->name ?? '-' }}
                                     </td>
 
                                     <td style="white-space:nowrap">
@@ -355,7 +351,7 @@
 
                         <div class="mb-3">
                             <label for="createCompanyNama" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Nama PT
+                                Nama PT <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="createCompanyNama" name="nama_pt"
                                 value="{{ old('nama_pt') }}" required
@@ -365,7 +361,7 @@
                         <div class="mb-4">
                             <label for="createCompanySingkatan"
                                 class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Singkatan
+                                Singkatan <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="createCompanySingkatan" name="singkatan"
                                 value="{{ old('singkatan') }}" maxlength="20" required
@@ -411,7 +407,7 @@
 
                         <div class="mb-3">
                             <label for="editCompanyNama" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Nama PT
+                                Nama PT <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="editCompanyNama" name="nama_pt"
                                 value="{{ old('nama_pt', $selectedCompany?->nama_pt) }}" required
@@ -421,7 +417,7 @@
                         <div class="mb-4">
                             <label for="editCompanySingkatan"
                                 class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Singkatan
+                                Singkatan <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="editCompanySingkatan" name="singkatan"
                                 value="{{ old('singkatan', $selectedCompany?->singkatan) }}" maxlength="20" required

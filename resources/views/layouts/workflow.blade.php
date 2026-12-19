@@ -1,6 +1,7 @@
 @php
     $pengguna = auth()->user();
     $menu = \App\Support\SidebarMenu::for($pengguna);
+    $lebarKonten = $pengguna?->role === 'admin' ? 'lg:ml-56' : 'lg:ml-60';
     $active = $active ?? '';
     // Judul topbar: variabel $title dari controller, atau @section('title') dari view.
     $judulHalaman = trim((string) ($title ?? '')) !== '' ? $title : trim($__env->yieldContent('title'));
@@ -26,7 +27,7 @@
         @include('partials.sidebar')
 
         {{-- KONTEN --}}
-        <div class="flex-1 min-w-0 lg:ml-60">
+        <div class="flex-1 min-w-0 {{ $lebarKonten }}">
             @if ($pengguna->role === 'pembimbing')
                 @include('pembimbing.partials.topbar', ['judul' => $judulHalaman, 'tautanMobile' => $menu])
             @else
@@ -67,7 +68,7 @@
             </header>
             @endif
 
-            <main class="p-4 sm:p-6">
+            <main class="{{ request()->routeIs('programmer.dashboard') ? 'p-5 sm:p-8' : 'p-4 sm:p-6' }}">
                 @yield('content')
             </main>
 

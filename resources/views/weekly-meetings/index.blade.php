@@ -28,46 +28,6 @@
 @endphp
 
 @section('content')
-    <div
-        class="relative overflow-hidden mb-3 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
-
-        <span class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10"></span>
-        <span class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5"></span>
-
-        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-
-            <div>
-                <div
-                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
-                    <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
-                    Agenda Meeting
-                </div>
-
-                <h1 class="text-lg sm:text-xl font-bold">Weekly Meeting</h1>
-
-                <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
-                    @if ($labelPeriode)
-                        Agenda {{ $labelPeriode }}
-                        @if ($meeting?->programmer)
-                            &middot; {{ $meeting->programmer->name }}
-                        @endif
-                    @else
-                        Belum ada agenda meeting yang dibuat.
-                    @endif
-                </p>
-            </div>
-
-            @if ($createRoute)
-                <a href="{{ route($createRoute) }}"
-                    class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 transition">
-                    <span class="text-sm leading-none">+</span>
-                    Buat Agenda Baru
-                </a>
-            @endif
-
-        </div>
-    </div>
-
     {{-- KARTU TABEL --}}
     <div class="sp-card">
         <div class="sp-head">
@@ -78,20 +38,51 @@
                 </div>
 
                 <p class="text-[11px] text-slate-500 mt-0.5">
-                    @if ($meeting)
-                        {{ $formatTanggal($selectedDate) }}
-                        &middot; {{ $meeting->programmer->name ?? '-' }}
-                        &middot; Total {{ $totalOrder }} order
+                    @if ($labelPeriode)
+                        Agenda {{ $labelPeriode }}
+                        @if ($meeting?->programmer)
+                            &middot; {{ $meeting->programmer->name }}
+                        @endif
+                        @if ($meeting)
+                            &middot; {{ $formatTanggal($selectedDate) }}
+                            &middot; Total {{ $totalOrder }} order
+                        @endif
+                    @elseif ($agendaWeeks->isEmpty())
+                        Belum ada agenda meeting yang dibuat.
                     @else
                         Pilih minggu agenda dan programmer untuk menampilkan order.
                     @endif
                 </p>
             </div>
+
+            <div class="flex items-center gap-2.5">
+                @if ($agendaWeeks->isNotEmpty())
+                    <label class="sp-show" style="font-size:12px;color:#475569;">
+                        Show
+                        <select name="show" form="filter-agenda" class="sp-select"
+                            onchange="document.getElementById('filter-agenda').submit()">
+                            @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
+                                <option value="{{ $opsi }}" @selected((int) $perPage === $opsi)>
+                                    {{ $opsi }}
+                                </option>
+                            @endforeach
+                        </select>
+                        data
+                    </label>
+                @endif
+
+                @if ($createRoute)
+                    <a href="{{ route($createRoute) }}" class="sp-newbtn">
+                        <span class="text-sm leading-none">+</span>
+                        Buat Agenda Baru
+                    </a>
+                @endif
+            </div>
         </div>
 
         {{-- FILTER: tanggal agenda dan programmer, posisi seperti filter di tabel Bug --}}
         @if ($agendaWeeks->isNotEmpty())
-            <form method="GET" action="{{ url()->current() }}" class="sp-filter">
+            <form id="filter-agenda" method="GET" action="{{ url()->current() }}" class="sp-filter">
                 <span class="text-[12px] font-semibold text-slate-500">Tanggal agenda</span>
 
                 <select id="minggu" name="minggu" class="sp-select" style="min-width: 220px"
@@ -131,21 +122,6 @@
                         @endforeach
                     </select>
                 @endif
-
-                {{-- SHOW DATA: jumlah order per halaman, selalu di paling kanan --}}
-                <label
-                    style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-left:auto;">
-                    Show
-                    <select name="show" class="sp-select" style="min-width:56px;"
-                        onchange="this.form.submit()">
-                        @foreach ([5, 10, 15, 25, 50, 100] as $opsi)
-                            <option value="{{ $opsi }}" @selected((int) $perPage === $opsi)>
-                                {{ $opsi }}
-                            </option>
-                        @endforeach
-                    </select>
-                    data
-                </label>
             </form>
         @endif
 
@@ -168,9 +144,19 @@
                                 // Status manual (Bug / Qc Reject / On Qc) menang,
                                 // sisanya dihitung otomatis dari tanggal.
                                 $pivotStatus = $order->pivot->effectiveStatus($order->status);
+
+                                $rowClass = match ($pivotStatus) {
+                                    'on_progress' => 'sp-row-on-progress',
+                                    'done' => 'sp-row-disetujui',
+                                    'bug' => 'sp-row-bug',
+                                    'overdue' => 'sp-row-overdue',
+                                    'qc_reject' => 'sp-row-qc-reject',
+                                    'on_qc' => 'sp-row-on-qc',
+                                    default => 'sp-row-belum',
+                                };
                             @endphp
 
-                            <tr class="hover:bg-slate-50 transition-colors">
+                            <tr class="hover:bg-slate-50 transition-colors {{ $rowClass }}">
                                 <td class="whitespace-nowrap px-2.5 py-2 text-[11px] font-semibold text-blue-700">
                                     {{ $order->no_order }}
                                 </td>

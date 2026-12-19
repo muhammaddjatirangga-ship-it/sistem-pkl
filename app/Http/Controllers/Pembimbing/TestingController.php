@@ -549,6 +549,11 @@ class TestingController extends Controller
                 ->with('error', 'PT tidak dapat dihapus karena masih memiliki laporan.');
         }
 
+        if ($company->projects()->exists()) {
+            return $this->redirectAfterCompanyChange($request)
+                ->with('error', 'PT tidak dapat dihapus karena masih memiliki project.');
+        }
+
         $company->delete();
 
         return $this->redirectAfterCompanyChange($request)

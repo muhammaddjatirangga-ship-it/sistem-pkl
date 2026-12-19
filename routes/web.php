@@ -9,6 +9,7 @@ use App\Http\Controllers\Pembimbing\FeatureController as PembimbingFeatureContro
 use App\Http\Controllers\Pembimbing\LaporanController as PembimbingLaporanController;
 use App\Http\Controllers\Pembimbing\ModulController as PembimbingModulController;
 use App\Http\Controllers\Pembimbing\OrderController as PembimbingOrderController;
+use App\Http\Controllers\Pembimbing\ProjectController as PembimbingProjectController;
 use App\Http\Controllers\Pembimbing\PushController as PembimbingPushController;
 use App\Http\Controllers\Pembimbing\SaranPerbaikanController as PembimbingSaranPerbaikanController;
 use App\Http\Controllers\Pembimbing\TemuanController as PembimbingTemuanController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Programmer\LaporanController as ProgrammerLaporanContro
 use App\Http\Controllers\Programmer\OrderController as ProgrammerOrderController;
 use App\Http\Controllers\Programmer\WeeklyMeetingController as ProgrammerWeeklyMeetingController;
 use App\Http\Controllers\Siswa\OrderController as SiswaOrderController;
+use App\Http\Controllers\Siswa\ProjectController as SiswaProjectController;
 use App\Http\Controllers\Siswa\SaranPerbaikanController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\TestingController;
@@ -119,6 +121,28 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/siswa/orders/{order}/forum', [SiswaOrderController::class, 'storeComment'])
             ->name('siswa.orders.forum.store');
+
+        // PROJECT (akses bersama: semua Tester melihat seluruh Project)
+        Route::get('/siswa/projects', [SiswaProjectController::class, 'index'])
+            ->name('siswa.projects.index');
+
+        Route::get('/siswa/projects/create', [SiswaProjectController::class, 'create'])
+            ->name('siswa.projects.create');
+
+        Route::post('/siswa/projects', [SiswaProjectController::class, 'store'])
+            ->name('siswa.projects.store');
+
+        Route::get('/siswa/projects/{project}/edit', [SiswaProjectController::class, 'edit'])
+            ->name('siswa.projects.edit');
+
+        Route::put('/siswa/projects/{project}', [SiswaProjectController::class, 'update'])
+            ->name('siswa.projects.update');
+
+        Route::delete('/siswa/projects/{project}', [SiswaProjectController::class, 'destroy'])
+            ->name('siswa.projects.destroy');
+
+        Route::get('/siswa/projects/{project}', [SiswaProjectController::class, 'show'])
+            ->name('siswa.projects.show');
 
         // SARAN PERBAIKAN
         Route::get('/siswa/saran', [SaranPerbaikanController::class, 'index'])
@@ -243,6 +267,34 @@ Route::middleware('auth')->group(function () {
 
         Route::delete('/pembimbing/orders/{order}', [PembimbingOrderController::class, 'destroy'])
             ->name('pembimbing.orders.destroy');
+
+        // PROJECT
+        Route::get('/pembimbing/projects', [PembimbingProjectController::class, 'index'])
+            ->name('pembimbing.projects.index');
+
+        Route::get('/pembimbing/projects/create', [PembimbingProjectController::class, 'create'])
+            ->name('pembimbing.projects.create');
+
+        Route::post('/pembimbing/projects', [PembimbingProjectController::class, 'store'])
+            ->name('pembimbing.projects.store');
+
+        Route::get('/pembimbing/projects/{project}/edit', [PembimbingProjectController::class, 'edit'])
+            ->name('pembimbing.projects.edit');
+
+        Route::put('/pembimbing/projects/{project}', [PembimbingProjectController::class, 'update'])
+            ->name('pembimbing.projects.update');
+
+        Route::post('/pembimbing/projects/{project}/status', [PembimbingProjectController::class, 'updateStatus'])
+            ->name('pembimbing.projects.status');
+
+        Route::delete('/pembimbing/projects/{project}', [PembimbingProjectController::class, 'destroy'])
+            ->name('pembimbing.projects.destroy');
+
+        Route::delete('/pembimbing/projects/{project}/orders/{order}', [PembimbingProjectController::class, 'destroyOrder'])
+            ->name('pembimbing.projects.orders.destroy');
+
+        Route::get('/pembimbing/projects/{project}', [PembimbingProjectController::class, 'show'])
+            ->name('pembimbing.projects.show');
 
         // AKTIVITAS PUSH PROGRAMMER
         Route::get('/pembimbing/aktivitas-push', [PembimbingPushController::class, 'index'])

@@ -7,10 +7,8 @@
 @section('content')
     <div class="max-w-2xl mx-auto">
         <div class="mb-4">
-            <a href="{{ route('pembimbing.weekly.index') }}"
+            <a href="{{ \App\Support\ListPagination::url('pembimbing.weekly.index') }}"
                 class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke weekly meeting</a>
-
-            <h1 class="text-xl font-bold text-slate-900 mt-2">Buat Agenda Baru</h1>
 
             <p class="text-sm text-slate-500 mt-1">
                 Satu programmer hanya boleh punya satu agenda pada tanggal yang sama.
@@ -24,7 +22,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label for="agenda_date" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Tanggal Agenda
+                        Tanggal Agenda <span class="text-red-500">*</span>
                     </label>
 
                     <input type="date" id="agenda_date" name="agenda_date" required
@@ -38,7 +36,7 @@
 
                 <div>
                     <label for="programmer_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Programmer
+                        Programmer <span class="text-red-500">*</span>
                     </label>
 
                     <select id="programmer_id" name="programmer_id" required
@@ -65,7 +63,7 @@
                     Simpan Agenda
                 </button>
 
-                <a href="{{ route('pembimbing.weekly.index') }}"
+                <a href="{{ \App\Support\ListPagination::url('pembimbing.weekly.index') }}"
                     class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
                     Batal
                 </a>

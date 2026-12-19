@@ -68,41 +68,6 @@
             <!-- CONTENT -->
             <section class="p-5 sm:p-8">
 
-                <!-- HEADER -->
-                <div class="page-enter mb-7">
-
-                    <div
-                        class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-6 sm:px-8 py-7 text-white shadow-lg shadow-blue-900/15">
-
-                        <span
-                            class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10">
-                        </span>
-
-                        <span
-                            class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5">
-                        </span>
-
-                        <div class="relative z-10">
-
-                            <p class="text-sm text-blue-200 mb-2">
-                                PM
-                            </p>
-
-                            <h1 class="text-2xl sm:text-3xl font-bold">
-                                Detail Bug / Testing
-                            </h1>
-
-                            <p class="text-sm sm:text-base text-blue-100/80 mt-2 max-w-2xl">
-                                Lihat detail hasil testing dan berikan catatan kepada tester.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
                 <!-- ERROR -->
                 @if($errors->any())
 
@@ -684,7 +649,7 @@
                 <div class="mt-6 flex justify-end">
 
                     <a
-                        href="{{ route('pembimbing.testing.index', request()->query()) }}"
+                        href="{{ \App\Support\ListPagination::url('pembimbing.testing.index') }}"
                         class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-semibold transition">
 
                         <i class="fa-solid fa-arrow-left"></i>

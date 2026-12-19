@@ -510,13 +510,11 @@ test('satu order yang dibuka ulang lalu di-push lagi tetap dihitung satu push', 
         ])
         ->assertRedirect(route('programmer.orders.show', $order));
 
-    // Order dibuka kembali ke Ongoing, lalu di-push lagi di hari yang sama.
-    $this->actingAs($programmer)
-        ->post(route('programmer.orders.status', $order), [
-            'status' => Order::STATUS_ONGOING,
-            'catatan' => 'Masih ada revisi.',
-        ])
-        ->assertRedirect(route('programmer.orders.show', $order));
+    // PM membuka kembali order ke Ongoing, lalu programmer push lagi di hari yang sama.
+    $order->refresh()->update([
+        'status' => Order::STATUS_ONGOING,
+        'finished_at' => null,
+    ]);
 
     $this->actingAs($programmer)
         ->post(route('programmer.orders.status', $order), [

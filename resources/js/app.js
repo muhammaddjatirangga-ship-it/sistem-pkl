@@ -104,21 +104,24 @@ Alpine.start();
             event.stopPropagation();
         });
 
-        const options = Array.from(select.options);
+        const options = Array.from(select.options).filter(function (nativeOption) {
+            return !nativeOption.hidden;
+        });
         let selectedIndex = -1;
 
         options.forEach(function (nativeOption, index) {
             const option = document.createElement('button');
+            const isSelected = nativeOption.index === select.selectedIndex;
 
             option.type = 'button';
             option.className = 'scroll-select-option';
             option.setAttribute('role', 'option');
-            option.setAttribute('aria-selected', String(index === select.selectedIndex));
+            option.setAttribute('aria-selected', String(isSelected));
             option.dataset.value = nativeOption.value;
             option.textContent = nativeOption.label || nativeOption.text;
             option.disabled = nativeOption.disabled;
 
-            if (index === select.selectedIndex) {
+            if (isSelected) {
                 selectedIndex = index;
             }
 

@@ -699,7 +699,8 @@
 ========================================================= */
 
 .forum-scroll {
-    max-height: clamp(10rem, 30vh, 20rem);
+    max-height: clamp(20rem, 58vh, 44rem);
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
 }

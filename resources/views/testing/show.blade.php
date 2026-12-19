@@ -5,7 +5,7 @@
 @section('content')
     <div class="max-w-5xl mx-auto space-y-4">
         <div>
-            <a href="{{ route('siswa.testing.index', ['company' => $testing->testing_company_id]) }}"
+            <a href="{{ \App\Support\ListPagination::url('siswa.testing.index', ['company' => $testing->testing_company_id]) }}"
                 class="text-xs font-semibold text-blue-600 hover:text-blue-800">
                 &larr; Kembali ke Bug / Request
             </a>

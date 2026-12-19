@@ -47,6 +47,7 @@ class Order extends Model
 
     protected $fillable = [
         'no_order',
+        'project_id',
         'testing_id',
         'testing_company_id',
         'created_by',
@@ -87,6 +88,11 @@ class Order extends Model
         } while (static::query()->where('no_order', $noOrder)->exists());
 
         return $noOrder;
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function testingCompany(): BelongsTo
@@ -306,6 +312,14 @@ class Order extends Model
             self::STATUS_QC,
             self::STATUS_LIVE,
         ], true);
+    }
+
+    /**
+     * Order selesai penuh hanya jika sudah Done – To Live (tahap akhir).
+     */
+    public function isCompleted(): bool
+    {
+        return $this->status === self::STATUS_LIVE;
     }
 
     /**

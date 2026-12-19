@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Order;
 use App\Models\OrderProgressLog;
+use App\Models\Project;
 use App\Models\TestingCompany;
 use App\Models\User;
 use Carbon\Carbon;
@@ -27,6 +28,7 @@ class OrderHistoryLogger
         'status' => 'Status order',
         'weekly_meeting_status' => 'Status weekly meeting',
         'assigned_programmer_id' => 'Programmer',
+        'project_id' => 'Project',
         'testing_company_id' => 'PT / Perusahaan',
         'deadline' => 'Deadline',
         'modul' => 'Modul',
@@ -138,6 +140,7 @@ class OrderHistoryLogger
             'status' => Order::statusLabelFor((string) $value),
             'weekly_meeting_status' => Order::weeklyStatusLabelFor((string) $value),
             'assigned_programmer_id' => self::userName((int) $value),
+            'project_id' => self::projectName((int) $value),
             'testing_company_id' => self::companyName((int) $value),
             'deadline' => Carbon::parse((string) $value)->format('d/m/Y'),
             'approved_at' => Carbon::parse((string) $value)->format('d/m/Y H:i'),
@@ -154,6 +157,13 @@ class OrderHistoryLogger
     private static function companyName(int $companyId): ?string
     {
         return TestingCompany::query()->whereKey($companyId)->value('nama_pt');
+    }
+
+    private static function projectName(int $projectId): ?string
+    {
+        $project = Project::query()->whereKey($projectId)->first(['no_project', 'nama_project']);
+
+        return $project?->displayLabel();
     }
 
     /**
@@ -183,6 +193,9 @@ class OrderHistoryLogger
             'assigned_programmer_id' => $newValue === null
                 ? 'Order dilepas dari programmer.'
                 : 'Order ditugaskan ke '.$newValue.'.',
+            'project_id' => $newValue === null
+                ? 'Project order dilepas.'
+                : 'Project order diubah menjadi '.$newValue.'.',
             'testing_company_id' => $newValue === null
                 ? 'PT order dihapus.'
                 : 'PT order diubah menjadi '.$newValue.'.',

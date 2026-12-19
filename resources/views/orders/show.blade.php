@@ -61,6 +61,60 @@
             background-color: #dbeafe;
             color: #1d4ed8;
         }
+
+        .forum-scroll {
+            max-height: clamp(20rem, 58vh, 44rem);
+            min-height: 0;
+        }
+
+        .order-forum-title {
+            font-size: 1.0625rem;
+            line-height: 1.5rem;
+        }
+
+        .order-forum-desc {
+            font-size: 0.8125rem;
+            line-height: 1.2rem;
+        }
+
+        .order-forum-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            font-size: 0.875rem;
+        }
+
+        .order-forum-name {
+            font-size: 0.875rem;
+        }
+
+        .order-forum-meta {
+            font-size: 0.75rem;
+        }
+
+        .order-forum-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 0.875rem;
+        }
+
+        .order-forum-body {
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        .order-forum-empty {
+            font-size: 0.875rem;
+        }
+
+        .order-forum-input {
+            font-size: 0.875rem;
+            line-height: 1.55;
+            padding: 0.625rem 0.75rem;
+        }
+
+        .order-forum-submit {
+            font-size: 0.8125rem;
+            padding: 0.625rem 1.125rem;
+        }
     </style>
 @endpush
 
@@ -68,7 +122,7 @@
     <div class="max-w-5xl mx-auto space-y-4">
         <div>
             <a href="{{ $backRoute }}" class="text-xs font-semibold text-blue-600 hover:text-blue-800">
-                &larr; Kembali
+                &larr; {{ $backLabel ?? 'Kembali' }}
             </a>
 
             <div class="mt-2 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
@@ -194,6 +248,30 @@
                     <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Dibuat Oleh</dt>
                     <dd class="text-slate-700 mt-0.5">{{ $order->creator->name ?? '-' }}</dd>
                 </div>
+
+                @if ($order->project)
+                    @php
+                        $projectDetailRoute = match (auth()->user()?->role) {
+                            'siswa' => 'siswa.projects.show',
+                            'pembimbing', 'admin' => 'pembimbing.projects.show',
+                            default => null,
+                        };
+                    @endphp
+
+                    <div>
+                        <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Project</dt>
+                        <dd class="text-slate-700 mt-0.5">
+                            @if ($projectDetailRoute)
+                                <a href="{{ route($projectDetailRoute, $order->project) }}"
+                                    class="text-blue-600 hover:text-blue-800">
+                                    {{ $order->project->no_project }} &middot; {{ $order->project->nama_project }}
+                                </a>
+                            @else
+                                {{ $order->project->no_project }} &middot; {{ $order->project->nama_project }}
+                            @endif
+                        </dd>
+                    </div>
+                @endif
 
                 @if ($order->testing)
                     <div>
@@ -402,7 +480,7 @@
                 @endif
             </div>
 
-            @if ($statusRoute)
+            @if ($statusRoute && (! $singleDoneAction || $order->status === \App\Models\Order::STATUS_ONGOING))
                 <form action="{{ $statusRoute }}" method="POST" enctype="multipart/form-data"
                     class="px-4 py-4 space-y-3">
                     @csrf
@@ -422,17 +500,10 @@
 
                     <div class="flex flex-wrap gap-2">
                         @if ($singleDoneAction)
-                            @if ($order->status === \App\Models\Order::STATUS_ONGOING)
-                                <button type="submit" name="status" value="commit"
-                                    class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-                                    Done Commit &amp; Push
-                                </button>
-                            @else
-                                <button type="submit" name="status" value="ongoing"
-                                    class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">
-                                    Buka Kembali (Ongoing)
-                                </button>
-                            @endif
+                            <button type="submit" name="status" value="commit"
+                                class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+                                Done Commit &amp; Push
+                            </button>
                         @else
                             @if ($order->status === \App\Models\Order::STATUS_ONGOING)
                                 <button type="submit" name="status" value="ongoing"
@@ -472,6 +543,10 @@
                         @endif
                     </div>
                 </form>
+            @elseif ($statusRoute && $singleDoneAction)
+                <p class="px-4 py-4 text-xs text-slate-500">
+                    Order sudah selesai. Hanya PM yang dapat membuka kembali order.
+                </p>
             @endif
 
             <div class="riwayat-scroll px-4 py-3 pr-3 space-y-3 {{ $statusRoute ? 'border-t border-slate-100' : '' }}">
@@ -772,33 +847,33 @@
 
             {{-- PANEL: FORUM DISKUSI --}}
             <section id="forum" data-order-panel="forum" role="tabpanel" class="hidden">
-            <div class="px-4 py-3 border-b border-slate-100">
-                <h3 class="text-sm font-bold text-slate-900">Forum Diskusi Order</h3>
-                <p class="text-[11px] text-slate-500 mt-0.5">
+            <div class="px-5 py-4 border-b border-slate-100">
+                <h3 class="order-forum-title font-bold text-slate-900">Forum Diskusi Order</h3>
+                <p class="order-forum-desc text-slate-500 mt-1">
                     Diskusikan order ini dengan PM / Programmer.
                 </p>
             </div>
 
-            <div class="px-4 py-4 space-y-3 forum-scroll riwayat-scrollbar">
+            <div class="px-5 py-4 space-y-3 forum-scroll riwayat-scrollbar">
                 @forelse ($order->comments as $comment)
-                    <div class="flex gap-2.5">
+                    <div class="flex gap-3">
                         <div
-                            class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center text-[11px] font-bold flex-shrink-0">
+                            class="order-forum-avatar rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-white flex items-center justify-center font-bold flex-shrink-0">
                             {{ strtoupper(substr($comment->user->name ?? '?', 0, 1)) }}
                         </div>
 
-                        <div class="flex-1 min-w-0 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5">
+                        <div class="order-forum-bubble flex-1 min-w-0 bg-slate-50 border border-slate-100">
                             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                <p class="text-xs font-semibold text-slate-800">
+                                <p class="order-forum-name font-semibold text-slate-800">
                                     {{ $comment->user->name ?? 'Pengguna' }}
                                 </p>
-                                <p class="text-[10px] text-slate-400">
+                                <p class="order-forum-meta text-slate-400">
                                     {{ $comment->user->roleLabel() ?? '-' }} &middot;
                                     {{ $comment->created_at->format('d/m/Y H:i') }}
                                 </p>
                             </div>
 
-                            <p class="text-sm text-slate-700 mt-1 whitespace-pre-line">{{ $comment->body }}</p>
+                            <p class="order-forum-body text-slate-700 mt-1.5 whitespace-pre-line">{{ $comment->body }}</p>
 
                             @if ($comment->attachment)
                                 <div class="mt-2">
@@ -822,31 +897,31 @@
                         </div>
                     </div>
                 @empty
-                    <p class="text-center text-[12px] text-slate-400 py-3">
+                    <p class="order-forum-empty text-center text-slate-400 py-6">
                         Belum ada diskusi. Mulai percakapan pertama.
                     </p>
                 @endforelse
             </div>
 
             <form action="{{ $forumRoute }}" method="POST" enctype="multipart/form-data"
-                class="px-4 py-3 border-t border-slate-100 space-y-2">
+                class="px-5 py-4 border-t border-slate-100 space-y-3">
                 @csrf
-
-                <textarea name="body" rows="3" required placeholder="Tulis pesan diskusi..."
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">{{ old('body') }}</textarea>
 
                 @if ($canAttach)
                     <div>
                         <input type="file" name="attachment"
                             accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov"
                             class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
-                        <p class="text-[10px] text-slate-400 mt-1">Foto / video, maksimal 20 MB.</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Foto / video, maksimal 20 MB.</p>
                     </div>
                 @endif
 
+                <textarea name="body" rows="4" required placeholder="Tulis pesan diskusi..."
+                    class="order-forum-input w-full rounded-lg border border-slate-300 focus:border-blue-500 focus:ring-blue-500">{{ old('body') }}</textarea>
+
                 <div class="flex justify-end">
                     <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
+                        class="order-forum-submit rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">
                         Kirim Pesan
                     </button>
                 </div>

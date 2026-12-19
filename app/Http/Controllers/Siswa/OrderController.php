@@ -20,6 +20,7 @@ class OrderController extends Controller
         $this->pastikanPelapor($order);
 
         $order->load([
+            'project',
             'testingCompany',
             'programmer',
             'creator',

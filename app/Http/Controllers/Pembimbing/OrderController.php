@@ -8,10 +8,12 @@ use App\Models\Modul;
 use App\Models\Order;
 use App\Models\OrderComment;
 use App\Models\OrderProgressLog;
+use App\Models\Project;
 use App\Models\SaranPerbaikan;
 use App\Models\Testing;
 use App\Models\TestingCompany;
 use App\Models\User;
+use App\Support\ListPagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,6 +51,8 @@ class OrderController extends Controller
         $companyFilter = (string) $request->input('company');
         $programmerFilter = (string) $request->input('programmer');
         $weeklyFilter = (string) $request->input('weekly');
+        $projectFilter = (string) $request->input('project');
+        $pmFilter = (string) $request->input('pm');
 
         $perPage = (int) $request->query('show', 5);
 
@@ -100,6 +104,14 @@ class OrderController extends Controller
                 $query->where('weekly_meeting_status', $weeklyFilter);
             }
 
+            if ($projectFilter !== '') {
+                $query->where('project_id', $projectFilter);
+            }
+
+            if ($pmFilter !== '') {
+                $query->where('created_by', $pmFilter);
+            }
+
             if ($cari !== '') {
                 $query->where(function ($subQuery) use ($cari) {
                     $subQuery->where('no_order', 'like', "%{$cari}%")
@@ -130,7 +142,11 @@ class OrderController extends Controller
             'companyFilter' => $companyFilter,
             'programmerFilter' => $programmerFilter,
             'weeklyFilter' => $weeklyFilter,
+            'projectFilter' => $projectFilter,
+            'pmFilter' => $pmFilter,
+            'projects' => Project::with('testingCompany')->orderBy('no_project')->get(),
             'programmers' => $this->programmers(),
+            'pms' => $this->pms(),
             'cari' => $cari,
         ]);
     }
@@ -158,11 +174,22 @@ class OrderController extends Controller
             $order = $testing->order;
         }
 
+        // PT dari filter daftar order dipakai sebagai pilihan awal form,
+        // tetapi tetap harus dipilih manual bila filter daftar "Semua PT".
+        $selectedCompanyId = null;
+        $requestedCompanyId = $request->integer('company');
+
+        if ($requestedCompanyId > 0) {
+            $selectedCompanyId = TestingCompany::whereKey($requestedCompanyId)->value('id');
+        }
+
         return view('pembimbing.orders.create', [
             'testing' => $testing,
             'order' => $order,
             'reopen' => false,
+            'selectedCompanyId' => $selectedCompanyId,
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
+            'projectOptions' => $this->projectOptions($order),
             'programmers' => $this->programmers(),
             'moduls' => Modul::orderBy('nama')->get(),
             'features' => Feature::namaOptions($order?->feature ?? $testing?->feature),
@@ -186,6 +213,7 @@ class OrderController extends Controller
             'order' => $order,
             'reopen' => true,
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
+            'projectOptions' => $this->projectOptions($order),
             'programmers' => $this->programmers(),
             'moduls' => Modul::orderBy('nama')->get(),
             'features' => Feature::namaOptions($order->feature),
@@ -229,6 +257,7 @@ class OrderController extends Controller
 
             $order = Order::create([
                 'no_order' => Order::generateNoOrder($company->id, $company->singkatan),
+                'project_id' => $validated['project_id'] ?? null,
                 'testing_id' => $validated['testing_id'] ?? null,
                 'testing_company_id' => $company->id,
                 'created_by' => Auth::id(),
@@ -274,9 +303,10 @@ class OrderController extends Controller
             ->with('success', 'Order '.$order->no_order.' berhasil dibuat.');
     }
 
-    public function show(Order $order): View
+    public function show(Request $request, Order $order): View
     {
         $order->load([
+            'project',
             'testingCompany',
             'programmer',
             'creator',
@@ -288,9 +318,14 @@ class OrderController extends Controller
             'histories.user',
         ]);
 
+        $fromProject = $request->query('kembali') === 'project' && $order->project_id !== null;
+
         return view('orders.show', [
             'order' => $order,
-            'backRoute' => route('pembimbing.orders.index'),
+            'backRoute' => $fromProject
+                ? ($this->rememberedProjectUrl($order->project_id) ?? route('pembimbing.projects.show', $order->project_id)).'#checklist'
+                : ListPagination::url('pembimbing.orders.index'),
+            'backLabel' => $fromProject ? 'Kembali ke Checklist Project' : 'Kembali',
             'forumRoute' => route('pembimbing.orders.forum.store', $order),
             'statusRoute' => route('pembimbing.orders.status', $order),
             'editRoute' => route('pembimbing.orders.edit', $order),
@@ -299,14 +334,28 @@ class OrderController extends Controller
         ]);
     }
 
-    public function edit(Order $order): View
+    /**
+     * URL detail Project terakhir (termasuk halaman checklist) bila ada.
+     */
+    private function rememberedProjectUrl(int $projectId): ?string
+    {
+        $path = parse_url(route('pembimbing.projects.show', $projectId), PHP_URL_PATH);
+
+        return is_string($path) ? ListPagination::urlForPath($path) : null;
+    }
+
+    public function edit(Request $request, Order $order): View
     {
         $order->load('testing.testingCompany', 'testing.comments.user');
+
+        $fromProject = $request->query('kembali') === 'project' && $order->project_id !== null;
 
         return view('pembimbing.orders.edit', [
             'order' => $order,
             'testing' => $order->testing,
+            'fromProject' => $fromProject,
             'companies' => TestingCompany::orderBy('nama_pt')->get(),
+            'projectOptions' => $this->projectOptions($order),
             'programmers' => $this->programmers(),
             'moduls' => Modul::orderBy('nama')->get(),
             'features' => Feature::namaOptions($order->feature),
@@ -322,6 +371,7 @@ class OrderController extends Controller
         $order->loadMissing('testing');
 
         $order->fill([
+            'project_id' => $validated['project_id'] ?? null,
             'testing_company_id' => $validated['testing_company_id'],
             'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
             'modul' => $validated['modul'],
@@ -332,9 +382,17 @@ class OrderController extends Controller
             'deadline' => $validated['deadline'] ?? null,
         ]);
 
+        $returnToProject = $request->input('return_to') === 'project' && $order->project_id !== null;
+
         $hasNewBukti = $request->hasFile('bukti');
 
         if (! $hasNewBukti && ! $order->isDirty()) {
+            if ($returnToProject) {
+                return redirect()
+                    ->route('pembimbing.orders.show', ['order' => $order, 'kembali' => 'project'])
+                    ->with('success', 'Tidak ada perubahan pada Order.');
+            }
+
             return back();
         }
 
@@ -373,6 +431,12 @@ class OrderController extends Controller
             }
         });
 
+        if ($returnToProject) {
+            return redirect()
+                ->route('pembimbing.orders.show', ['order' => $order, 'kembali' => 'project'])
+                ->with('success', 'Order berhasil diperbarui.');
+        }
+
         return redirect()
             ->route('pembimbing.orders.show', $order)
             ->with('success', 'Order berhasil diperbarui.');
@@ -397,6 +461,7 @@ class OrderController extends Controller
         $order->loadMissing('testing');
 
         $order->fill([
+            'project_id' => $validated['project_id'] ?? null,
             'testing_company_id' => $validated['testing_company_id'],
             'assigned_programmer_id' => $validated['assigned_programmer_id'] ?? null,
             'modul' => $validated['modul'],
@@ -476,13 +541,15 @@ class OrderController extends Controller
             ->concat([$order->bukti])
             ->filter();
 
+        $noOrder = $order->no_order;
+
         $order->delete();
 
         Storage::disk('public')->delete($lampiran->all());
 
         return redirect()
             ->route('pembimbing.orders.index')
-            ->with('success', 'Order '.$order->no_order.' berhasil dihapus.');
+            ->with('success', 'Order '.$noOrder.' berhasil dihapus.');
     }
 
     /**
@@ -625,7 +692,8 @@ class OrderController extends Controller
      */
     private function validateOrder(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate([
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'testing_id' => ['nullable', 'integer', 'exists:testings,id'],
             'testing_company_id' => ['required', 'exists:testing_companies,id'],
             'assigned_programmer_id' => [
@@ -645,6 +713,65 @@ class OrderController extends Controller
             'priority' => ['required', Rule::in(self::PRIORITIES)],
             'deadline' => ['nullable', 'date'],
         ]);
+
+        $projectId = $validated['project_id'] ?? null;
+
+        if ($projectId !== null) {
+            $project = Project::findOrFail($projectId);
+            $order = $request->route('order');
+            $order = $order instanceof Order ? $order : null;
+            $projectTidakBerubah = $order !== null
+                && (int) $order->project_id === (int) $projectId;
+
+            // Project tertutup tidak dapat dipilih untuk Order baru / yang dipindah.
+            if (! $projectTidakBerubah && $project->isClosed()) {
+                throw ValidationException::withMessages([
+                    'project_id' => 'Project yang sudah ditutup tidak dapat dipilih untuk Order.',
+                ]);
+            }
+
+            // Project yang dipilih harus milik PT yang sama dengan PT Order,
+            // termasuk Project Klien Baru yang terikat pada PT dari Notes.
+            if ((int) $project->testing_company_id !== (int) $validated['testing_company_id']) {
+                throw ValidationException::withMessages([
+                    'testing_company_id' => 'Project harus milik PT yang sama dengan Perusahaan.',
+                ]);
+            }
+        }
+
+        return $validated;
+    }
+
+    /**
+     * Pilihan dropdown Project pada form Order: hanya Project terbuka,
+     * ditambah Project tertutup yang sedang terpasang di Order ini.
+     * Metadata PT dan kategori dipakai untuk menyaring pilihan di form.
+     *
+     * @return array<int, array{label: string, company_id: int|null, klien_baru: bool}>
+     */
+    private function projectOptions(?Order $order = null): array
+    {
+        $currentProjectId = $order?->project_id;
+
+        return Project::query()
+            ->with('testingCompany')
+            ->where(function ($query) use ($currentProjectId): void {
+                $query->where('status', Project::STATUS_TERBUKA);
+
+                if ($currentProjectId !== null) {
+                    $query->orWhere('id', $currentProjectId);
+                }
+            })
+            ->orderBy('no_project')
+            ->get()
+            ->mapWithKeys(fn (Project $project): array => [
+                $project->id => [
+                    'label' => $project->displayLabel().($project->isClosed() ? ' (Tertutup)' : ''),
+                    'company_id' => $project->testing_company_id,
+                    'klien_baru' => $project->kategori_pt === Project::KATEGORI_KLIEN_BARU,
+                ],
+            ])
+            ->all();
     }
 
     /**
@@ -678,6 +805,17 @@ class OrderController extends Controller
     {
         return User::query()
             ->where('role', 'programmer')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * Semua pengguna role PM, untuk filter "Dibuat oleh PM" di daftar order.
+     */
+    private function pms()
+    {
+        return User::query()
+            ->where('role', 'pembimbing')
             ->orderBy('name')
             ->get();
     }

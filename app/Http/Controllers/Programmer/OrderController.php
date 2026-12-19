@@ -9,6 +9,7 @@ use App\Models\OrderProgressLog;
 use App\Models\SaranPerbaikan;
 use App\Models\TestingCompany;
 use App\Models\WeeklyMeeting;
+use App\Support\ListPagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,11 +19,10 @@ use Illuminate\View\View;
 class OrderController extends Controller
 {
     /**
-     * Programmer hanya punya satu aksi selesai (Done Commit & Push)
-     * dan dapat membuka kembali order ke ongoing seperti PM.
+     * Programmer hanya punya satu aksi selesai (Done Commit & Push).
+     * Programmer tidak dapat membuka kembali order; itu wewenang PM.
      */
     private const STATUSES = [
-        Order::STATUS_ONGOING,
         Order::STATUS_COMMIT,
     ];
 
@@ -120,6 +120,7 @@ class OrderController extends Controller
         $this->pastikanOrderSendiri($order);
 
         $order->load([
+            'project',
             'testingCompany',
             'programmer',
             'creator',
@@ -133,7 +134,7 @@ class OrderController extends Controller
 
         return view('orders.show', [
             'order' => $order,
-            'backRoute' => route('programmer.orders.index'),
+            'backRoute' => ListPagination::url('programmer.orders.index'),
             'forumRoute' => route('programmer.orders.forum.store', $order),
             'statusRoute' => route('programmer.orders.status', $order),
             'editRoute' => null,
@@ -143,11 +144,18 @@ class OrderController extends Controller
     }
 
     /**
-     * Update progress: Done Commit & Push atau kembali ke Ongoing.
+     * Update progress: Done Commit & Push.
+     * Order yang sudah selesai hanya dapat dibuka kembali oleh PM.
      */
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
         $this->pastikanOrderSendiri($order);
+
+        if ($order->status !== Order::STATUS_ONGOING) {
+            return redirect()
+                ->route('programmer.orders.show', $order)
+                ->with('error', 'Order sudah selesai. Hanya PM yang dapat membuka kembali order.');
+        }
 
         $validated = $request->validate([
             'status' => ['required', Rule::in(self::STATUSES)],

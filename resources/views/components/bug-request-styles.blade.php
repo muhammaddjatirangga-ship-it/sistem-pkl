@@ -204,6 +204,7 @@
         .sp-table-wide { min-width: 1080px; }
         .sp-order-no { font-weight: 700; color: #1d4ed8; white-space: nowrap; }
         .sp-muted { color: #94a3b8; }
+        .sp-nowrap { white-space: nowrap; }
 
         .sp-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 700; white-space: nowrap; }
         .sp-chip-blue { background: #eff6ff; color: #1d4ed8; }
@@ -215,6 +216,13 @@
         .sp-row-dev td:first-child { box-shadow: inset 3px 0 0 #3b82f6; }
         .sp-row-live td:first-child { box-shadow: inset 3px 0 0 #10b981; }
         .sp-row-done td:first-child { box-shadow: inset 3px 0 0 #94a3b8; }
+        .sp-row-on-progress td:first-child { box-shadow: inset 3px 0 0 #0ea5e9; }
+        .sp-row-bug td:first-child { box-shadow: inset 3px 0 0 #e11d48; }
+        .sp-row-overdue td:first-child { box-shadow: inset 3px 0 0 #dc2626; }
+        .sp-row-qc-reject td:first-child { box-shadow: inset 3px 0 0 #f97316; }
+        .sp-row-on-qc td:first-child { box-shadow: inset 3px 0 0 #8b5cf6; }
+        .sp-row-ditolak td:first-child { box-shadow: inset 3px 0 0 #ef4444; }
+        .sp-row-belum td:first-child { box-shadow: inset 3px 0 0 #94a3b8; }
 
         .sp-s-ongoing { background: #f59e0b; }
         .sp-s-commit { background: #6366f1; }

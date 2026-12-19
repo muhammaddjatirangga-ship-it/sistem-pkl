@@ -730,6 +730,42 @@ test('form edit order dari menu bug request tampil sama seperti form lihat order
         ->assertSee('PM Edit');
 });
 
+test('form buat order mengisi PT dari filter daftar order dan kosong saat Semua PT', function () {
+    $pm = User::factory()->pembimbing()->create();
+    $company = TestingCompany::factory()->create([
+        'nama_pt' => 'PT Mitra Inovasi Unggul',
+        'singkatan' => 'MIU',
+    ]);
+    $companyLain = TestingCompany::factory()->create(['nama_pt' => 'PT Lain Jaya']);
+
+    // Saat filter PT = MIU, tombol Buat Order membawa PT tersebut.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.index', ['jenis' => 'bug', 'company' => $company->id]))
+        ->assertOk()
+        ->assertSee(route('pembimbing.orders.create', ['company' => $company->id]), false)
+        ->assertSee('Semua PT')
+        ->assertSee($company->nama_pt)
+        ->assertSee($companyLain->nama_pt);
+
+    // Form Buat Order otomatis memilih PT dari filter daftar.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.create', ['company' => $company->id]))
+        ->assertOk()
+        ->assertSee('id="pilih-testing_company_id-value" value="'.$company->id.'"', false);
+
+    // Tanpa filter PT (Semua PT), Perusahaan harus dipilih manual.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.create'))
+        ->assertOk()
+        ->assertSee('id="pilih-testing_company_id-value" value=""', false);
+
+    // Parameter company yang tidak valid tidak memilih PT apa pun.
+    $this->actingAs($pm)
+        ->get(route('pembimbing.orders.create', ['company' => 999999]))
+        ->assertOk()
+        ->assertSee('id="pilih-testing_company_id-value" value=""', false);
+});
+
 test('form buat order manual menampilkan nama PM terkunci dan kolom bukti', function () {
     $pm = User::factory()->pembimbing()->create(['name' => 'PM Manual']);
 
@@ -2314,7 +2350,7 @@ test('programmer punya kontrol update status, forum, dan upload di halaman order
         ->assertSee('name="attachment"', false);
 });
 
-test('programmer menandai selesai lewat Done Commit & Push lalu dapat kembali ke ongoing', function () {
+test('programmer menandai selesai lewat Done Commit & Push dan tidak dapat membuka kembali order', function () {
     $programmer = User::factory()->programmer()->create();
     $order = Order::factory()->create([
         'status' => Order::STATUS_ONGOING,
@@ -2335,25 +2371,42 @@ test('programmer menandai selesai lewat Done Commit & Push lalu dapat kembali ke
         ->and($order->finished_at)->not->toBeNull()
         ->and($order->progressLogs()->count())->toBe(1);
 
-    // Setelah selesai, programmer hanya bisa membuka kembali ke ongoing.
+    // Setelah selesai, programmer tidak dapat membuka kembali order.
     $this->actingAs($programmer)
         ->get(route('programmer.orders.show', $order))
         ->assertOk()
-        ->assertSee('Buka Kembali (Ongoing)')
-        ->assertDontSee('name="status" value="commit"', false);
+        ->assertDontSee('Buka Kembali (Ongoing)')
+        ->assertDontSee('name="status" value="ongoing"', false)
+        ->assertDontSee('name="status" value="commit"', false)
+        ->assertSee('Hanya PM yang dapat membuka kembali order');
 
     $this->actingAs($programmer)
         ->post(route('programmer.orders.status', $order), [
             'status' => Order::STATUS_ONGOING,
             'catatan' => 'Masih ada revisi.',
         ])
-        ->assertRedirect(route('programmer.orders.show', $order));
+        ->assertRedirect(route('programmer.orders.show', $order))
+        ->assertSessionHas('error');
 
     $order->refresh();
 
-    expect($order->status)->toBe(Order::STATUS_ONGOING)
-        ->and($order->finished_at)->toBeNull()
-        ->and($order->progressLogs()->count())->toBe(2);
+    expect($order->status)->toBe(Order::STATUS_COMMIT)
+        ->and($order->progressLogs()->count())->toBe(1);
+
+    // Programmer juga tidak dapat mengirim status Ongoing untuk order yang masih Ongoing.
+    $orderOngoing = Order::factory()->create([
+        'status' => Order::STATUS_ONGOING,
+        'assigned_programmer_id' => $programmer->id,
+    ]);
+
+    $this->actingAs($programmer)
+        ->post(route('programmer.orders.status', $orderOngoing), [
+            'status' => Order::STATUS_ONGOING,
+        ])
+        ->assertSessionHasErrors('status');
+
+    expect($orderOngoing->fresh()->status)->toBe(Order::STATUS_ONGOING)
+        ->and($orderOngoing->progressLogs()->count())->toBe(0);
 });
 
 test('Done Commit & Push ikut memperbarui Bug / Request dan weekly meeting programmer', function () {
@@ -2395,22 +2448,23 @@ test('Done Commit & Push ikut memperbarui Bug / Request dan weekly meeting progr
         ->assertOk()
         ->assertDontSee($order->no_order);
 
-    // Buka kembali ke ongoing mengembalikan status meeting ke On Progress.
+    // Programmer tidak dapat membuka kembali order ke Ongoing.
     $this->actingAs($programmer)
         ->post(route('programmer.orders.status', $order), [
             'status' => Order::STATUS_ONGOING,
         ])
-        ->assertRedirect(route('programmer.orders.show', $order));
+        ->assertRedirect(route('programmer.orders.show', $order))
+        ->assertSessionHas('error');
 
-    expect($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_ON_PROGRESS)
-        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_ON_PROGRESS);
+    expect($order->fresh()->status)->toBe(Order::STATUS_COMMIT)
+        ->and($order->fresh()->weekly_meeting_status)->toBe(Order::WEEKLY_ON_QC)
+        ->and($agenda->orders()->first()->pivot->status)->toBe(Order::WEEKLY_ON_QC);
 
-    // Order yang kembali ongoing muncul lagi di agenda dengan status On Progress.
+    // Order selesai tetap tidak tampil di agenda weekly programmer.
     $this->actingAs($programmer)
         ->get(route('programmer.weekly.index'))
         ->assertOk()
-        ->assertSee($order->no_order)
-        ->assertSee(Order::weeklyStatusLabelFor(Order::WEEKLY_ON_PROGRESS));
+        ->assertDontSee($order->no_order);
 });
 
 test('menu weekly meeting hanya menampilkan order berstatus ongoing', function () {

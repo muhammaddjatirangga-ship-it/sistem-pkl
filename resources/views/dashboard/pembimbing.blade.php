@@ -333,65 +333,7 @@
         <section
             class="p-5 sm:p-8">
 
-
-            <!-- =================================================
-                 WELCOME BANNER
-            ================================================== -->
-
-            <div
-                class="dashboard-enter relative overflow-hidden mb-6 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
-
-
-                <!-- DECORATION -->
-
-                <span
-                    class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10">
-                </span>
-
-
-                <span
-                    class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5">
-                </span>
-
-
-                <!-- CONTENT -->
-
-                <div
-                    class="relative z-10">
-
-
-                    <div
-                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
-
-                        <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
-
-                        Dashboard PM
-
-                    </div>
-
-
-                    <h1
-                        class="text-lg sm:text-xl font-bold">
-
-                        Selamat datang,
-                        {{ auth()->user()->name ?? 'PM' }}
-                        👋
-
-                    </h1>
-
-
-                    <p
-                        class="text-sm text-blue-100/80 mt-1 max-w-lg">
-
-                        Pantau aktivitas dan laporan harian tester di tim kamu melalui dashboard ini.
-
-                    </p>
-
-                </div>
-
-            </div>
-
-
+            <x-dashboard-welcome subtitle="Pantau laporan harian, temuan, dan order tim." />
 
             <!-- =================================================
                  STATISTIK

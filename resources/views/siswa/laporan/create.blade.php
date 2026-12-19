@@ -12,15 +12,19 @@
 
 <body class="bg-slate-100 text-slate-800">
 
-    <div class="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+    <div class="min-h-screen flex">
 
-        <div class="w-full max-w-4xl mx-auto">
+        @include('partials/sidebar')
+
+        <main class="flex-1 min-w-0 lg:ml-60 py-8 px-4 sm:px-6 lg:px-8">
+
+            <div class="w-full max-w-4xl mx-auto">
 
             {{-- HEADER --}}
             <div class="mb-6">
 
                 <a
-                    href="{{ route('siswa.laporan') }}"
+                    href="{{ \App\Support\ListPagination::url('siswa.laporan') }}"
                     class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-600 transition">
                     <svg xmlns="http://www.w3.org/2000/svg"
                         class="w-4 h-4"
@@ -228,9 +232,6 @@
                                     <span class="text-red-500">*</span>
                                 </label>
 
-                                <span class="text-xs text-slate-400">
-                                    Wajib diisi
-                                </span>
 
                             </div>
 
@@ -274,7 +275,7 @@
                     <div class="flex flex-col-reverse sm:flex-row gap-3 mt-8 pt-6 border-t border-slate-100">
 
                         <a
-                            href="{{ route('siswa.laporan') }}"
+                            href="{{ \App\Support\ListPagination::url('siswa.laporan') }}"
                             class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-semibold hover:bg-slate-50 hover:border-slate-300 transition">
 
                             <svg xmlns="http://www.w3.org/2000/svg"
@@ -332,7 +333,9 @@
 
             </div>
 
-        </div>
+            </div>
+
+        </main>
 
     </div>
 

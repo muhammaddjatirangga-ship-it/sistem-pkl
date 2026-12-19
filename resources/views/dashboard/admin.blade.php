@@ -147,57 +147,14 @@
 
             <section class="p-5 sm:p-8">
 
-
-                {{-- =================================================
-                    WELCOME
-                ================================================== --}}
-
-                <div
-                    class="relative overflow-hidden mb-6 rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
-
-
-                    <span
-                        class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10">
-                    </span>
-
-                    <span
-                        class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5">
-                    </span>
-
-
-                    <div class="relative z-10">
-
-                        <p class="text-xs text-blue-200 mb-1">
-                            Panel Administrator
-                        </p>
-
-                        <h1 class="text-lg sm:text-xl font-bold">
-
-                            Selamat datang,
-                            {{ auth()->user()->name }}
-                            👋
-
-                        </h1>
-
-
-                        <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
-
-                            Kelola akun pengguna dan pantau aktivitas pengguna
-                            MIU Order App melalui dashboard administrator.
-
-                        </p>
-
-                    </div>
-
-                </div>
-
+                <x-dashboard-welcome subtitle="Pantau pengguna dan aktivitas sistem MIU Order App." />
 
                 {{-- =================================================
                     STATISTICS
                 ================================================== --}}
 
                 <div
-                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-6">
 
 
                     {{-- TOTAL USER --}}
@@ -777,7 +734,7 @@
                         for="add_name"
                         class="block text-sm font-semibold text-slate-700 mb-2">
 
-                        Nama
+                        Nama <span class="text-red-500">*</span>
 
                     </label>
 
@@ -800,7 +757,7 @@
                         for="add_username"
                         class="block text-sm font-semibold text-slate-700 mb-2">
 
-                        Username
+                        Username <span class="text-red-500">*</span>
 
                     </label>
 
@@ -823,7 +780,7 @@
                         for="add_password"
                         class="block text-sm font-semibold text-slate-700 mb-2">
 
-                        Password
+                        Password <span class="text-red-500">*</span>
 
                     </label>
 
@@ -847,7 +804,7 @@
                         for="add_role"
                         class="block text-sm font-semibold text-slate-700 mb-2">
 
-                        Role
+                        Role <span class="text-red-500">*</span>
 
                     </label>
 
@@ -888,7 +845,7 @@
                         for="add_kelompok"
                         class="block text-sm font-semibold text-slate-700 mb-2">
 
-                        Kelompok
+                        Kelompok <span class="text-red-500">*</span>
 
                     </label>
 

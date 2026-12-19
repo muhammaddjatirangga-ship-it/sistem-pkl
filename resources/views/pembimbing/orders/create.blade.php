@@ -32,12 +32,11 @@
 
     <div class="{{ $order ? 'max-w-3xl' : 'max-w-4xl' }} mx-auto">
         <div class="mb-4">
-            <a href="{{ $reopen ? route('pembimbing.orders.show', $order) : ($testing && ! $order ? route('pembimbing.temuan.index') : route('pembimbing.orders.index')) }}"
+            <a href="{{ $reopen ? route('pembimbing.orders.show', $order) : ($testing && ! $order ? \App\Support\ListPagination::url('pembimbing.temuan.index') : \App\Support\ListPagination::url('pembimbing.orders.index')) }}"
                 class="text-xs font-semibold text-blue-600 hover:text-blue-800">
                 &larr; {{ $reopen ? 'Kembali ke detail order' : 'Kembali ke '.($testing && ! $order ? 'daftar temuan' : 'daftar order') }}
             </a>
 
-            <h1 class="text-xl font-bold text-slate-900 mt-2">{{ $reopen ? 'Buka Kembali Order' : ($order || $testing ? 'Lihat Order' : 'Buat Order') }}</h1>
             @if ($order)
                 <p class="text-sm text-slate-500 mt-1">Nomor order: <strong>{{ $order->no_order }}</strong></p>
             @else
@@ -85,9 +84,36 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <x-searchable-select name="testing_company_id" label="Perusahaan" :options="$companyOptions"
-                    :selected="old('testing_company_id', $order?->testing_company_id ?? $testing?->testing_company_id ?? '')"
+                    :selected="old('testing_company_id', $order?->testing_company_id ?? $testing?->testing_company_id ?? $selectedCompanyId ?? '')"
                     placeholder="Pilih PT" search-placeholder="Cari perusahaan..." required
                     required-message="Perusahaan wajib dipilih." />
+
+                <div>
+                    <label for="project_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Project <span class="font-normal text-slate-500">(opsional)</span>
+                    </label>
+
+                    <select id="project_id" name="project_id"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="">Tanpa Project</option>
+                        @foreach ($projectOptions as $projectId => $projectOption)
+                            <option value="{{ $projectId }}"
+                                data-company-id="{{ $projectOption['company_id'] ?? '' }}"
+                                data-klien-baru="{{ $projectOption['klien_baru'] ? '1' : '0' }}"
+                                @selected((string) old('project_id', $order?->project_id ?? '') === (string) $projectId)>
+                                {{ $projectOption['label'] }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        Pilih Project terbuka milik PT yang dipilih.
+                    </p>
+
+                    @error('project_id')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
 
                 <x-searchable-select name="assigned_programmer_id" label="Assign Programmer" :options="$programmerOptions"
                     :selected="old('assigned_programmer_id', $order?->assigned_programmer_id)"
@@ -95,7 +121,7 @@
 
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <label for="modul" class="block text-sm font-semibold text-slate-700">Modul</label>
+                        <label for="modul" class="block text-sm font-semibold text-slate-700">Modul <span class="text-red-500">*</span></label>
 
                         <button type="button" id="btn-tambah-modul" aria-controls="modul-add"
                             aria-expanded="{{ $errors->has('nama') ? 'true' : 'false' }}"
@@ -134,7 +160,7 @@
                 </div>
 
                 <div>
-                    <label for="feature" class="block text-sm font-semibold text-slate-700 mb-1.5">Feature</label>
+                    <label for="feature" class="block text-sm font-semibold text-slate-700 mb-1.5">Feature <span class="text-red-500">*</span></label>
 
                     <select id="feature" name="feature" required
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -152,7 +178,7 @@
                 </div>
 
                 <div>
-                    <label for="level" class="block text-sm font-semibold text-slate-700 mb-1.5">Level</label>
+                    <label for="level" class="block text-sm font-semibold text-slate-700 mb-1.5">Level <span class="text-red-500">*</span></label>
 
                     <select id="level" name="level" required
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -171,7 +197,7 @@
                 </div>
 
                 <div>
-                    <label for="priority" class="block text-sm font-semibold text-slate-700 mb-1.5">Priority</label>
+                    <label for="priority" class="block text-sm font-semibold text-slate-700 mb-1.5">Priority <span class="text-red-500">*</span></label>
 
                     <select id="priority" name="priority" required
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -191,7 +217,7 @@
 
                 <div class="md:col-span-2">
                     <label for="laporan_testing" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Penjelasan
+                        Penjelasan <span class="text-red-500">*</span>
                     </label>
 
                     <textarea id="laporan_testing" name="laporan_testing" rows="5" required
@@ -263,7 +289,7 @@
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">
-                <a href="{{ $reopen ? route('pembimbing.orders.show', $order) : ($order ? route('pembimbing.orders.index') : ($testing ? route('pembimbing.temuan.index') : route('pembimbing.orders.index'))) }}"
+                <a href="{{ $reopen ? route('pembimbing.orders.show', $order) : ($order ? \App\Support\ListPagination::url('pembimbing.orders.index') : ($testing ? \App\Support\ListPagination::url('pembimbing.temuan.index') : \App\Support\ListPagination::url('pembimbing.orders.index'))) }}"
                     class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold text-center hover:bg-slate-50">
                     {{ $reopen || $order ? 'Kembali' : 'Batal' }}
                 </a>
@@ -311,6 +337,8 @@
             </form>
         @endforeach
     </div>
+
+    @include('pembimbing.orders.partials.filter-project-script')
 
     <script>
         const btnTambahModul = document.getElementById('btn-tambah-modul');

@@ -8,7 +8,7 @@
 
     <div class="mb-4">
 
-        <a href="{{ route('programmer.laporan.index') }}"
+        <a href="{{ \App\Support\ListPagination::url('programmer.laporan.index') }}"
             class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-600 transition">
 
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
@@ -27,10 +27,6 @@
                 <span class="w-2 h-2 rounded-full bg-blue-500"></span>
                 Aktivitas Harian
             </div>
-
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-3">
-                Edit Laporan Harian
-            </h1>
 
             <p class="text-sm text-slate-500 mt-1">
                 Perbarui tanggal dan detail kegiatan yang sudah kamu catat.
@@ -166,7 +162,7 @@
             {{-- BUTTON --}}
             <div class="flex flex-col-reverse sm:flex-row gap-3 mt-8 pt-6 border-t border-slate-100">
 
-                <a href="{{ route('programmer.laporan.index') }}"
+                <a href="{{ \App\Support\ListPagination::url('programmer.laporan.index') }}"
                     class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-200 bg-white text-slate-600 text-sm font-semibold hover:bg-slate-50 hover:border-slate-300 transition">
 
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"

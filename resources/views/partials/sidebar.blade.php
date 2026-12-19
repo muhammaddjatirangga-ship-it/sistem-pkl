@@ -1,6 +1,6 @@
 @php
     $penggunaSidebar = auth()->user();
-    $lebarSidebar = $lebar ?? 'w-60';
+    $lebarSidebar = $lebar ?? ($penggunaSidebar?->role === 'admin' ? 'w-56' : 'w-60');
     $menuSidebar = \App\Support\SidebarMenu::for($penggunaSidebar);
 @endphp
 
@@ -9,7 +9,7 @@
 
     {{-- BRAND --}}
 
-    <div class="h-16 flex items-center gap-2 px-4 border-b border-white/10">
+    <div class="h-14 flex items-center gap-2 px-4 border-b border-white/10 shrink-0">
 
         <div
             class="w-9 h-9 rounded-lg bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center p-1 flex-shrink-0">
@@ -42,14 +42,14 @@
 
     {{-- MENU --}}
 
-    <nav class="flex-1 px-2.5 py-4 space-y-1 overflow-y-auto">
+    <nav class="flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto">
         <p class="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             Menu Utama
         </p>
 
         @foreach ($menuSidebar as $item)
             <a href="{{ $item['url'] }}"
-                class="relative flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-xs transition
+                class="relative flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition
                     {{ $item['active']
                         ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white font-semibold shadow-md shadow-blue-900/30'
                         : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
@@ -82,6 +82,13 @@
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4M12 3v3m0 12v3M3 12h3m12 0h3" />
                             <circle cx="12" cy="12" r="4" />
+                        @break
+
+                        @case('project')
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 11h18" />
                         @break
 
                         @case('push')
@@ -120,9 +127,9 @@
 
     {{-- PROFIL + LOGOUT --}}
 
-    <div class="p-2.5 border-t border-white/10">
+    <div class="p-2.5 border-t border-white/10 shrink-0">
 
-        <div class="flex items-center gap-2 px-2 py-2 mb-2 rounded-lg bg-white/5 border border-white/5">
+        <div class="flex items-center gap-2 px-2 py-1.5 mb-1.5 rounded-lg bg-white/5 border border-white/5">
 
             <div
                 class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-xs font-bold flex-shrink-0">

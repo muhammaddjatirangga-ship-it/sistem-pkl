@@ -34,7 +34,7 @@
                     <div class="mb-6">
 
                         <a
-                            href="{{ route('admin.user.index') }}"
+                            href="{{ \App\Support\ListPagination::url('admin.user.index') }}"
                             class="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700">
 
                             ← Kembali ke Kelola User
@@ -50,10 +50,6 @@
 
                         <div
                             class="px-6 py-5 border-b border-slate-200">
-
-                            <h3 class="text-lg font-bold text-slate-900">
-                                Tambah User
-                            </h3>
 
                             <p class="text-sm text-slate-500 mt-1">
                                 Tambahkan akun pengguna baru.
@@ -77,7 +73,7 @@
                                     for="name"
                                     class="block text-sm font-semibold text-slate-700 mb-2">
 
-                                    Nama
+                                    Nama <span class="text-red-500">*</span>
 
                                 </label>
 
@@ -108,7 +104,7 @@
                                     for="username"
                                     class="block text-sm font-semibold text-slate-700 mb-2">
 
-                                    Username
+                                    Username <span class="text-red-500">*</span>
 
                                 </label>
 
@@ -139,7 +135,7 @@
                                     for="password"
                                     class="block text-sm font-semibold text-slate-700 mb-2">
 
-                                    Password
+                                    Password <span class="text-red-500">*</span>
 
                                 </label>
 
@@ -170,7 +166,7 @@
                                     for="role"
                                     class="block text-sm font-semibold text-slate-700 mb-2">
 
-                                    Role
+                                    Role <span class="text-red-500">*</span>
 
                                 </label>
 
@@ -230,7 +226,7 @@
                                     for="kelompok"
                                     class="block text-sm font-semibold text-slate-700 mb-2">
 
-                                    Kelompok
+                                    Kelompok <span class="text-red-500">*</span>
 
                                 </label>
 
@@ -276,7 +272,7 @@
                             <div class="flex items-center justify-end gap-3 pt-2">
 
                                 <a
-                                    href="{{ route('admin.user.index') }}"
+                                    href="{{ \App\Support\ListPagination::url('admin.user.index') }}"
                                     class="px-5 py-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
 
                                     Batal

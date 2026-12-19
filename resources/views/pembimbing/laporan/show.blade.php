@@ -96,43 +96,6 @@
 
             <section class="p-4 sm:p-6">
 
-                <!-- HEADER -->
-
-                <div class="page-enter mb-4">
-
-                    <div
-                        class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
-
-                        <span
-                            class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10">
-                        </span>
-
-                        <span
-                            class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5">
-                        </span>
-
-                        <div class="relative z-10">
-
-                            <p class="text-xs text-blue-200 mb-1">
-                                PM
-                            </p>
-
-                            <h1 class="text-lg sm:text-xl font-bold">
-                                Detail Laporan Harian
-                            </h1>
-
-                            <p class="text-sm text-blue-100/80 mt-1 max-w-2xl">
-                                Lihat aktivitas tester dan berikan catatan PM pada laporan.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-
                 <!-- =====================================================
                      DETAIL KELOMPOK
                 ====================================================== -->
@@ -725,7 +688,7 @@
     <div class="flex justify-end mb-4">
 
         <a
-            href="{{ route('pembimbing.laporan.index') }}"
+            href="{{ \App\Support\ListPagination::url('pembimbing.laporan.index') }}"
             class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-800 text-xs font-semibold transition shadow-sm">
 
             <i class="fa-solid fa-arrow-left"></i>

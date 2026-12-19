@@ -236,7 +236,6 @@
                                 <label class="dm-field-label" for="catatan-{{ $item->id }}">
                                     Catatan untuk tester
                                     <span class="catatan-required dm-req {{ $catatanWajib ? '' : 'dm-hidden' }}">*</span>
-                                    <span class="dm-label-hint">(wajib jika status Perlu Revisi)</span>
                                 </label>
 
                                 <textarea id="catatan-{{ $item->id }}" name="catatan_baru" rows="3" class="dm-input"

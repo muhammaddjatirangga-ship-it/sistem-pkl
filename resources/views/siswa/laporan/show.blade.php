@@ -17,137 +17,10 @@
     <div class="min-h-screen">
 
         {{-- SIDEBAR --}}
-        <aside
-            class="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col
-bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a]
-text-white shadow-xl lg:flex">
-
-            {{-- LOGO --}}
-            <div class="flex h-14 items-center border-b border-white/10 px-3">
-                <div class="mr-2 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-white p-1">
-                    <img src="{{ asset('images/logo pt miu.png') }}" alt="Logo PT Mitra Inovasi Unggul"
-                        class="h-full w-full object-contain">
-                </div>
-
-                <div class="min-w-0">
-                    <h1 class="truncate text-xs font-bold leading-tight">
-                        PT Mitra Inovasi Unggul
-                    </h1>
-                    <p class="text-[10px] text-blue-300">
-                        MIU Order App
-                    </p>
-                </div>
-            </div>
-
-            {{-- MENU SIDEBAR --}}
-            <nav class="flex-1 space-y-1 px-2.5 py-3">
-
-                <p class="mb-2 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    Menu Utama
-                </p>
-
-                {{-- DASHBOARD --}}
-                <a href="{{ route('siswa.dashboard') }}"
-                    class="flex items-center gap-2.5 rounded-lg px-2.5 py-2
-        text-xs text-slate-300 transition hover:bg-white/10 hover:text-white">
-
-                    <svg class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 12l9-9 9 9M5 10v10h14V10M9 20v-6h6v6" />
-                    </svg>
-
-                    <span>Dashboard</span>
-                </a>
-
-                {{-- LAPORAN HARIAN AKTIF --}}
-                <a href="{{ route('siswa.laporan') }}"
-                    class="relative flex items-center gap-2.5 rounded-lg
-        bg-gradient-to-r from-blue-600 to-blue-500 px-2.5 py-2
-        text-xs font-medium text-white shadow-md">
-
-                    <span
-                        class="absolute left-0 top-1/2 h-5 w-0.5
-            -translate-y-1/2 rounded-r-full bg-white"></span>
-
-                    <svg class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="1.8">
-                        <path stroke-linecap="round"
-                            d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-                        <path stroke-linecap="round" d="M9 8h6M9 12h6M9 16h4" />
-                    </svg>
-
-                    <span>Laporan Harian</span>
-                </a>
-
-                {{-- BUG / TESTING --}}
-                <a href="{{ route('siswa.testing.index') }}"
-                    class="flex items-center gap-2.5 rounded-lg px-2.5 py-2
-        text-xs text-slate-300 transition hover:bg-white/10 hover:text-white">
-
-                    <svg class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4" />
-                        <circle cx="12" cy="12" r="4" />
-                    </svg>
-
-                    <span>Bug / Request</span>
-                </a>
-
-            </nav>
-
-            {{-- PROFIL TESTER --}}
-            <div class="border-t border-white/10 p-2.5">
-                @auth
-                    <div class="flex items-center gap-2 rounded-lg bg-white/5 px-2 py-2">
-
-                        <div
-                            class="flex h-8 w-8 flex-shrink-0 items-center justify-center
-                rounded-full bg-blue-600 text-xs font-bold">
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                        </div>
-
-                        <div class="min-w-0">
-                            <p class="truncate text-xs font-semibold">
-                                {{ auth()->user()->name }}
-                            </p>
-
-                            <p class="truncate text-[10px] text-slate-400">
-                                Tester • {{ auth()->user()->kelompok }}
-                            </p>
-                        </div>
-
-                    </div>
-                @endauth
-            </div>
-
-            {{-- LOGOUT --}}
-            <div class="border-t border-white/10 px-2.5 py-2">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <button type="submit"
-                        class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2
-            text-xs text-slate-300 transition hover:bg-red-500/10
-            hover:text-red-400">
-
-                        <svg class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                            stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5M15 12H3" />
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M13 5V4a1 1 0 011-1h5a2 2 0 012 2v14a2 2 0 01-2 2h-5a1 1 0 01-1-1v-1" />
-                        </svg>
-
-                        <span>Keluar</span>
-                    </button>
-                </form>
-            </div>
-
-        </aside>
+        @include('partials/sidebar')
 
         {{-- MAIN CONTENT --}}
-        <div class="min-h-screen lg:ml-56">
+        <div class="min-h-screen lg:ml-60">
 
             {{-- TOPBAR --}}
             <header
@@ -193,43 +66,12 @@ text-white shadow-xl lg:flex">
 
                 {{-- TOMBOL KEMBALI --}}
                 <div class="mb-4">
-                    <a href="{{ route('siswa.laporan') }}"
+                    <a href="{{ \App\Support\ListPagination::url('siswa.laporan') }}"
                         class="inline-flex items-center gap-2 text-sm font-medium
                         text-slate-500 transition hover:text-blue-700">
                         <i class="fa-solid fa-arrow-left text-xs"></i>
                         Kembali ke Laporan
                     </a>
-                </div>
-
-                {{-- BANNER DETAIL LAPORAN --}}
-                <div class="mb-5">
-                    <div
-                        class="relative overflow-hidden rounded-2xl
-                        bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8]
-                        px-5 py-4 text-white shadow-lg shadow-blue-900/15 sm:px-6 sm:py-5">
-
-                        {{-- ORNAMEN BANNER --}}
-                        <span
-                            class="pointer-events-none absolute -right-10 -top-16
-                            h-56 w-56 rounded-full bg-white/10"></span>
-
-                        <span
-                            class="pointer-events-none absolute bottom-[-60px] right-16
-                            h-40 w-40 rounded-full bg-white/5"></span>
-
-                        <div class="relative z-10">
-                            <p class="mb-1 text-xs text-blue-200">Tester</p>
-
-                            <h1 class="text-lg font-bold sm:text-xl">
-                                Detail Laporan Harian
-                            </h1>
-
-                            <p class="mt-1 max-w-2xl text-sm text-blue-100/80">
-                                Lihat detail aktivitas harian dan catatan dari PM.
-                            </p>
-                        </div>
-
-                    </div>
                 </div>
 
                 {{-- CARD KELOMPOK --}}

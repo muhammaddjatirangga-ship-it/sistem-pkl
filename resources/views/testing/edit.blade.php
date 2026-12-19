@@ -15,138 +15,10 @@
     <div class="min-h-screen">
 
         {{-- SIDEBAR --}}
-        <aside
-            class="hidden lg:flex w-56 bg-gradient-to-b from-[#0b1f3a] via-[#0d2547] to-[#0b1f3a] text-white flex-col fixed inset-y-0 left-0 z-40">
-
-            {{-- LOGO --}}
-            <div class="h-14 flex items-center px-3 border-b border-white/10 shrink-0">
-                <div
-                    class="w-8 h-8 rounded-lg bg-white shadow-lg shadow-blue-900/30 flex items-center justify-center mr-2 flex-shrink-0 p-1">
-
-                    <img src="{{ asset('images/logo pt miu.png') }}" alt="Logo PT" class="w-full h-full object-contain"
-                        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-
-                    {{-- LOGO CADANGAN --}}
-                    <div class="hidden w-full h-full items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                            stroke="#0b376c" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-5 9 5-9 5-9-5z" />
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M6 12v4.5c0 .83 2.69 3 6 3s6-2.17 6-3V12" />
-                            <path stroke-linecap="round" d="M21 11v5" />
-                        </svg>
-                    </div>
-                </div>
-
-                <div class="min-w-0">
-                    <h1 class="font-bold text-xs leading-tight tracking-tight truncate">
-                        PT Mitra Inovasi Unggul
-                    </h1>
-                    <p class="text-[10px] text-blue-300 mt-0.5">
-                        MIU Order App
-                    </p>
-                </div>
-            </div>
-
-            {{-- MENU --}}
-            <nav class="flex-1 px-2.5 py-3 space-y-1 overflow-y-auto">
-
-                <p class="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    Menu Utama
-                </p>
-
-                {{-- DASHBOARD --}}
-                <a href="{{ route('siswa.dashboard') }}"
-                    class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5 transition-all duration-200">
-
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 12l9-9 9 9M5 10v10h14V10M9 20v-6h6v6" />
-                    </svg>
-
-                    <span>Dashboard</span>
-                </a>
-
-                {{-- LAPORAN HARIAN --}}
-                <a href="{{ route('siswa.laporan') }}"
-                    class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-0.5 transition-all duration-200">
-
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM9 8h6M9 12h6M9 16h4" />
-                    </svg>
-
-                    <span>Laporan Harian</span>
-                </a>
-
-                {{-- BUG / REQUEST AKTIF --}}
-                <a href="{{ route('siswa.testing.index') }}"
-                    class="relative flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs transition-all duration-200 bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-900/30">
-
-                    <span class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-white rounded-r-full"></span>
-
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M8 8l-2 2 2 2m8-4l2 2-2 2M10 6h4M10 18h4M12 3v3m0 12v3M3 12h3m12 0h3" />
-                        <circle cx="12" cy="12" r="4" />
-                    </svg>
-
-                    <span class="font-medium">Bug / Request</span>
-                </a>
-
-            </nav>
-
-            {{-- USER SIDEBAR --}}
-            <div class="p-2.5 border-t border-white/10 shrink-0">
-
-                @auth
-                    <div class="flex items-center gap-2 px-2 py-2 mb-2 rounded-lg bg-white/5">
-
-                        <div
-                            class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-xs font-bold shadow-md shadow-blue-900/30 flex-shrink-0">
-
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                        </div>
-
-                        <div class="min-w-0">
-                            <p class="text-xs font-semibold truncate">
-                                {{ auth()->user()->name }}
-                            </p>
-
-                            <p class="text-[10px] text-slate-400 truncate">
-                                Tester • {{ auth()->user()->kelompok }}
-                            </p>
-                        </div>
-                    </div>
-
-                    {{-- LOGOUT --}}
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-
-                        <button type="submit"
-                            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition">
-
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 flex-shrink-0" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H3" />
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M13 5V4a1 1 0 011-1h5a2 2 0 012 2v14h-6a1 1 0 01-1-1v-1" />
-                            </svg>
-
-                            <span>Keluar</span>
-                        </button>
-                    </form>
-                @endauth
-
-            </div>
-        </aside>
+        @include('partials/sidebar')
 
         {{-- KONTEN UTAMA --}}
-        <main class="flex-1 min-w-0 lg:ml-56 min-h-screen">
+        <main class="flex-1 min-w-0 lg:ml-60 min-h-screen">
 
             {{-- TOPBAR --}}
             <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
@@ -211,7 +83,7 @@
                         {{-- PERUSAHAAN --}}
                         <div class="mb-6">
                             <label for="testing_company_id" class="block text-sm font-semibold text-slate-700 mb-2">
-                                Perusahaan
+                                Perusahaan <span class="text-red-500">*</span>
                             </label>
 
                             <select name="testing_company_id" id="testing_company_id" required
@@ -235,7 +107,7 @@
 
                             <div>
                                 <label for="modul" class="block text-sm font-semibold text-slate-700 mb-2">
-                                    Modul
+                                    Modul <span class="text-red-500">*</span>
                                 </label>
 
                                 <input type="text" id="modul" name="modul"
@@ -249,7 +121,7 @@
 
                             <div>
                                 <label for="feature" class="block text-sm font-semibold text-slate-700 mb-2">
-                                    Feature
+                                    Feature <span class="text-red-500">*</span>
                                 </label>
 
                                 <select id="feature" name="feature" required
@@ -279,7 +151,7 @@
                             {{-- LEVEL --}}
                             <div>
                                 <label for="level" class="block text-sm font-semibold text-slate-700 mb-2">
-                                    Level
+                                    Level <span class="text-red-500">*</span>
                                 </label>
 
                                 <select id="level" name="level" required
@@ -302,7 +174,7 @@
                             {{-- PRIORITY --}}
                             <div>
                                 <label for="priority" class="block text-sm font-semibold text-slate-700 mb-2">
-                                    Priority
+                                    Priority <span class="text-red-500">*</span>
                                 </label>
 
                                 <select id="priority" name="priority" required
@@ -360,7 +232,7 @@
                         {{-- PENJELASAN --}}
                         <div class="mb-6">
                             <label for="laporan_testing" class="block text-sm font-semibold text-slate-700 mb-2">
-                                Penjelasan
+                                Penjelasan <span class="text-red-500">*</span>
                             </label>
 
                             <textarea id="laporan_testing" name="laporan_testing" rows="6" required
@@ -402,7 +274,7 @@
                         {{-- BUTTON --}}
                         <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
 
-                            <a href="{{ route('siswa.testing.index', ['company' => $testing->testing_company_id]) }}"
+                            <a href="{{ \App\Support\ListPagination::url('siswa.testing.index', ['company' => $testing->testing_company_id]) }}"
                                 class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 text-center hover:bg-slate-50 transition">
                                 Batal
                             </a>

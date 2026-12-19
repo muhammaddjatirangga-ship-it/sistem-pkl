@@ -18,16 +18,20 @@
 
 <body class="bg-slate-100 text-slate-800 antialiased">
 
-    <main class="p-4 sm:p-6">
-        <div class="max-w-4xl mx-auto">
+    <div class="min-h-screen flex">
+
+        @include('partials/sidebar')
+
+        <main class="flex-1 min-w-0 lg:ml-60 p-4 sm:p-6">
+            <div class="max-w-4xl mx-auto">
 
             <div class="mb-4">
-                <a href="{{ route('siswa.testing.index', array_filter(['jenis' => 'bug', 'company' => $selectedCompanyId ?? request('company')])) }}"
+                <a href="{{ \App\Support\ListPagination::url('siswa.testing.index', array_filter(['jenis' => 'bug', 'company' => $selectedCompanyId ?? request('company')])) }}"
                     class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke daftar Bug</a>
 
                 <h1 class="text-xl font-bold text-slate-900 mt-2">Buat Bug</h1>
                 <p class="text-sm text-slate-500 mt-1">
-                    Tambahkan hasil testing aplikasi. Kolom bertanda wajib harus diisi sebelum menyimpan.
+                    Tambahkan hasil testing aplikasi.
                 </p>
             </div>
 
@@ -61,7 +65,7 @@
                     {{-- MODUL --}}
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-1.5">
-                            <label for="modul" class="block text-sm font-semibold text-slate-700">Modul</label>
+                            <label for="modul" class="block text-sm font-semibold text-slate-700">Modul <span class="text-red-500">*</span></label>
 
                             <button type="button" id="btn-tambah-modul" aria-controls="modul-add"
                                 aria-expanded="{{ $errors->has('nama') ? 'true' : 'false' }}"
@@ -100,7 +104,7 @@
 
                     {{-- FEATURE --}}
                     <div>
-                        <label for="feature" class="block text-sm font-semibold text-slate-700 mb-1.5">Feature</label>
+                        <label for="feature" class="block text-sm font-semibold text-slate-700 mb-1.5">Feature <span class="text-red-500">*</span></label>
 
                         <select name="feature" id="feature" required
                             class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -122,7 +126,7 @@
 
                     {{-- LEVEL --}}
                     <div>
-                        <label for="level" class="block text-sm font-semibold text-slate-700 mb-1.5">Level</label>
+                        <label for="level" class="block text-sm font-semibold text-slate-700 mb-1.5">Level <span class="text-red-500">*</span></label>
 
                         <select name="level" id="level" required
                             class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -142,7 +146,7 @@
 
                     {{-- PRIORITY --}}
                     <div>
-                        <label for="priority" class="block text-sm font-semibold text-slate-700 mb-1.5">Priority</label>
+                        <label for="priority" class="block text-sm font-semibold text-slate-700 mb-1.5">Priority <span class="text-red-500">*</span></label>
 
                         <select name="priority" id="priority" required
                             class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -163,7 +167,7 @@
                     {{-- PENJELASAN --}}
                     <div class="md:col-span-2">
                         <label for="laporan_testing" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Penjelasan
+                            Penjelasan <span class="text-red-500">*</span>
                         </label>
 
                         <textarea name="laporan_testing" id="laporan_testing" rows="5" required
@@ -219,7 +223,7 @@
                 </div>
 
                 <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">
-                    <a href="{{ route('siswa.testing.index', array_filter(['jenis' => 'bug', 'company' => $selectedCompanyId ?? request('company')])) }}"
+                    <a href="{{ \App\Support\ListPagination::url('siswa.testing.index', array_filter(['jenis' => 'bug', 'company' => $selectedCompanyId ?? request('company')])) }}"
                         class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold text-center hover:bg-slate-50">
                         Batal
                     </a>
@@ -249,8 +253,10 @@
                 </form>
             @endforeach
 
-        </div>
-    </main>
+            </div>
+        </main>
+
+    </div>
 
     <script>
         const btnTambahModul = document.getElementById('btn-tambah-modul');

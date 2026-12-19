@@ -12,37 +12,13 @@
 
     {{-- TOMBOL KEMBALI --}}
     <div class="mb-4">
-        <a href="{{ route('programmer.laporan.index') }}"
+        <a href="{{ \App\Support\ListPagination::url('programmer.laporan.index') }}"
             class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-blue-700">
 
             <i class="fa-solid fa-arrow-left text-xs"></i>
 
             Kembali ke Laporan
         </a>
-    </div>
-
-    {{-- BANNER DETAIL LAPORAN --}}
-    <div class="mb-5">
-        <div
-            class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 py-4 text-white shadow-lg shadow-blue-900/15 sm:px-6 sm:py-5">
-
-            {{-- ORNAMEN BANNER --}}
-            <span class="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10"></span>
-            <span class="pointer-events-none absolute bottom-[-60px] right-16 h-40 w-40 rounded-full bg-white/5"></span>
-
-            <div class="relative z-10">
-                <p class="mb-1 text-xs text-blue-200">Programmer</p>
-
-                <h1 class="text-lg font-bold sm:text-xl">
-                    Detail Laporan Harian
-                </h1>
-
-                <p class="mt-1 max-w-2xl text-sm text-blue-100/80">
-                    Lihat detail aktivitas harian dan catatan dari PM.
-                </p>
-            </div>
-
-        </div>
     </div>
 
     {{-- CARD DETAIL LAPORAN --}}

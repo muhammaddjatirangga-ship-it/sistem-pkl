@@ -73,8 +73,23 @@ return [
             'active' => [
                 'siswa.testing.*',
                 'siswa.orders.*',
+                'siswa.saran.*',
                 'pembimbing.orders.*',
                 'programmer.orders.*',
+            ],
+        ],
+        [
+            'key' => 'projects',
+            'label' => 'Project',
+            'icon' => 'project',
+            'routes' => [
+                'siswa' => 'siswa.projects.index',
+                'pembimbing' => 'pembimbing.projects.index',
+                'admin' => 'pembimbing.projects.index',
+            ],
+            'active' => [
+                'siswa.projects.*',
+                'pembimbing.projects.*',
             ],
         ],
         [

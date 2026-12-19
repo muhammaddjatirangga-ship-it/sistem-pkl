@@ -323,51 +323,6 @@
 
             <section class="p-4 sm:p-6">
 
-                <!-- HEADER -->
-
-                <div class="page-enter mb-6">
-
-                    <div
-                        class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d2b57] via-[#12408c] to-[#1a56b8] px-5 sm:px-6 py-4 sm:py-5 text-white shadow-lg shadow-blue-900/15">
-
-                        <span
-                            class="pointer-events-none absolute -right-10 -top-16 w-56 h-56 rounded-full bg-white/10">
-                        </span>
-
-                        <span
-                            class="pointer-events-none absolute right-16 bottom-[-60px] w-40 h-40 rounded-full bg-white/5">
-                        </span>
-
-                        <div class="relative z-10">
-
-                            <div
-                                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-medium mb-2">
-
-                                <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
-
-                                Aktivitas Harian
-
-                            </div>
-
-                            <h1 class="text-lg sm:text-xl font-bold">
-                                Laporan Harian {{ $modeLaporan }}
-                            </h1>
-
-                            <p class="text-sm text-blue-100/80 mt-1 max-w-lg">
-                                @if ($modeLaporan === 'Programmer')
-                                Pantau aktivitas harian programmer dalam satu halaman.
-                                @else
-                                Pantau aktivitas harian tester berdasarkan kelompok dalam satu halaman.
-                                @endif
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
                 <!-- FILTER -->
 
                 <div

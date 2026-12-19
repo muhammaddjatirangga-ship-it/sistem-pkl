@@ -28,14 +28,18 @@
                 'aside' => view('partials.modul-hapus-button', ['modul' => $modul])->render(),
             ],
         ])->all();
+
+        $backUrl = ($fromProject ?? false)
+            ? (\App\Support\ListPagination::urlForPath((string) parse_url(route('pembimbing.projects.show', $order->project_id), PHP_URL_PATH)) ?? route('pembimbing.projects.show', $order->project_id)).'#checklist'
+            : \App\Support\ListPagination::url('pembimbing.orders.index');
+        $backLabel = ($fromProject ?? false) ? 'Kembali ke Checklist Project' : 'Kembali ke daftar order';
     @endphp
 
     <div class="max-w-3xl mx-auto">
         <div class="mb-4">
-            <a href="{{ route('pembimbing.orders.show', $order) }}"
-                class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; Kembali ke detail order</a>
+            <a href="{{ $backUrl }}"
+                class="text-xs font-semibold text-blue-600 hover:text-blue-800">&larr; {{ $backLabel }}</a>
 
-            <h1 class="text-xl font-bold text-slate-900 mt-2">Edit Order</h1>
             <p class="text-sm text-slate-500 mt-1">Nomor order: <strong>{{ $order->no_order }}</strong></p>
         </div>
 
@@ -49,8 +53,11 @@
         <form id="form-order" action="{{ route('pembimbing.orders.update', $order) }}" method="POST"
             enctype="multipart/form-data"
             class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-5">
-            @csrf
+                        @csrf
             @method('PUT')
+            @if ($fromProject ?? false)
+                <input type="hidden" name="return_to" value="project">
+            @endif
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <x-searchable-select name="testing_company_id" label="Perusahaan" :options="$companyOptions"
@@ -58,13 +65,40 @@
                     placeholder="Pilih PT" search-placeholder="Cari perusahaan..." required
                     required-message="Perusahaan wajib dipilih." />
 
+                <div>
+                    <label for="project_id" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Project <span class="font-normal text-slate-500">(opsional)</span>
+                    </label>
+
+                    <select id="project_id" name="project_id"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="">Tanpa Project</option>
+                        @foreach ($projectOptions as $projectId => $projectOption)
+                            <option value="{{ $projectId }}"
+                                data-company-id="{{ $projectOption['company_id'] ?? '' }}"
+                                data-klien-baru="{{ $projectOption['klien_baru'] ? '1' : '0' }}"
+                                @selected((string) old('project_id', $order->project_id ?? '') === (string) $projectId)>
+                                {{ $projectOption['label'] }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        Pilih Project terbuka milik PT yang dipilih.
+                    </p>
+
+                    @error('project_id')
+                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <x-searchable-select name="assigned_programmer_id" label="Assign Programmer" :options="$programmerOptions"
                     :selected="old('assigned_programmer_id', $order->assigned_programmer_id)"
                     placeholder="Belum di-assign" search-placeholder="Cari programmer..." />
 
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <label for="modul" class="block text-sm font-semibold text-slate-700">Modul</label>
+                        <label for="modul" class="block text-sm font-semibold text-slate-700">Modul <span class="text-red-500">*</span></label>
 
                         <button type="button" id="btn-tambah-modul" aria-controls="modul-add"
                             aria-expanded="{{ $errors->has('nama') ? 'true' : 'false' }}"
@@ -103,7 +137,7 @@
                 </div>
 
                 <div>
-                    <label for="feature" class="block text-sm font-semibold text-slate-700 mb-1.5">Feature</label>
+                    <label for="feature" class="block text-sm font-semibold text-slate-700 mb-1.5">Feature <span class="text-red-500">*</span></label>
 
                     <select id="feature" name="feature" required
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -121,7 +155,7 @@
                 </div>
 
                 <div>
-                    <label for="level" class="block text-sm font-semibold text-slate-700 mb-1.5">Level</label>
+                    <label for="level" class="block text-sm font-semibold text-slate-700 mb-1.5">Level <span class="text-red-500">*</span></label>
 
                     <select id="level" name="level" required
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -140,7 +174,7 @@
                 </div>
 
                 <div>
-                    <label for="priority" class="block text-sm font-semibold text-slate-700 mb-1.5">Priority</label>
+                    <label for="priority" class="block text-sm font-semibold text-slate-700 mb-1.5">Priority <span class="text-red-500">*</span></label>
 
                     <select id="priority" name="priority" required
                         class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -160,7 +194,7 @@
 
                 <div class="md:col-span-2">
                     <label for="laporan_testing" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Penjelasan
+                        Penjelasan <span class="text-red-500">*</span>
                     </label>
 
                     <textarea id="laporan_testing" name="laporan_testing" rows="5" required
@@ -270,7 +304,7 @@
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">
-                <a href="{{ route('pembimbing.orders.show', $order) }}"
+                <a href="{{ $backUrl }}"
                     class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold text-center hover:bg-slate-50">
                     Kembali
                 </a>
@@ -296,6 +330,8 @@
             </form>
         @endforeach
     </div>
+
+    @include('pembimbing.orders.partials.filter-project-script')
 
     <script>
         const btnTambahModul = document.getElementById('btn-tambah-modul');

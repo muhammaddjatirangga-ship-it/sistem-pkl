@@ -220,6 +220,7 @@
                                     ->implode('');
                                 $punyaPush = $push['total'] > 0;
                                 $pushTerakhir = $punyaPush ? $push['orders'][0] : null;
+                                $rowClass = $punyaPush ? 'sp-row-commit' : 'sp-row-ditolak';
                             @endphp
 
                             <tr x-data="{
@@ -236,7 +237,7 @@
                                 },
                             }" @if ($punyaPush) @click="open = true" role="button" tabindex="0"
                                 @keydown.enter="open = true" @keydown.space.prevent="open = true" @endif
-                                class="transition-colors {{ $punyaPush ? 'cursor-pointer hover:bg-slate-50' : 'bg-red-50/30' }}">
+                                class="transition-colors {{ $rowClass }} {{ $punyaPush ? 'cursor-pointer hover:bg-slate-50' : 'bg-red-50/30' }}">
 
                                 <td class="px-3 py-2.5">
                                     <div class="flex items-center gap-2.5">
@@ -280,7 +281,13 @@
                                     @if ($punyaPush)
                                         <button type="button" @click.stop="open = true"
                                             class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white text-[11px] font-semibold transition">
-                                            <i class="fa-regular fa-eye"></i>
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                                class="w-3.5 h-3.5" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                                                <circle cx="12" cy="12" r="3" />
+                                            </svg>
                                             Rincian
                                         </button>
 
@@ -528,9 +535,15 @@
                                 <td class="px-3 py-2.5">
                                     @if ($push->order)
                                         <a href="{{ route('pembimbing.orders.show', $push->order_id) }}"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white text-[11px] font-semibold transition">
-                                            <i class="fa-regular fa-eye"></i>
-                                            Detail
+                                            title="Detail" aria-label="Detail"
+                                            class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white text-[11px] font-semibold transition">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                                class="w-3.5 h-3.5" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                                                <circle cx="12" cy="12" r="3" />
+                                            </svg>
                                         </a>
                                     @endif
                                 </td>

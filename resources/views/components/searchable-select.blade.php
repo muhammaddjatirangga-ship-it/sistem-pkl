@@ -52,7 +52,7 @@
 
 <div>
     @if ($showLabel)
-        <label for="{{ $id }}" class="block text-sm font-semibold text-slate-700 mb-1.5">{{ $label }}</label>
+        <label for="{{ $id }}" class="block text-sm font-semibold text-slate-700 mb-1.5">{{ $label }}@if ($required) <span class="text-red-500">*</span>@endif</label>
     @endif
 
     <div class="relative" data-search-select>
@@ -187,6 +187,7 @@
                         label.classList.toggle('text-slate-400', nilai === '');
                         label.classList.toggle('text-slate-900', nilai !== '');
                         error?.setAttribute('hidden', '');
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
 
                         tutup(select);
                     });
